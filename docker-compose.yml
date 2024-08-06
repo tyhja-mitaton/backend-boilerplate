@@ -1,0 +1,22 @@
+version: '3.3'
+services:
+  php:
+    build:
+      dockerfile: Dockerfile
+      context: 'project'
+    container_name: jaguar2-php
+    env_file:
+      - ./project/.env
+    volumes:
+      - php_uploads:/app/html/uploads
+      - php_data:/app/data
+    restart: always
+    networks:
+      - jaguar2-network
+volumes:
+  php_uploads:
+  php_data:
+
+networks:
+  jaguar2-network:
+    name: jaguar2-network

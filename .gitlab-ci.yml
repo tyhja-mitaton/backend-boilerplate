@@ -1,0 +1,74 @@
+stages:
+  - make-dns
+  - deploy
+  - migrate-db
+  - raffle
+
+variables:
+  IP_ADDR: 158.160.139.146
+  DOMAIN_NAME: 2024-adv-korkunov-2-pozdravte-tekh-kto-nauchil-vazhnomu.mnbvcx.ru
+  PROJECT_NAME: jaguar2
+  DB_NAME: ${DB_NAME}
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+
+yandex-dns:
+  stage: make-dns
+  script:
+    - make update_caddy
+  only:
+    - develop
+  tags:
+    - frontend
+  when: manual
+
+bootstrap-db-stage:
+  stage: migrate-db
+  before_script:
+    - docker context use default 
+  script:
+    - make migrate_db
+  only:
+    - develop  
+  tags:
+    - frontend
+  when: manual
+
+stage-raffle:
+  stage: raffle
+  before_script:
+    - docker context use default 
+  script:
+    - make stage_raffle
+  tags:
+    - frontend
+  when: manual
+
+
+build-and-deploy-stage:
+  stage: deploy
+  before_script:
+    - docker context use default
+  script:
+    - make compose_deploy
+  only:
+    - develop
+  tags:
+    - frontend
+
+build-and-deploy-prod:
+  stage: deploy
+  before_script:
+    - git checkout main
+    - git pull origin main
+    - rsync -au  ./ /var/www/docker/$PROJECT_NAME-prod
+    - cd /var/www/docker/$PROJECT_NAME-prod
+    - docker context use $PROJECT_NAME-prod
+  script:
+    - docker compose  -f docker-compose.yml  -f docker-compose-prod.yml up -d --build --remove-orphans
+  only:
+    - main
+  after_script: 
+    - docker context use default
+  tags:
+    - frontend

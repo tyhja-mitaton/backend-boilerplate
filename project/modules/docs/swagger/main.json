@@ -1,0 +1,90 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "API методы",
+        "description": "API",
+        "version": "1.0.0"
+    },
+    "components": {
+        "schemas": {
+            "_links": {
+                "type": "object",
+                "properties": {
+                    "self": {
+                        "type": "object",
+                        "properties": {
+                            "href": {
+                                "type": "string",
+                                "format": "url"
+                            }
+                        }
+                    },
+                    "first": {
+                        "type": "object",
+                        "properties": {
+                            "href": {
+                                "type": "string",
+                                "format": "url"
+                            }
+                        }
+                    },
+                    "last": {
+                        "type": "object",
+                        "properties": {
+                            "href": {
+                                "type": "string",
+                                "format": "url"
+                            }
+                        }
+                    }
+                }
+            },
+            "_meta": {
+                "type": "object",
+                "properties": {
+                    "totalCount": {
+                        "type": "integer"
+                    },
+                    "pageCount": {
+                        "type": "integer"
+                    },
+                    "currentPage": {
+                        "type": "integer"
+                    },
+                    "perPage": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "_data_filter": {
+                "type": "object",
+                "properties": {
+                    "filter": {
+                        "type": "object"
+                    },
+                    "page": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "per-page": {
+                        "type": "integer",
+                        "example": 20
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "basicAuth": {
+                "type": "http",
+                "scheme": "basic"
+            },
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "paths": {
+        
+    }
+}

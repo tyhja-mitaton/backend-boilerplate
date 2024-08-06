@@ -1,0 +1,141 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "API методы",
+        "description": "API",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "name": "Congratulations",
+            "description": "API методы для модуля \"Поздравления\""
+        }
+    ],
+    "paths": {
+        "/congratulations/api/send": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Congratulations"
+                ],
+                "summary": "Отправить",
+                "operationId": "sendCongratulation",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "first_name_id": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "last_name_id": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "text_id": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "headers": {
+                            "X-Rate-Limit": {
+                                "description": "calls per hour allowed by the user",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            },
+                            "X-Expires-After": {
+                                "description": "date in UTC when token expires",
+                                "schema": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid username/password supplied",
+                        "content": {}
+                    },
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/congratulations/api/texts": {
+            "get": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Congratulations"
+                ],
+                "summary": "Тексты",
+                "operationId": "getTexts",
+                "responses": {
+                    "200": {
+                        "description": "Good",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/congratulations/api/get/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Code",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "Congratulations"
+                ],
+                "summary": "Получить поздравления по коду",
+                "operationId": "getCongs",
+                "responses": {
+                    "200": {
+                        "description": "Good",
+                        "content": {}
+                    }
+                }
+            }
+        }
+    }
+}

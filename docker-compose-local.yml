@@ -1,0 +1,28 @@
+version: '3.3'
+services:
+  php:
+    ports:
+      - "80:80"
+    volumes:
+      - ./project:/app
+  db:
+    image: mariadb:10.11
+    container_name: jaguar2-mysql
+    env_file:
+      - ./.env
+    ports:
+      - "3306:3306"
+    cap_add:
+      - SYS_NICE
+    command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_general_ci', '--default-authentication-plugin=mysql_native_password', '--max_allowed_packet=32505856']
+    volumes:
+      - ./mysql_data:/var/lib/mysql:rw
+    restart: always
+    networks:
+      - jaguar2-network
+volumes:
+  mysql_data:
+
+networks:
+  jaguar2-network:
+    name: jaguar2-network

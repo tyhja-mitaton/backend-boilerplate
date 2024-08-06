@@ -1,0 +1,276 @@
+<?php
+
+namespace app\modules\users\controllers;
+
+use app\components\CRUDController;
+use app\components\interfaces\ReceiptRegionInterface;
+use app\models\SystemParametr;
+use app\modules\prizes\models\Prize;
+use app\modules\profiles\models\Profile;
+use app\modules\receipts\models\Receipt;
+use app\modules\receipts\models\ReceiptPattern;
+use app\modules\users\models\User;
+use app\modules\users\models\UserCreate;
+use app\modules\users\models\UserIndex;
+use app\modules\users\models\UserUpdate;
+use Yii;
+use yii\web\Response;
+
+/**
+ * CRUD actions for User model.
+ */
+class ManageController extends CRUDController
+{
+    public array $words = [
+        0 => 'Пользователи', //Список
+        1 => 'пользователя', //добавить запись
+        2 => 'пользователя', //добавление записи
+    ];
+
+    public string $model = User::class;
+    public string $indexModel = UserIndex::class;
+    public string $createModel = UserCreate::class;
+    public string $updateModel = UserUpdate::class;
+    public string $editableModel = UserUpdate::class;
+    public string $deleteModel = User::class;
+
+    private array $cols = ['', '11.06.2024', '12.06.2024', '13.06.2024', '14.06.2024', '15.06.2024', '16.06.2024', '17.06.2024', '1 неделя', '18.06.2024', '19.06.2024', '20.06.2024', '21.06.2024', '22.06.2024', '23.06.2024', '24.06.2024', '2 неделя', '25.06.2024', '26.06.2024', '27.06.2024', '28.06.2024', '29.06.2024', '30.06.2024', '01.07.2024', '3 неделя', '02.07.2024', '03.07.2024', '04.07.2024', '05.07.2024', '06.07.2024', '07.07.2024', '08.07.2024', '4 неделя', '09.07.2024', '10.07.2024', '11.07.2024', '12.07.2024', '13.07.2024', '14.07.2024', '15.07.2024', '5 неделя', 'Итого'];
+
+    public function actionRegionReport($id = 0): Response
+    {
+        $names = ReceiptRegionInterface::REGION_NAMES;
+        $filename = 'region_report';
+        $file = Yii::getAlias('@app') . '/html/uploads/temp/' . $filename . '.csv';
+        $lastGen = SystemParametr::firstOrCreate(['parametr' => $filename]);
+        if ($lastGen->value == date('Y-m-d')) {
+            return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
+        }
+        $fp = fopen($file, 'wb');
+        fwrite($fp, chr(0xEF) . chr(0xBB) . chr(0xBF));
+        fputcsv($fp, $this->cols, ';');
+        fputcsv($fp, $this->row('УЧАСТНИКИ'), ';');
+        foreach ($names as $name => $ids) {
+            fputcsv($fp, $this->row($name, static function ($start, $finish) use ($ids) {
+                return Profile::find()
+                    ->andWhere(['between', 'created_at', $start, $finish])
+                    ->andWhere(['in', 'receipt_region', $ids])->count();
+            }), ';');
+        }
+        fputcsv($fp, $this->row('ЧЕКИ'), ';');
+        foreach ($names as $name => $ids) {
+            fputcsv($fp, $this->row($name, static function ($start, $finish) use ($ids) {
+                return Receipt::find()
+                    ->andWhere(['between', 'created_at', $start, $finish])
+                    ->andWhere(['in', 'region', $ids])->count();
+            }), ';');
+        }
+        fclose($fp);
+        $lastGen->value = date('Y-m-d');
+        $lastGen->save();
+        return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
+    }
+
+    public function actionMainReport($id = 0): Response
+    {
+        $filename = 'main_report';
+        $file = Yii::getAlias('@app') . '/html/uploads/temp/' . $filename . '.csv';
+        $lastGen = SystemParametr::firstOrCreate(['parametr' => $filename]);
+        if ($lastGen->value == date('Y-m-d')) {
+            return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
+        }
+        $fp = fopen($file, 'wb');
+        fwrite($fp, chr(0xEF) . chr(0xBB) . chr(0xBF));
+        fputcsv($fp, $this->cols, ';');
+        fputcsv($fp, $this->row('УЧАСТНИКИ'), ';');
+        fputcsv($fp, $this->row('Кол-во зарегистрированных участников', static function ($start, $finish) {
+            return Profile::find()
+                ->andWhere(['between', 'profile.created_at', $start, $finish])
+                ->groupBy('profile.id')->count();
+        }), ';');
+        fputcsv($fp, $this->row('Уникальные участники всей акции (один раз зарегистрировал код)', static function ($start, $finish) {
+            return Profile::find()->joinWith('receipts')->where('receipt.id IS NOT NULL')
+                ->andWhere(['between', 'profile.created_at', $start, $finish])
+                ->groupBy('profile.id')->count();
+        }), ';');
+        fputcsv($fp, $this->row('Уникальные участники всей акции (один раз зарегистрировал валидный чек)', static function ($start, $finish) {
+            return Profile::find()->joinWith('receipts')->where('receipt.id IS NOT NULL')
+                ->andWhere(['between', 'profile.created_at', $start, $finish])
+                ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED])
+                ->groupBy('profile.id')->count();
+        }), ';');
+
+        fputcsv($fp, $this->row('РЕГИСТРАЦИЯ ЧЕКОВ'));
+        fputcsv($fp, $this->row('Всего чеков', static function ($start, $finish) {
+            return Receipt::find()
+                ->andWhere(['between', 'created_at', $start, $finish])->count();
+        }), ';');
+        fputcsv($fp, $this->row('Всего чеков (принятые)', static function ($start, $finish) {
+            return Receipt::find()
+                ->where(['in', 'status', [Receipt::STATUS_APPROVED]])
+                ->andWhere(['between', 'created_at', $start, $finish])->count();
+        }), ';');
+        fputcsv($fp, $this->row('Всего чеков (отклоненные)', static function ($start, $finish) {
+            return Receipt::find()
+                ->where(['in', 'status', [Receipt::STATUS_REJECTED]])
+                ->andWhere(['between', 'created_at', $start, $finish])->count();
+        }), ';');
+        /*fputcsv($fp, $this->row('Зарегистрированные валидные чеки доставки', static function ($start, $finish) {
+            return Receipt::find()
+                ->where(['in', 'status', [Receipt::STATUS_APPROVED]])
+                ->andWhere(['delivery' => 'yes'])
+                ->andWhere(['between', 'created_at', $start, $finish])->count();
+        }), ';');
+        fputcsv($fp, $this->row('Средняя сумма чеки доставки', static function ($start, $finish) {
+            $count = Receipt::find()
+                ->andWhere(['between', 'created_at', $start, $finish])
+                ->andWhere(['delivery' => 'yes'])
+                ->andWhere(['status' => Receipt::STATUS_APPROVED])
+                ->count();
+            $sum = Receipt::find()
+                ->select('SUM(`sum`)')
+                ->andWhere(['between', 'created_at', $start, $finish])
+                ->andWhere(['delivery' => 'yes'])
+                ->andWhere(['status' => Receipt::STATUS_APPROVED])
+                ->scalar();
+            return $sum && $count ? round(($sum / $count) / 100, 2) : 0;
+        }), ';');*/
+        for ($i = 1; $i <= 5; $i++) {
+            $operator = '=';
+            $operatorTitle = '';
+            if ($i == 5) {
+                $operator = '>=';
+                $operatorTitle = '+';
+            }
+            fputcsv($fp, $this->row('Кол-во участников зарегистрировавших ' . $i . $operatorTitle . ' чек', static function ($start, $finish) use ($i, $operator) {
+                return Receipt::find()
+                    ->andWhere(['between', 'created_at', $start, $finish])
+                    ->groupBy('profile_id')->having('count(*)  ' . $operator . $i)->count();
+            }), ';');
+        }
+        fputcsv($fp, $this->row('РАЗЫГРАНО ПРИЗОВ'));
+        foreach (Prize::TYPE_MAP as $type => $typeName) {
+            fputcsv($fp, $this->row(Prize::TYPE_MAP[$type], static function ($start, $finish) use ($type) {
+                return Prize::find()
+                    ->alias('p')
+                    ->where(['p.status' => Prize::STATUS_APPROVED, 'p.type' => $type])
+                    ->joinWith('profile profile')
+                    ->andWhere(['between', 'p.use_at', $start, $finish])
+                    ->count();
+            }), ';');
+        }
+        fputcsv($fp, $this->row('РАЗМЕР СРЕДНЕГО ЧЕКА'));
+        foreach ([100, 300, 500, 1000, 1001] as $s) {
+            $w = 'до ';
+            $o = '<=';
+            if ($s == 1001) {
+                --$s;
+                $o = '>';
+                $w = 'более ';
+            }
+            fputcsv($fp, $this->row($w . $s . ' руб.', static function ($start, $finish) use ($o, $s) {
+                $s *= 100;
+                return Receipt::find()
+                    ->andWhere(['between', 'created_at', $start, $finish])
+                    ->andWhere([$o, 'sum', $s])
+                    ->andWhere(['status' => Receipt::STATUS_APPROVED])
+                    ->count();
+            }), ';');
+        }
+        fputcsv($fp, $this->row('Средняя сумма чека', static function ($start, $finish) {
+            $count = Receipt::find()
+                ->andWhere(['between', 'created_at', $start, $finish])
+                ->andWhere(['status' => Receipt::STATUS_APPROVED])
+                ->count();
+            $sum = Receipt::find()
+                ->select('SUM(`sum`)')
+                ->andWhere(['between', 'created_at', $start, $finish])
+                ->andWhere(['status' => Receipt::STATUS_APPROVED])
+                ->scalar();
+            return $sum && $count ? round(($sum / $count) / 100, 2) : 0;
+        }), ';');
+
+        fputcsv($fp, $this->row('ПРИЧИНА ОТКЛОНЕНИЯ'));
+        $receiptTopes = Receipt::find()->select(['reject_reason', 'count(*)'])
+            ->andWhere(['status' => Receipt::STATUS_REJECTED])
+            ->groupBy('reject_reason')->orderBy('count(*)')->limit(10)->all();
+        foreach ($receiptTopes as $receiptTope) {
+            fputcsv($fp, $this->row($receiptTope->reject_reason, static function ($start, $finish) use ($receiptTope) {
+                return Receipt::find()
+                    ->where(['reject_reason' => $receiptTope->reject_reason, 'status' => Receipt::STATUS_REJECTED])
+                    ->andWhere(['between', 'created_at', $start, $finish])->count();
+            }), ';');
+        }
+        fputcsv($fp, $this->row('РЕФЕРАЛЬНАЯ ПРОГРАММА'));
+        fputcsv($fp, $this->row('Зарегестрировались по реферальной ссылке', static function ($start, $finish) {
+            return Profile::find()
+                ->andWhere(['between', 'created_at', $start, $finish])
+                ->andWhere('referral IS NOT NULL')->count();
+        }), ';');
+        fputcsv($fp, $this->row('ПАРТНЕРЫ'));
+        foreach (ReceiptPattern::GROUP_MAP as $groupId => $groupName) {
+            if ($groupId > 0) {
+                fputcsv($fp, $this->row($groupName . ' - Участники', static function ($start, $finish) use ($groupId) {
+                    return Receipt::find()
+                        ->andWhere(['between', 'receipt.created_at', $start, $finish])
+                        ->andWhere('(SELECT COUNT(*) FROM receipt_product p LEFT JOIN receipt_pattern pr ON pr.id = p.pattern_id WHERE p.receipt_id = receipt.id AND pr.group=:id) > 0', [':id' => $groupId])
+                        ->groupBy('receipt.profile_id')->count();
+                }), ';');
+                fputcsv($fp, $this->row($groupName . ' - Чеки', static function ($start, $finish) use ($groupId) {
+                    return Receipt::find()
+                        ->andWhere(['between', 'receipt.created_at', $start, $finish])
+                        ->andWhere('(SELECT COUNT(*) FROM receipt_product p LEFT JOIN receipt_pattern pr ON pr.id = p.pattern_id WHERE p.receipt_id = receipt.id AND pr.group=:id) > 0', [':id' => $groupId])
+                        ->count();
+                }), ';');
+            }
+        }
+        fclose($fp);
+        $lastGen->value = date('Y-m-d');
+        $lastGen->save();
+        return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
+    }
+
+
+    private function row($name, $function = null): array
+    {
+        $row = [$name];
+        if ($function) {
+            $itogStart = false;
+            $itogFinish = false;
+            $weekStart = false;
+            $weekFinish = false;
+            $i = 1;
+            $cols = $this->cols;
+            unset($cols[0]);
+            foreach ($cols as $col) {
+                if (strripos($col, 'неделя') !== false) {
+                    $count = 0;
+                    if ($weekStart) {
+                        $count = $function($weekStart, $weekFinish);
+                    }
+                    $row[$i] = $count;
+                    $weekStart = false;
+                } elseif (strripos($col, 'Итого') !== false) {
+                    $count = $function($itogStart, $itogFinish);
+                    $row[$i] = $count;
+                } elseif (date('Y-m-d', strtotime($col)) < date('Y-m-d')) {
+                    $start = date('Y-m-d 00:00:00', strtotime($col));
+                    $finish = date('Y-m-d 23:59:59', strtotime($col));
+                    if ($itogStart === false) {
+                        $itogStart = $start;
+                    }
+                    $itogFinish = $finish;
+                    if ($weekStart === false) {
+                        $weekStart = $start;
+                    }
+                    $weekFinish = $finish;
+                    $count = $function($start, $finish);
+                    $row[$i] = $count;
+                } else {
+                    $row[$i] = 0;
+                }
+                $i++;
+            }
+        }
+        return $row;
+    }
+}

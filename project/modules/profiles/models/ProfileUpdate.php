@@ -1,0 +1,55 @@
+<?php
+
+namespace app\modules\profiles\models;
+
+use app\components\helpers\Password;
+
+/**
+ * ProfileUpdate represents the model behind the search form of `app\modules\profiles\models\Profile`.
+ */
+class ProfileUpdate extends Profile
+{
+    public $password = '';
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules(): array
+    {
+        return [
+            [['email'], 'required'],
+            [['created_at', 'updated_at'], 'safe'],
+            [['auth_key'], 'string'],
+            [['status'], 'string', 'max' => 20],
+            [['first_name', 'patronymic', 'last_name', 'email', 'phone', 'password', 'password_hash', 'password_crypt'], 'string', 'max' => 255],
+            [['email', 'promocode'], 'unique'],
+            [['email'], 'email'],
+            [['id'], 'integer'],
+            [['email', 'phone', 'first_name', 'last_name', 'patronymic', 'password_hash', 'password_crypt', 'auth_key', 'status', 'created_at', 'updated_at'], 'safe'],
+        ];
+    }
+
+    /**
+     * @return array
+     */
+    public function attributeLabels(): array
+    {
+        return array_merge(parent::attributeLabels(), [
+            'password' => 'Пароль',
+        ]);
+    }
+
+    /**
+     * @param $insert
+     * @return bool
+     */
+    public function beforeSave($insert): bool
+    {
+        if ($this->password !== '') {
+            $this->password_hash = Password::hash($this->password);
+            $this->password_crypt = Password::encrypt($this->password);
+        }
+        return parent::beforeSave($insert);
+    }
+
+}

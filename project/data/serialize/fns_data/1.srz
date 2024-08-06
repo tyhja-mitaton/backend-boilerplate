@@ -1,0 +1,1 @@
+O:53:"app\extensions\dicr\fns\openapi\types\GetTicketResult":3:{s:4:"Code";i:456;s:7:"Message";s:100:"Ошибка hsm. Чек не валиден или любая внутренняя ошибка hsm";s:6:"Ticket";N;}

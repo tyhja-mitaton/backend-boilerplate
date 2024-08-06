@@ -1,0 +1,189 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "API методы",
+        "description": "API",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "name": "Receipts",
+            "description": "API методы для модуля \"Чеки\""
+        }
+    ],
+    "paths": {
+        "/receipts/api/widgets/receipts": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Receipts"
+                ],
+                "summary": "Регистрация чека через виджет",
+                "operationId": "widgetsReceipts",
+                "requestBody": {
+                    "description": "Авторизационные данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "userUuid": {
+                                        "type": "string",
+                                        "description": "вставить параметр promocode из метода profiles/api/profile",
+                                        "example": "BB9DQDRD"
+                                    },
+                                    "qrAsString": {
+                                        "type": "string",
+                                        "example": "t=20240211T1337&s=2577.50&fn=7281440701406798&i=5202&fp=4001886743&n=1"
+                                    },
+                                    "meta": {
+                                        "type": "string",
+                                        "description": "json строка meta",
+                                        "example": "{\"hash\":\"jkfsnskjdhsuiddsfsd\"}"
+                                    },
+                                    "photos": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "headers": {
+                            "X-Rate-Limit": {
+                                "description": "calls per hour allowed by the user",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            },
+                            "X-Expires-After": {
+                                "description": "date in UTC when token expires",
+                                "schema": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid username/password supplied",
+                        "content": {}
+                    },
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/receipts/api/profile-receipts": {
+            "get": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Receipts"
+                ],
+                "summary": "Список чеков авторизованного пользователья",
+                "operationId": "getReceiptsListProfile",
+                "parameters": [
+                    {
+                        "name": "parameters",
+                        "in": "query",
+                        "description": "Фильтр или настройки пагинации",
+                        "schema": {
+                            "$ref": "#/components/schemas/_data_filter"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": "123122"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "example": "12.02.2024"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "checking",
+                                                            "approved",
+                                                            "rejected"
+                                                        ]
+                                                    },
+                                                    "reject_reason": {
+                                                        "type": "string",
+                                                        "example": "Причина отклонения"
+                                                    },
+                                                    "prize": {
+                                                        "type": "string",
+                                                        "example": "Приз"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "_links": {
+                                            "$ref": "#/components/schemas/_links"
+                                        },
+                                        "_meta": {
+                                            "$ref": "#/components/schemas/_meta"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid id supplied",
+                        "content": {}
+                    },
+                    "401": {
+                        "description": "Access not allowed",
+                        "content": {}
+                    },
+                    "404": {
+                        "description": "Object not found",
+                        "content": {}
+                    },
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    }
+                }
+            }
+        }
+    }
+}

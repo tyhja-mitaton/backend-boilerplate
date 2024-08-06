@@ -1,0 +1,45 @@
+<?php
+
+namespace app\modules\prizes\models\api;
+
+use app\extensions\dicr\helper\ArrayHelper;
+use app\modules\prizes\models\Prize;
+use app\modules\prizes\models\PrizeIndex;
+
+/**
+ */
+class Winners extends PrizeIndex
+{
+
+    public $user_email;
+
+    public function rules(): array
+    {
+        return [
+            [$this->attributes(), 'safe'],
+            [['user_name', 'user_email'], 'safe'],
+            [['use_at'], 'datetime', 'format' => 'php:Y-m-d H:i:s'],
+        ];
+    }
+
+    public function fields(): array
+    {
+        $fields = [];
+        $fields['use_at'] = function () {
+            return $this->use_at ? date('d.m.Y', strtotime($this->use_at)) : null;
+        };
+        $fields['type'] = 'type';
+        $fields['type_name'] = function () {
+            return ArrayHelper::keyExists($this->type, Prize::TYPE_MAP) ? Prize::TYPE_MAP[$this->type] : '';
+        };
+        $fields['category'] = 'category';
+        $fields['category_name'] = function () {
+            return ArrayHelper::keyExists($this->category, Prize::CATEGORY_MAP) ? Prize::CATEGORY_MAP[$this->category] : '';
+        };
+        $fields['user_email'] = function () {
+            return $this->profile->secretEmail;
+        };
+
+        return $fields;
+    }
+}
