@@ -6,8 +6,8 @@ stages:
 
 variables:
   IP_ADDR: 158.160.139.146
-  DOMAIN_NAME: 2024-adv-korkunov-2-pozdravte-tekh-kto-nauchil-vazhnomu.mnbvcx.ru
-  PROJECT_NAME: jaguar2
+  DOMAIN_NAME: yaguar-pyatyorochka-backend
+  PROJECT_NAME: yaguar-pyatyorochka-backend
   DB_NAME: ${DB_NAME}
   DB_USER: ${DB_USER}
   DB_PASSWORD: ${DB_PASSWORD}
@@ -22,33 +22,29 @@ yandex-dns:
     - frontend
   when: manual
 
-bootstrap-db-stage:
+bootstrap-db:
   stage: migrate-db
-  before_script:
-    - docker context use default 
   script:
     - make migrate_db
   only:
-    - develop  
+    - develop
   tags:
     - frontend
   when: manual
 
-stage-raffle:
+raffle:
   stage: raffle
-  before_script:
-    - docker context use default 
   script:
     - make stage_raffle
+  only:
+    - develop
   tags:
     - frontend
   when: manual
 
 
-build-and-deploy-stage:
+build-and-deploy:
   stage: deploy
-  before_script:
-    - docker context use default
   script:
     - make compose_deploy
   only:
@@ -56,19 +52,42 @@ build-and-deploy-stage:
   tags:
     - frontend
 
-build-and-deploy-prod:
-  stage: deploy
+
+bootstrap-db-prod:
+  stage: migrate-db
   before_script:
-    - git checkout main
-    - git pull origin main
-    - rsync -au  ./ /var/www/docker/$PROJECT_NAME-prod
-    - cd /var/www/docker/$PROJECT_NAME-prod
-    - docker context use $PROJECT_NAME-prod
+    - docker context use 5ka-prod
   script:
-    - docker compose  -f docker-compose.yml  -f docker-compose-prod.yml up -d --build --remove-orphans
+    - make migrate_db
+  after_script:
+    - docker context use default
   only:
     - main
-  after_script: 
-    - docker context use default
   tags:
     - frontend
+  when: manual
+
+raffle-prod:
+  stage: raffle
+  before_script:
+    - docker context use 5ka-prod
+  script:
+    - make stage_raffle
+  after_script:
+    - docker context use default
+  only:
+    - main
+  tags:
+    - frontend
+  when: manual
+
+# build-and-deploy-prod:
+#   stage: deploy
+#   before_script:
+#     - docker context use 5ka-prod
+#   script:
+#     - make compose_deploy
+#   only:
+#     - main
+#   tags:
+#     - frontend

@@ -4,7 +4,7 @@ services:
     build:
       dockerfile: Dockerfile
       context: 'project'
-    container_name: jaguar2-php
+    container_name: yaguar_pyatyorochka-php
     env_file:
       - ./project/.env
     volumes:
@@ -12,11 +12,11 @@ services:
       - php_data:/app/data
     restart: always
     networks:
-      - jaguar2-network
+      - caddy-network
 volumes:
   php_uploads:
   php_data:
 
 networks:
-  jaguar2-network:
-    name: jaguar2-network
+  caddy-network:
+    name: caddy-network
