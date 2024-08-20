@@ -1,4 +1,4 @@
 /docker/nginx/logs/*
 /.idea/
-.env
+project/.env
 /project/.env

@@ -27,23 +27,18 @@ RUN apt-get update && \
 
 
 WORKDIR /app
-COPY . /app
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY /docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 
-RUN composer install
-RUN chmod -R 777 /app/runtime && \
-  chmod -R 777 /app/html/ && \
-  chmod -R 777 /app/data && \
-  chmod -R 777 /app/yii
-
-COPY ./crontab /etc/cron.d/crontab
+COPY /crontab /etc/cron.d/crontab
 RUN chown root:root /etc/cron.d/crontab
 RUN chmod 644 /etc/cron.d/crontab
 RUN /usr/bin/crontab /etc/cron.d/crontab
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY /docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
-
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 #ENTRYPOINT ["tail", "-f", "/dev/null"]
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

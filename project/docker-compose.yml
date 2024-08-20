@@ -1,0 +1,46 @@
+version: '3.3'
+services:
+  php:
+    container_name: yaguar_pyatyorochka-php
+    build:
+      dockerfile: docker/php/Dockerfile
+      context: .
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      - mysql
+    ports:
+      - "80:80"
+    links:
+      - mysql
+    networks:
+      - jaguar2-network
+
+  mysql:
+    container_name: mysql
+    restart: unless-stopped
+    image: mysql:latest
+    tty: true
+    cap_add:
+      - SYS_NICE
+    volumes:
+      - mysql-data:/var/lib/mysql
+    environment:
+      - MYSQL_DATABASE=${MARIADB_DATABASE}
+      - MYSQL_USER=${MARIADB_USER}
+      - MYSQL_PASSWORD=${MARIADB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
+    networks:
+      - jaguar2-network
+    command: "mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci"
+
+volumes:
+  mysql-data:
+    external:
+      name: yaguar_pyatyorochka-mysql
+  logvolume01: { }
+
+networks:
+  jaguar2-network:
