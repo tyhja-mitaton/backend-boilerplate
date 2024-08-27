@@ -2,19 +2,10 @@
 
 namespace app\modules\params\models;
 
-use app\components\ActiveRecord;
-use app\components\traits\FirstOrCreate;
 use app\components\traits\Search;
-use app\modules\receipts\models\ParamHistory;
-use app\modules\users\models\User;
-use Exception;
-use Yii;
-use yii\behaviors\TimestampBehavior;
 use yii\data\ActiveDataProvider;
 use yii\db\Command;
 use yii\db\DataReader;
-use yii\helpers\ArrayHelper;
-use yii\helpers\Json;
 
 /**
  * This is the model class for table "param".

@@ -12,7 +12,7 @@ use yii\db\Exception;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Json;
 
-class ReceiptMain extends Receipt
+abstract class ReceiptMain extends Receipt
 {
     public array $checkRules = [
         'maxSum' => 123123999324231, //максимальная сумма в копейках
@@ -24,10 +24,7 @@ class ReceiptMain extends Receipt
         'minPromotionalProductSum' => 50000, //минимальная сумма в копейках акционного товара для автоматического принятия чека
     ];
 
-    public function check()
-    {
-
-    }
+    abstract function check();
 
     /**
      * @throws Exception
@@ -287,10 +284,10 @@ class ReceiptMain extends Receipt
             $this->updateAttributes(['region' => $this->regionFind()]);
         }
 
-        if (/*$this->delivery === 'no' && */ !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
+        /*if (!ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
             $this->changeStatus(self::STATUS_REJECTED, self::REJECT_REASON_12);
             return false;
-        }
+        }*/
         if ($this->delivery === 'yes') {
             $this->changeStatus(self::STATUS_REJECTED, 'Доставка');
             return false;

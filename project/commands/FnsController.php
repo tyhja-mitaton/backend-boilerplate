@@ -64,12 +64,8 @@ class FnsController extends Controller
                 ->limit($id)->one();
             /* @var $receipt Receipt */
             if ($receipt && $receipt->status != Receipt::STATUS_APPROVED) {
-                if ($receipt->fns_type == Receipt::FNS_TYPE_NONE) {
-                    $receipt->fixFnsType();
-                }
-                $className = Receipt::FNS_TYPE_CLASSES[$receipt->fns_type];
-                /* @var $receipt ReceiptMain */
-                $receiptOne = $className::findOne($receipt->id);
+                /* @var $receiptOne ReceiptMain */
+                $receiptOne = $receipt->getFnsClassName()::findOne($receipt->id);
                 try {
                     var_dump($receiptOne->id);
                     var_dump($tt);

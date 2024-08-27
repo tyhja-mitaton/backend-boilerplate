@@ -10,19 +10,18 @@ use app\components\traits\FirstOrCreate;
 use app\components\UniSender;
 use app\extensions\dicr\fns\openapi\types\GetTicketResult;
 use app\models\SystemParametr;
-use app\modules\bots\models\bot\Telegram;
-use app\modules\receipts\models\fns\ReceiptFns;
-use app\modules\receipts\models\fns\ReceiptLavka;
-use app\modules\receipts\models\fns\ReceiptProCheck;
-use app\modules\users\models\User;
-use yii\db\Exception;
-use yii\helpers\ArrayHelper;
 use app\modules\prizes\models\Prize;
 use app\modules\profiles\models\Profile;
+use app\modules\receipts\models\fns\ReceiptFns;
+use app\modules\receipts\models\fns\ReceiptMain;
+use app\modules\receipts\models\fns\ReceiptProCheck;
+use app\modules\users\models\User;
 use GuzzleHttp\Exception\GuzzleException;
 use Yii;
 use yii\behaviors\TimestampBehavior;
 use yii\db\ActiveQuery;
+use yii\db\Exception;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\helpers\Url;
@@ -176,14 +175,12 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
 
     public function regionFind($address = null): ?int
     {
-        $region = null;
         $address = $address ?: $this->retailAddress;
+        $region = null;
+
         if ($address) {
-            $token = "e3468f8470bd9bff626cc9a80dfc9cceb5d01020";
-            $secret = "0e8168da315bd66a4262686e77dc9b92675e8c5e";
-            $dadata = new \Dadata\DadataClient($token, null);
-            $min = min(array_keys(ReceiptRegionInterface::REGION_MAP));
-            $max = max(array_keys(ReceiptRegionInterface::REGION_MAP));
+            $min = 0;
+            $max = 1000;
             $regEx = explode(',', $address);
             $region = (int)preg_replace('/[^0-9]/', '', $regEx[0]);
             if (!($region >= $min && $region <= $max)) {
@@ -194,8 +191,8 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             }
             if (!($region >= $min && $region <= $max)) {
                 try {
-                    $dadataData = $dadata->suggest('address', $address);
-                    if (\app\extensions\dicr\helper\ArrayHelper::keyExists(0, $dadataData)) {
+                    $dadataData = Yii::$app->dadata->client->suggest('address', $address);
+                    if (ArrayHelper::keyExists(0, $dadataData)) {
                         $region = (int)(str_replace('00000000000', '', $dadataData[0]['data']['region_kladr_id']));
                     }
                 } catch (\Exception $x) {
@@ -212,6 +209,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 }
             }
         }
+
         return $region;
     }
 
@@ -736,6 +734,24 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         $param->value = $nextType;
         $param->save();
         $this->updateAttributes(['fns_type' => $nextType]);
+    }
+
+    /**
+     * @return string
+     */
+    public function getFnsClassName()
+    {
+        if ($this->fns_type == Receipt::FNS_TYPE_NONE || empty($this->fns_type)) {
+            $this->fixFnsType();
+        }
+        return Receipt::FNS_TYPE_CLASSES[$this->fns_type];
+    }
+
+    public function checkFns()
+    {
+        /* @var $receipt ReceiptMain */
+        $receipt = $this->getFnsClassName()::findOne($this->id);
+        $receipt->check();
     }
 
     public function saveHistory($action, $attrs = []): bool

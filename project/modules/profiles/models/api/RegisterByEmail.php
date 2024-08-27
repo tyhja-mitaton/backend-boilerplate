@@ -18,7 +18,7 @@ class RegisterByEmail extends ProfileCreate
             [['email'], 'unique'],
             [['phone'], 'unique'],
             [['email'], 'email'],
-            [['x5id'], 'integer'],
+//            [['x5id'], 'integer'],
             [['agree_pd'], 'in', 'range' => array_keys(self::YESORNO_MAP)],
             [['agree_pd'], 'default', 'value' => self::YESORNO_NO],
             [['agree_rules'], 'compare', 'skipOnEmpty' => true, 'compareValue' => 'yes', 'message' => 'Необходимо дать согласие.'],

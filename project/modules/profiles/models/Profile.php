@@ -629,4 +629,25 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
         return false;
     }
 
+    /**
+     * @param string $frontendHash
+     * @return string
+     */
+    public function generateFingerprint(string $frontendHash = ''): string
+    {
+        $userAgent = Yii::$app->request->userAgent;
+        $accept = Yii::$app->request->headers->get('Accept');
+        $backandHash = md5($userAgent . $accept);
+
+        try {
+            //TODO Заменить на Yii::$app->request->userIP
+            $dadataData = Yii::$app->dadata->client->iplocate("178.46.211.31");
+            $regionFiasId = (int)(str_replace('00000000000', '', $dadataData['data']['region_kladr_id']));
+            $regionFiasId = $regionFiasId ? '_' . $regionFiasId : '';
+        } catch (\Exception $e) {
+            $regionFiasId = '';
+        }
+
+        return $frontendHash . "_" . $backandHash . $regionFiasId;
+    }
 }

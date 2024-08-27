@@ -8,6 +8,7 @@ use app\modules\params\models\Param;
 use app\modules\receipts\models\api\ProfileReceipt;
 use app\modules\receipts\models\api\WidgetReceipt;
 use app\modules\profiles\models\Profile;
+use app\modules\receipts\models\fns\ReceiptMain;
 use app\modules\receipts\models\Receipt;
 use GuzzleHttp\Exception\GuzzleException;
 use Yii;
@@ -105,10 +106,20 @@ class ApiController extends MainApiController
             ];
         }
 
-        $meta = Json::decode($model->meta);
+        try {
+            $meta = Json::decode($model->meta);
+        } catch (\Exception $e) {
+            Yii::$app->response->setStatusCode(422);
+            return [
+                'userFacingMessage' => 'Неверный формат данных.',
+                'code' => 'bad_meta'
+            ];
+        }
+
         $hash = null;
         if (is_array($meta) && ArrayHelper::keyExists('hash', $meta) && $meta['hash'] != '') {
             $hash = $meta['hash'];
+            $hash = $profile->generateFingerprint($hash);
             if (!$profile->fingerprint) {
                 $profile->updateAttributes([
                     'fingerprint' => $hash,
@@ -131,9 +142,9 @@ class ApiController extends MainApiController
         $model->qr = $model->qrAsString;
 
         $images = [];
-        if (ArrayHelper::keyExists('photos', $_FILES) && is_array($_FILES['photos'])) {
-            foreach ($_FILES['photos']['name'] as $key => $file) {
-                $fileExtention = pathinfo($_FILES['photos']['name'][$key], PATHINFO_EXTENSION);
+        if (ArrayHelper::keyExists('photos', $_FILES) && is_array($photos = $_FILES['photos']) && isset($photos['name'])) {
+            foreach ($photos['name'] as $key => $file) {
+                $fileExtention = pathinfo($photos['name'][$key], PATHINFO_EXTENSION);
                 if (in_array(mb_strtolower($fileExtention), [
                     'jpg',
                     'jpeg',
@@ -141,13 +152,13 @@ class ApiController extends MainApiController
                     'gif',
                 ])) {
 
-                    $imageName = substr(md5($_FILES['photos']['name'][$key] . microtime()), 0, 27) . '.' . $fileExtention;
-                    if (!$_FILES['photos']['tmp_name'][$key]) {
+                    $imageName = substr(md5($photos['name'][$key] . microtime()), 0, 27) . '.' . $fileExtention;
+                    if (!$photos['tmp_name'][$key]) {
                         Yii::$app->response->setStatusCode(422);
                         return ['userFacingMessage' => 'Не удалось загрузить изображение, попробуйте снова или загрузите другое изображение.', 'error_code' => '101'];
                     }
                     try {
-                        $image = fopen($_FILES['photos']['tmp_name'][$key], 'rb');
+                        $image = fopen($photos['tmp_name'][$key], 'rb');
                         Image::resize($image, 1920, 1920)
                             ->save(Yii::getAlias('@app') . '/html/uploads/receipt/' . $imageName);
                     } catch (\Throwable $e) {
@@ -188,6 +199,7 @@ class ApiController extends MainApiController
             $existReceiptQr = Receipt::find()->andWhere(['qr' => $model->qr])->one();
 
             if ($existReceiptQr) {
+                $model->save(false);
                 $model->changeStatus(Receipt::STATUS_REJECTED, 'Чек уже зарегистрирован', [
                     'dublicate_id' => $existReceiptQr->id,
                 ]);
@@ -197,22 +209,37 @@ class ApiController extends MainApiController
                 return ['userFacingMessage' => 'Чек уже зарегистрирован.'];
             }
         }
-        $countReceipts = Receipt::find()
-            ->andWhere(['profile_id' => $profile->id])
-            ->andWhere(['!=', 'status', Receipt::STATUS_REJECTED])
-            ->andWhere('created_at BETWEEN :date AND :date2', [
-                ':date' => date('Y-m-d') . ' 00:00:00',
-                ':date2' => date('Y-m-d') . ' 23:59:59',
-            ])->count();
 
-        if ($countReceipts >= 3) {
-            Yii::$app->response->setStatusCode(422);
-            return ['userFacingMessage' => 'Можно зарегистрировать не более 3 (Трёх) чеков за сутки.'];
+        if (($maxReceiptPerDay = Param::findOne(['param' => Param::PARAM_MAX_RECEIPTS_PER_DAY])) && !empty($maxReceiptPerDay->value)) {
+            $countReceipts = Receipt::find()
+                ->andWhere(['profile_id' => $profile->id])
+                ->andWhere(['!=', 'status', Receipt::STATUS_REJECTED])
+                ->andWhere('created_at BETWEEN :date AND :date2', [
+                    ':date' => date('Y-m-d') . ' 00:00:00',
+                    ':date2' => date('Y-m-d') . ' 23:59:59',
+                ])->count();
+
+            if ($countReceipts >= $maxReceiptPerDay->value) {
+                Yii::$app->response->setStatusCode(422);
+                return ['userFacingMessage' => 'Можно зарегистрировать не более ' . $maxReceiptPerDay->value
+                    . ' (' . \Yii::$app->i18n->format("{count, spellout,%spellout-cardinal-neuter-genitive}", ['count' => $maxReceiptPerDay->value], 'ru_RU')
+                    . ') чеков за сутки.'];
+            }
         }
+
 
         $model->ip = Yii::$app->request->userIP;
 
         $model->save(false);
+
+        try {
+            $model->checkFns();
+        } catch (\Exception $e) {
+            $model->changeStatus(
+                Receipt::STATUS_REJECTED,
+                "Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки."
+            );
+        }
 
         Yii::$app->response->setStatusCode(200);
         if ($dubl) {

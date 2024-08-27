@@ -73,13 +73,7 @@ class ManageController extends CRUDController
         /* @var $model Receipt */
         $model = $this->findModel($id, Receipt::class);
         if ($model->status != Receipt::STATUS_APPROVED) {
-            if ($model->fns_type == Receipt::FNS_TYPE_NONE) {
-                $model->fixFnsType();
-            }
-            $className = Receipt::FNS_TYPE_CLASSES[$model->fns_type];
-            /* @var $receipt ReceiptMain */
-            $receipt = $className::findOne($model->id);
-            $receipt->check();
+            $model->checkFns();
         }
         return $this->redirect(Yii::$app->request->referrer);
     }

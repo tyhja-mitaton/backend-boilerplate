@@ -1,5 +1,6 @@
 <?php
 
+use app\components\Dadata;
 use app\components\extensions\Image;
 use app\extensions\dicr\fns\openapi\FNSClient;
 use Lcobucci\Clock\SystemClock;
@@ -58,5 +59,9 @@ return [
         'enableStrictParsing' => true,
         'showScriptName' => false,
         'rules' => require(__DIR__ . '/url-rules.php'),
+    ],
+    'dadata' => [
+        'class' => Dadata::class,
+        'token' => getenv('DADATA_TOKEN'),
     ],
 ];

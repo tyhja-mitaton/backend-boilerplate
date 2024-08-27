@@ -23,6 +23,7 @@ class Yii {
  * @property yii\web\User|__WebUser $user
  * @property sizeg\jwt\Jwt $jwt
  * @property yii\queue\db\Queue $queue
+ * @property app\components\Dadata $dadata
  */
 class __Application {
 }
