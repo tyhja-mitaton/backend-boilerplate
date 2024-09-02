@@ -33,7 +33,7 @@ class ProfilePrizes extends PrizeIndex
             return ArrayHelper::keyExists($this->category, Prize::CATEGORY_MAP) ? Prize::CATEGORY_MAP[$this->category] : '';
         };
         $fields['code'] = function () {
-            return $this->category ==  Prize::CATEGORY_GARANT && $this->code ? mb_convert_encoding($this->code, 'UTF-8', mb_list_encodings()) : null;
+            return $this->category ==  Prize::CATEGORY_GUARANTEED && $this->code ? mb_convert_encoding($this->code, 'UTF-8', mb_list_encodings()) : null;
         };
 
         return $fields;

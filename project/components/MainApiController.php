@@ -6,6 +6,7 @@ use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\logs\models\Log;
 use app\modules\profiles\models\Profile;
 use Yii;
+use yii\db\Exception;
 use yii\filters\auth\CompositeAuth;
 use yii\filters\auth\HttpBearerAuth;
 use yii\filters\Cors;
@@ -33,7 +34,7 @@ class MainApiController extends Controller
     ];
 
     /**
-     * @throws BadRequestHttpException
+     * @throws BadRequestHttpException|Exception
      */
     public function beforeAction($action): bool
     {

@@ -1,6 +1,7 @@
 <?php
 
 use app\components\oauth\MailRu;
+use app\components\oauth\VK;
 use app\components\oauth\Yandex;
 use yii\authclient\Collection;
 use app\components\oauth\Google;
@@ -77,6 +78,12 @@ $config = [
                     'clientId' => 'f3927c2042a54e0380889313a5de8b4c',
                     'clientSecret' => '378928f57dee42b3806ed79fd16e57c2',
                 ],
+                'vk' => [
+                    'class' => VK::class,
+                    'clientId' => 'app_id',
+                    'clientSecret' => 'secret',
+                    'scope' => 'email',
+                ]
             ],
         ]
     ], require(__DIR__ . '/components.php')),

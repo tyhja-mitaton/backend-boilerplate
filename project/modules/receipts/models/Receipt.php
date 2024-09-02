@@ -11,6 +11,7 @@ use app\components\UniSender;
 use app\extensions\dicr\fns\openapi\types\GetTicketResult;
 use app\models\SystemParametr;
 use app\modules\prizes\models\Prize;
+use app\modules\prizes\models\PrizeDistribution;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\fns\ReceiptFns;
 use app\modules\receipts\models\fns\ReceiptMain;
@@ -129,6 +130,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     public const REJECT_REASON_11 = 'Обратитесь в техническую поддержку';
     public const REJECT_REASON_12 = 'Регион не участвует в акции';
     public const REJECT_REASON_13 = 'Регион и ИНН вне списка и магазин не Агроторг';
+    public const REJECT_REASON_14 = 'Магазин не Магнит';
 
     public const REJECT_REASON_MAP = [
         self::REJECT_REASON_1 => 'Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки.',
@@ -144,6 +146,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         self::REJECT_REASON_11 => 'Обратитесь в техническую поддержку',
         self::REJECT_REASON_12 => 'Регион не участвует в акции',
         self::REJECT_REASON_13 => 'Регион и ИНН вне списка и магазин не Агроторг',
+        self::REJECT_REASON_14 => 'Магазин не Магнит',
     ];
 
     public $qr_gen;
@@ -247,6 +250,18 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             $this->status_at = MyHelper::now();
         }
         return parent::beforeSave($insert);
+    }
+
+    /**
+     * @inheritDoc
+     * @throws Exception
+     */
+    public function afterSave($insert, $changedAttributes)
+    {
+        parent::afterSave($insert, $changedAttributes);
+        if ($this->status == self::STATUS_APPROVED) {
+            PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
+        }
     }
 
     public function getProfile(): ActiveQuery|Profile
@@ -687,6 +702,10 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
             $this->profile->sendTelegramMessage('receipt_' . $status);
             $this->sendReceiptStatusEmail($status);
+        }
+
+        if ($this->status == self::STATUS_APPROVED) {
+            PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
         }
     }
 

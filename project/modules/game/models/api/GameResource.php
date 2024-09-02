@@ -9,7 +9,7 @@ use app\modules\game\models\Game;
  */
 class GameResource extends Game
 {
-    public function fields()
+    public function fields(): array
     {
         return [
             'question_number',

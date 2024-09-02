@@ -46,14 +46,15 @@ class Prize extends ActiveRecord implements YesOrNoInterface
 {
     use FirstOrCreate;
 
-    public $fingerprint;
-    public $region_type;
-    public $ip;
-
-    public $receipt_buy_at;
-    public $receipt_address;
-    public $receipt_number;
-    public $receipt_sum;
+    const TYPE_DIGITAL = 1;
+    const TYPE_CERT_MAGNIT_1000 = 4;
+    const TYPE_CERT_MAGNIT_2000 = 5;
+    const TYPE_CERT_MVIDEO_3500 = 6;
+    const TYPE_CERT_MVIDEO_15000 = 7;
+    const TYPE_CERT_MVIDEO_250000 = 8;
+    const TYPE_SPECIAL_PRIZE = 9;
+    const TYPE_MAIN_PRIZE = 10;
+    const TYPE_GAME_PRIZE = 11;
 
     public const STATUS_NONE = 'none';
     public const STATUS_CHECKING = 'checking';
@@ -67,32 +68,51 @@ class Prize extends ActiveRecord implements YesOrNoInterface
         self::STATUS_REJECTED => 'Отклонен',
     ];
 
-    public const CATEGORY_GARANT = 'garant';
+    public const CATEGORY_GUARANTEED = 'guaranteed';
     public const CATEGORY_DAY = 'day';
     public const CATEGORY_WEEK = 'week';
+    public const CATEGORY_MONTH = 'month';
     public const CATEGORY_SPEC = 'spec';
     public const CATEGORY_MAIN = 'main';
+    public const CATEGORY_GAME = 'game';
 
     public const CATEGORY_MAP = [
-        //self::CATEGORY_GARANT => 'Гарантированный',
+        self::CATEGORY_GUARANTEED => 'Гарантированный',
         //self::CATEGORY_DAY => 'Ежедневный',
         self::CATEGORY_WEEK => 'Еженедельный',
         //self::CATEGORY_SPEC => 'Специальный',
+        self::CATEGORY_GAME => 'Игровой',
         self::CATEGORY_MAIN => 'Главный',
+        self::CATEGORY_MONTH => 'Ежемесячный',
     ];
 
     public const CATEGORY_TYPES = [
-        1 => self::CATEGORY_MAIN,
-        2 => self::CATEGORY_WEEK,
-        3 => self::CATEGORY_WEEK,
+        self::CATEGORY_GUARANTEED,
+        self::CATEGORY_MAIN,
+        self::CATEGORY_WEEK,
+        self::CATEGORY_MONTH,
+        self::CATEGORY_GAME,
     ];
 
     public const TYPE_MAP = [
-        1 => '500 000 руб',
-        2 => 'Подарочная карта на покупку электроники',
-        3 => 'Сертификат Giftery Card',
+        self::TYPE_DIGITAL => 'Диджитал-подарок',
+        self::TYPE_CERT_MAGNIT_1000 => 'Сертификат Магнит 1000р',
+        self::TYPE_CERT_MAGNIT_2000 => 'Сертификат Магнит, 2 штуки по 1000р',
+        self::TYPE_CERT_MVIDEO_3500 => 'Сертификат М.Видео на покупку Портативной колонки 3500р',
+        self::TYPE_CERT_MVIDEO_15000 => 'Сертификат М.Видео на покупку Пати-колокни 15000р',
+        self::TYPE_CERT_MVIDEO_250000 => 'Сертификат М.Видео на покупку Домашнего кинотеатра 250000р',
+        self::TYPE_SPECIAL_PRIZE => 'party-set Delicados Nachos (начос, соусы и тортильи), праздничные украшения и подписка на Яндекс.Плюс',
+        self::TYPE_MAIN_PRIZE => 'Главный приз 500000р',
     ];
 
+    public $fingerprint;
+    public $region_type;
+    public $ip;
+
+    public $receipt_buy_at;
+    public $receipt_address;
+    public $receipt_number;
+    public $receipt_sum;
 
     public function behaviors(): array
     {

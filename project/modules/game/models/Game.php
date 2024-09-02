@@ -35,7 +35,7 @@ class Game extends ActiveRecord
         return 'game';
     }
 
-    public function behaviors(): array
+    public function behaviors()
     {
         return [
             'timestamp' => [

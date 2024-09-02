@@ -79,7 +79,7 @@ class ApiController extends MainApiController
                     $query->joinWith(['profile p']);
                     $query->where($df->build() ?: []);
                     $query->andWhere(['t.status' => Prize::STATUS_APPROVED]);
-                    $query->andWhere(['!=', 't.category', Prize::CATEGORY_GARANT]);
+                    $query->andWhere(['!=', 't.category', Prize::CATEGORY_GUARANTEED]);
                     $query->orderBy('use_at DESC');
                     return $query;
                 },

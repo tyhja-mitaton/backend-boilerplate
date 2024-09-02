@@ -21,7 +21,7 @@ class PrizeController extends Controller
             ->all();
         foreach ($profiles as $profile) {
             $prize = Prize::find()->andWhere(['use' => 'no', 'type' => 8])->one();
-            if (!Prize::find()->where(['profile_id' => $profile->id, 'category' => Prize::CATEGORY_GARANT, 'type' => 8])->exists()) {
+            if (!Prize::find()->where(['profile_id' => $profile->id, 'category' => Prize::CATEGORY_GUARANTEED, 'type' => 8])->exists()) {
                 $receipt = Receipt::find()->where(['profile_id' => $profile->id, 'status' => Receipt::STATUS_APPROVED])->one();
                 if ($receipt){
                     $prize?->updateAttributes([
@@ -46,7 +46,7 @@ class PrizeController extends Controller
             ->all();
         foreach ($profiles as $profile) {
             $prize = Prize::find()->andWhere(['use' => 'no', 'type' => 9])->one();
-            if (!Prize::find()->where(['profile_id' => $profile->id, 'category' => Prize::CATEGORY_GARANT, 'type' => 9])->exists()) {
+            if (!Prize::find()->where(['profile_id' => $profile->id, 'category' => Prize::CATEGORY_GUARANTEED, 'type' => 9])->exists()) {
                 $receipt = Receipt::find()->where(['profile_id' => $profile->id, 'status' => Receipt::STATUS_APPROVED])->one();
                 if ($receipt){
                     $prize?->updateAttributes([

@@ -24,6 +24,13 @@ abstract class ReceiptMain extends Receipt
         'minPromotionalProductSum' => 50000, //минимальная сумма в копейках акционного товара для автоматического принятия чека
     ];
 
+    public static array $storeNames = [
+        'магнит',
+        'тандер',
+        '"магнит"',
+        '"тандер"'
+    ];
+
     abstract function check();
 
     /**
@@ -179,10 +186,10 @@ abstract class ReceiptMain extends Receipt
         $dateStart = Param::getParam('promoStartDateTime');
         $dateEnd = Param::getParam('promoFinishDateTime');
         //Дата покупки в чеке не соответствует правилам
-        if (strtotime($parseQR['date']) < strtotime($dateStart) || strtotime($parseQR['date']) > strtotime($dateEnd)) {
-            $this->changeStatus(self::STATUS_REJECTED, 'Дата покупки в чеке не соответствует правилам');
-            return false;
-        }
+//        if (strtotime($parseQR['date']) < strtotime($dateStart) || strtotime($parseQR['date']) > strtotime($dateEnd)) {
+//            $this->changeStatus(self::STATUS_REJECTED, 'Дата покупки в чеке не соответствует правилам');
+//            return false;
+//        }
         return true;
     }
 
@@ -268,11 +275,17 @@ abstract class ReceiptMain extends Receipt
             'delivery' => $delivery,
         ]);
         $this->updatePromotionalData();
-        $check = strripos(mb_strtolower(@trim($this->store)), mb_strtolower(@trim('Агроторг')));
-        if (!$receiptTinExists && $check === false && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
-            $this->changeStatus(self::STATUS_REJECTED, 'Регион и ИНН вне списка и магазин не Агроторг');
+        //Проверка по магазину и региону
+//        $check = strripos(mb_strtolower(@trim($this->store)), mb_strtolower(@trim('Агроторг')));
+//        if (!$receiptTinExists && $check === false && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
+//            $this->changeStatus(self::STATUS_REJECTED, 'Регион и ИНН вне списка и магазин не Агроторг');
+//            return false;
+//        }
+        if (!array_intersect(explode(" ", mb_strtolower($this->store)), self::$storeNames)) {
+            $this->changeStatus(self::STATUS_REJECTED, 'Магазин не Магнит');
             return false;
         }
+
 
         //Если регион не был найден, то идет на проверку
         /*if ($this->delivery === 'yes' && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
