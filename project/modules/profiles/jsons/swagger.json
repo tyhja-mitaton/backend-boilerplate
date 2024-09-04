@@ -181,6 +181,22 @@
                                         "type": "string",
                                         "example": "Иван"
                                     },
+                                    "last_name": {
+                                        "title": "Фамилия",
+                                        "type": "string",
+                                        "example": "Иванов"
+                                    },
+                                    "patronymic": {
+                                        "title": "Отчество",
+                                        "type": "string",
+                                        "example": "Иванович"
+                                    },
+                                    "birthday": {
+                                        "title": "Дата рождения",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2000-12-31"
+                                    },
                                     "email": {
                                         "title": "Email",
                                         "required": true,
@@ -193,23 +209,33 @@
                                         "type": "string",
                                         "example": "79995554455"
                                     },
+                                    "city": {
+                                        "title": "Город",
+                                        "type": "string",
+                                        "example": "Москва"
+                                    },
+                                    "region": {
+                                        "title": "Регион",
+                                        "type": "string",
+                                        "example": "Московская область"
+                                    },
                                     "ya_id": {
                                         "title": "Яндекс ID",
                                         "type": "string",
                                         "example": "23432"
                                     },
-                                    "x5id": {
-                                        "title": "5KA ID",
-                                        "type": "string",
-                                        "example": "23432"
-                                    },
                                     "agree_rules": {
-                                        "title": "Согласие с правилами",
+                                        "title": "Подтверждения ознакомления с правилами",
                                         "type": "string",
                                         "example": "yes"
                                     },
                                     "agree_pd": {
-                                        "title": "Согласие с Рассылкой",
+                                        "title": "Согласие на обработку персональных данных",
+                                        "type": "string",
+                                        "example": "yes"
+                                    },
+                                    "agree_other": {
+                                        "title": "Подтверждение, что есть 18 лет",
                                         "type": "string",
                                         "example": "yes"
                                     }

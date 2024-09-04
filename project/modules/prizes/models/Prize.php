@@ -80,7 +80,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
         self::CATEGORY_GUARANTEED => 'Гарантированный',
         //self::CATEGORY_DAY => 'Ежедневный',
         self::CATEGORY_WEEK => 'Еженедельный',
-        //self::CATEGORY_SPEC => 'Специальный',
+        self::CATEGORY_SPEC => 'Специальный',
         self::CATEGORY_GAME => 'Игровой',
         self::CATEGORY_MAIN => 'Главный',
         self::CATEGORY_MONTH => 'Ежемесячный',
@@ -90,6 +90,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
         self::CATEGORY_GUARANTEED,
         self::CATEGORY_MAIN,
         self::CATEGORY_WEEK,
+        self::CATEGORY_SPEC,
         self::CATEGORY_MONTH,
         self::CATEGORY_GAME,
     ];
@@ -101,8 +102,9 @@ class Prize extends ActiveRecord implements YesOrNoInterface
         self::TYPE_CERT_MVIDEO_3500 => 'Сертификат М.Видео на покупку Портативной колонки 3500р',
         self::TYPE_CERT_MVIDEO_15000 => 'Сертификат М.Видео на покупку Пати-колокни 15000р',
         self::TYPE_CERT_MVIDEO_250000 => 'Сертификат М.Видео на покупку Домашнего кинотеатра 250000р',
-        self::TYPE_SPECIAL_PRIZE => 'party-set Delicados Nachos (начос, соусы и тортильи), праздничные украшения и подписка на Яндекс.Плюс',
+        self::TYPE_SPECIAL_PRIZE => 'party-set Delicados Nachos (начос, соусы и тортильи), праздничные украшения и подписка на Яндекс.Плюс 8000р',
         self::TYPE_MAIN_PRIZE => 'Главный приз 500000р',
+        self::TYPE_GAME_PRIZE => 'Годовой запас Delicados 3600р',
     ];
 
     public $fingerprint;

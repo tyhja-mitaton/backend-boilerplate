@@ -191,7 +191,14 @@ class PrizeDistribution extends Prize
             $receipts = self::getReceiptsForRaffle($currentStage);
             $winners = [];
             foreach ($currentStage['prizes'] as $prize => $count) {
-                $category = $prize === self::CODE_CERTIFICATE_MVIDEO_250000 ? self::CATEGORY_MONTH : self::CATEGORY_WEEK;
+                $category = match ($prize) {
+                    self::CODE_CERTIFICATE_MAGNIT_1000,
+                    self::CODE_CERTIFICATE_MAGNIT_2000,
+                    self::CODE_CERTIFICATE_MVIDEO_3500,
+                    self::CODE_CERTIFICATE_MVIDEO_15000 => self::CATEGORY_WEEK,
+                    self::CODE_CERTIFICATE_MVIDEO_250000 => self::CATEGORY_MONTH,
+                    self::CODE_SPECIAL_PRIZE => self::CATEGORY_SPEC,
+                };
                 while ($count > 0) {
                     if (empty($receipts)) {
                         break;
@@ -241,7 +248,7 @@ class PrizeDistribution extends Prize
             return null;
         }
 
-        $receipts = self::getReceiptsForRaffle(self::MAIN_STAGE);
+        $receipts = self::getReceiptsForRaffle(self::MAIN_STAGE, true);
         $receiptRandomNumber = rand(0, count($receipts) - 1);
         $receipt = $receipts[$receiptRandomNumber];
         $exist = self::find()->where(['receipt_id' => $receipt->id])->exists() || self::find()->where(['profile_id' => $receipt->profile_id])->exists();
@@ -291,15 +298,18 @@ class PrizeDistribution extends Prize
 
     /**
      * @param array $stage
+     * @param bool $withoutOldPrizes Без учёта полученных призов
      * @return array|Receipt[]
      */
-    private static function getReceiptsForRaffle(array $stage)
+    private static function getReceiptsForRaffle(array $stage, bool $withoutOldPrizes = false)
     {
         $oldPrizes = Prize::find()->all();
-        $oldWinnersPersons = ArrayHelper::getColumn($oldPrizes, 'profile_id');
-        return Receipt::find()
-            ->where(['between', 'created_at', $stage['start'], $stage['end']])
-            ->andWhere(['not in', 'profile_id', $oldWinnersPersons])
-            ->all();
+        $query = Receipt::find()
+            ->where(['between', 'created_at', $stage['start'], $stage['end']]);
+        if (!$withoutOldPrizes) {
+            $oldWinnersPersons = ArrayHelper::getColumn($oldPrizes, 'profile_id');
+            $query->andWhere(['not in', 'profile_id', $oldWinnersPersons]);
+        }
+        return $query->all();
     }
 }

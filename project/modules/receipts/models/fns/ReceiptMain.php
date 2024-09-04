@@ -311,16 +311,16 @@ abstract class ReceiptMain extends Receipt
             return true;
         }
         //Сумма покупки в чеке не соответствует правилам
-        if ($this->promotional_sum < $this->checkRules['minPromotionalProductSum']) {
-            $this->changeStatus(self::STATUS_REJECTED, 'Сумма покупки в чеке не соответствует правилам');
-            return false;
-        }
+//        if ($this->promotional_sum < $this->checkRules['minPromotionalProductSum']) {
+//            $this->changeStatus(self::STATUS_REJECTED, 'Сумма покупки в чеке не соответствует правилам');
+//            return false;
+//        }
         //ограничение на количество акционных товаров от - minPromotionalProductCount
         //ограничение на сумму акционных товаров от - minPromotionalProductSum
-        if ($this->promotional_count >= $this->checkRules['minPromotionalProductCount'] && $this->promotional_sum >= $this->checkRules['minPromotionalProductSum']) {
-            $this->changeStatus(self::STATUS_APPROVED, null);
-            return true;
-        }
+//        if ($this->promotional_count >= $this->checkRules['minPromotionalProductCount'] && $this->promotional_sum >= $this->checkRules['minPromotionalProductSum']) {
+//            $this->changeStatus(self::STATUS_APPROVED, null);
+//            return true;
+//        }
         return null;
     }
 }
