@@ -41,6 +41,7 @@ use yii\helpers\Url;
  * @property int $mail_id [int(11)]
  * @property string $category [varchar(20)]
  * @property string $push [enum('yes', 'no')]
+ * @property string $stage [string(20)]
  */
 class Prize extends ActiveRecord implements YesOrNoInterface
 {
@@ -206,6 +207,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
             'receipt_address' => 'Адрес магазина',
             'receipt_number' => 'Номер чека',
             'receipt_sum' => 'Сумма чека',
+            'stage' => 'Дата розыгрыша',
         ];
     }
 

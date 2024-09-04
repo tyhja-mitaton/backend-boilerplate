@@ -14,7 +14,8 @@ class m240831_112604_change_prizes_table extends Migration
      */
     public function up()
     {
-        $this->alterColumn($this->table, 'category', $this->enum(['main', 'guaranteed', 'week', 'month'], true));
+        $this->alterColumn($this->table, 'category', $this->enum(['main', 'guaranteed', 'week', 'month', 'spec', 'game'], true));
+        $this->addColumn($this->table, 'stage', $this->string(20));
     }
 
     /**
@@ -22,6 +23,6 @@ class m240831_112604_change_prizes_table extends Migration
      */
     public function down()
     {
-        $this->alterColumn($this->table, 'category', $this->enum(['main', 'week'], true));
+        $this->dropColumn($this->table, 'stage');
     }
 }

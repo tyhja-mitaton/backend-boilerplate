@@ -187,6 +187,9 @@ class PrizeDistribution extends Prize
                 break;
             }
         }
+        if (Prize::find()->where(['stage' => $currentStage['date']])->count() > 0) {
+            return null;
+        }
         if (!empty($currentStage)) {
             $receipts = self::getReceiptsForRaffle($currentStage);
             $winners = [];
@@ -212,7 +215,7 @@ class PrizeDistribution extends Prize
 
                     $type = self::TYPE_PRIZES_MAP[$prize];
                     $data = json_encode(self::CODE_PRIZES_MAP[$prize]);
-                    $winners[] = [$receipt->profile_id, $receipt->id, $category, $type, $prize, $data, MyHelper::now()];
+                    $winners[] = [$receipt->profile_id, $receipt->id, $category, $type, $prize, $data, $currentStage['date'],MyHelper::now()];
                     unset($receipts[$receiptRandomNumber]);
                     ksort($receipts);
                     $count--;
@@ -225,7 +228,7 @@ class PrizeDistribution extends Prize
                     ->createCommand()
                     ->batchInsert(
                         Prize::tableName(),
-                        ['profile_id', 'receipt_id', 'category', 'type', 'code', 'data', 'created_at'],
+                        ['profile_id', 'receipt_id', 'category', 'type', 'code', 'data', 'stage', 'created_at'],
                         $winners
                     )->execute();
             }
