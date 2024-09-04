@@ -60,7 +60,7 @@
           {
             "in": "formData",
             "name": "question_number",
-            "type": "string"
+            "type": "number"
           }
         ],
         "responses": {
@@ -89,8 +89,8 @@
                   "type": "string"
                 },
                 "question_number": {
-                  "example": "3",
-                  "type": "string"
+                  "example": 3,
+                  "type": "number"
                 }
               },
               "type": "object"
