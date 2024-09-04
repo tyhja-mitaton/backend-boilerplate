@@ -121,7 +121,7 @@
           {
             "in": "path",
             "name": "id",
-            "type": "integer",
+            "type": "number",
             "required": true,
             "description": "Номер вопроса, переданный `question_number`"
           }
