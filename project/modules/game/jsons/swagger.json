@@ -66,47 +66,6 @@
         "responses": {
           "201": {
             "description": "example",
-            "headers": {
-              "Cache-Control": {
-                "type": "string"
-              },
-              "Connection": {
-                "type": "string"
-              },
-              "Date": {
-                "type": "string"
-              },
-              "Expires": {
-                "type": "string"
-              },
-              "Location": {
-                "type": "string"
-              },
-              "Pragma": {
-                "type": "string"
-              },
-              "Server": {
-                "type": "string"
-              },
-              "Set-Cookie": {
-                "type": "string"
-              },
-              "Transfer-Encoding": {
-                "type": "string"
-              },
-              "Vary": {
-                "type": "string"
-              },
-              "X-Debug-Duration": {
-                "type": "string"
-              },
-              "X-Debug-Link": {
-                "type": "string"
-              },
-              "X-Debug-Tag": {
-                "type": "string"
-              }
-            },
             "schema": {
               "properties": {
                 "answer_one": {
@@ -140,7 +99,7 @@
         }
       }
     },
-    "/game/api/get-answer": {
+    "/game/api/get-answer?id={id}": {
       "get": {
         "consumes": [
           "multipart/form-data"
@@ -158,50 +117,18 @@
         ],
         "summary": "Получить ответ пользователя на конкретный вопрос",
         "operationId": "getAnswer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "integer",
+            "required": true,
+            "description": "Номер вопроса, переданный `question_number`"
+          }
+        ],
         "responses": {
           "200": {
             "description": "example",
-            "headers": {
-              "Cache-Control": {
-                "type": "string"
-              },
-              "Connection": {
-                "type": "string"
-              },
-              "Content-Encoding": {
-                "type": "string"
-              },
-              "Date": {
-                "type": "string"
-              },
-              "Expires": {
-                "type": "string"
-              },
-              "Pragma": {
-                "type": "string"
-              },
-              "Server": {
-                "type": "string"
-              },
-              "Set-Cookie": {
-                "type": "string"
-              },
-              "Transfer-Encoding": {
-                "type": "string"
-              },
-              "Vary": {
-                "type": "string"
-              },
-              "X-Debug-Duration": {
-                "type": "string"
-              },
-              "X-Debug-Link": {
-                "type": "string"
-              },
-              "X-Debug-Tag": {
-                "type": "string"
-              }
-            },
             "schema": {
               "properties": {
                 "answer_one": {
@@ -265,47 +192,6 @@
         "responses": {
           "200": {
             "description": "example",
-            "headers": {
-              "Cache-Control": {
-                "type": "string"
-              },
-              "Connection": {
-                "type": "string"
-              },
-              "Content-Encoding": {
-                "type": "string"
-              },
-              "Date": {
-                "type": "string"
-              },
-              "Expires": {
-                "type": "string"
-              },
-              "Pragma": {
-                "type": "string"
-              },
-              "Server": {
-                "type": "string"
-              },
-              "Set-Cookie": {
-                "type": "string"
-              },
-              "Transfer-Encoding": {
-                "type": "string"
-              },
-              "Vary": {
-                "type": "string"
-              },
-              "X-Debug-Duration": {
-                "type": "string"
-              },
-              "X-Debug-Link": {
-                "type": "string"
-              },
-              "X-Debug-Tag": {
-                "type": "string"
-              }
-            },
             "schema": {
               "properties": {
                 "items": {
