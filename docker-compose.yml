@@ -2,7 +2,7 @@ version: '3.3'
 services:
   php:
     build:
-      dockerfile: Dockerfile
+      dockerfile: docker/php/Dockerfile
       context: 'project'
     container_name: delicados-magnit-promo-php
     env_file:
