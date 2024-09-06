@@ -23,8 +23,6 @@ services:
     volumes:
       - ./project/ssl/login-ssl.php:/var/www/html/plugins-enabled/login-ssl.php
       - ./project/ssl/CA.pem:/certs/ca.pem
-    ports:
-      - "8090:8080"
     networks:
       - caddy-network
 volumes:
