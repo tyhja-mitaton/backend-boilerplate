@@ -17,7 +17,7 @@ check_dir:
 		echo "Directory $(PROJECT_DIR) does not exist. Creating..."; \
 		echo "Waiting for 5 seconds before creating the directory..."; \
 		sleep 5; \
-		mkdir -p $(PROJECT_DIR); \
+		mkdir -p $(PROJECT_DIR)/project; \
 		echo "Directory $(PROJECT_DIR) created."; \
 	else \
 		echo "Directory $(PROJECT_DIR) already exists. Skipping..."; \
