@@ -3,7 +3,6 @@ services:
   php:
     build:
       dockerfile: docker/php/Dockerfile
-      context: 'default'
     container_name: delicados-magnit-php
     env_file:
       - ./.env
