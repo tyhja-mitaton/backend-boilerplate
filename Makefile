@@ -28,11 +28,11 @@ create_env: check_dir
 		echo ".env file exist, removing"; \
 		rm $(PROJECT_DIR)/project/.env; \
 	fi
-	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> $(PROJECT_DIR)/project/.env && \
-	echo "MARIADB_DATABASE=$(DBS_NAME)" >> $(PROJECT_DIR)/project/.env && \
-	echo "MARIADB_USER=$(DBS_USER)" >> $(PROJECT_DIR)/project/.env && \
-	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> $(PROJECT_DIR)/project/.env && \
-	echo "MARIADB_SSL=yes" >> $(PROJECT_DIR)/project/.env
+	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> $(PROJECT_DIR)/.env && \
+	echo "MARIADB_DATABASE=$(DBS_NAME)" >> $(PROJECT_DIR)/.env && \
+	echo "MARIADB_USER=$(DBS_USER)" >> $(PROJECT_DIR)/.env && \
+	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> $(PROJECT_DIR)/.env && \
+	echo "MARIADB_SSL=yes" >> $(PROJECT_DIR)/.env
 
 create_db:
 	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql database create $(DBS_NAME) --cluster-id c9qhb2purs09ftfug5qn

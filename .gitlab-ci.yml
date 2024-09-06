@@ -17,7 +17,7 @@ yandex-dns:
   script:
     - make update_caddy
   only:
-    - develop
+    - prod
   tags:
     - frontend
   when: manual
