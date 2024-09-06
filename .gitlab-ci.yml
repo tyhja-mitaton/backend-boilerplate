@@ -6,8 +6,8 @@ stages:
 
 variables:
   IP_ADDR: 158.160.139.146
-  DOMAIN_NAME: delicados-magnit-backend
-  PROJECT_NAME: delicados-magnit-backend
+  DOMAIN_NAME: delicados-magnit-promo.mnbvcx.ru
+  PROJECT_NAME: delicados-magnit-promo
   DB_NAME: ${DB_NAME}
   DB_USER: ${DB_USER}
   DB_PASSWORD: ${DB_PASSWORD}
@@ -17,77 +17,58 @@ yandex-dns:
   script:
     - make update_caddy
   only:
-    - prod
+    - develop
   tags:
     - frontend
   when: manual
 
-bootstrap-db:
+bootstrap-db-stage:
   stage: migrate-db
+  before_script:
+    - docker context use default
   script:
     - make migrate_db
   only:
-    - prod
+    - develop
   tags:
     - frontend
   when: manual
 
-raffle:
+stage-raffle:
   stage: raffle
+  before_script:
+    - docker context use default
   script:
     - make stage_raffle
-  only:
-    - prod
   tags:
     - frontend
   when: manual
 
 
-build-and-deploy:
+build-and-deploy-stage:
   stage: deploy
+  before_script:
+    - docker context use default
   script:
     - make compose_deploy
   only:
-    - prod
+    - develop
   tags:
     - frontend
 
-
-bootstrap-db-prod:
-  stage: migrate-db
+build-and-deploy-prod:
+  stage: deploy
   before_script:
-    - docker context use 5ka-prod
+    - git checkout main
+    - git pull origin main
+    - rsync -au  ./ /var/www/docker/$PROJECT_NAME-prod
+    - cd /var/www/docker/$PROJECT_NAME-prod
+    - docker context use $PROJECT_NAME-prod
   script:
-    - make migrate_db
-  after_script:
-    - docker context use default
+    - docker compose  -f docker-compose.yml  -f docker-compose-prod.yml up -d --build --remove-orphans
   only:
     - main
-  tags:
-    - frontend
-  when: manual
-
-raffle-prod:
-  stage: raffle
-  before_script:
-    - docker context use 5ka-prod
-  script:
-    - make stage_raffle
   after_script:
     - docker context use default
-  only:
-    - main
   tags:
     - frontend
-  when: manual
-
-# build-and-deploy-prod:
-#   stage: deploy
-#   before_script:
-#     - docker context use 5ka-prod
-#   script:
-#     - make compose_deploy
-#   only:
-#     - main
-#   tags:
-#     - frontend
