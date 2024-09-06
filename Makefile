@@ -60,7 +60,7 @@ compose_deploy: create_env
 	git pull origin prod && \
 	rsync -au  ./ /var/www/docker/$(PROJECT_NAME) && \
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose up -d --build --remove-orphans
+	docker compose -f docker-compose-prod.yml up -d --build --remove-orphans
 
 migrate_db:
 	cd /var/www/docker/$(PROJECT_NAME) && \
