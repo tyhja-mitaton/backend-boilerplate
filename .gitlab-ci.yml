@@ -3,6 +3,7 @@ stages:
   - deploy
   - migrate-db
   - raffle
+  - init-db
 
 variables:
   IP_ADDR: 158.160.139.146
@@ -16,6 +17,18 @@ yandex-dns:
   stage: make-dns
   script:
     - make update_caddy
+  only:
+    - develop
+  tags:
+    - frontend
+  when: manual
+
+create-db:
+  stage: init-db
+  before_script:
+    - docker context use default
+  script:
+    - make create_db_user
   only:
     - develop
   tags:
