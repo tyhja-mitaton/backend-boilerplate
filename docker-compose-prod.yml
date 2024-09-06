@@ -3,10 +3,10 @@ services:
   php:
     build:
       dockerfile: docker/php/Dockerfile
-      context: 'project'
+      context: 'default'
     container_name: delicados-magnit-php
     env_file:
-      - ./project/.env
+      - ./.env
     volumes:
       - php_uploads:/app/html/uploads
       - php_data:/app/data
