@@ -6,8 +6,8 @@ stages:
 
 variables:
   IP_ADDR: 158.160.139.146
-  DOMAIN_NAME: yaguar-pyatyorochka-backend
-  PROJECT_NAME: yaguar-pyatyorochka-backend
+  DOMAIN_NAME: delicados-magnit-backend
+  PROJECT_NAME: delicados-magnit-backend
   DB_NAME: ${DB_NAME}
   DB_USER: ${DB_USER}
   DB_PASSWORD: ${DB_PASSWORD}
@@ -17,7 +17,7 @@ yandex-dns:
   script:
     - make update_caddy
   only:
-    - develop
+    - prod
   tags:
     - frontend
   when: manual
@@ -27,7 +27,7 @@ bootstrap-db:
   script:
     - make migrate_db
   only:
-    - develop
+    - prod
   tags:
     - frontend
   when: manual
@@ -37,7 +37,7 @@ raffle:
   script:
     - make stage_raffle
   only:
-    - develop
+    - prod
   tags:
     - frontend
   when: manual
@@ -48,7 +48,7 @@ build-and-deploy:
   script:
     - make compose_deploy
   only:
-    - develop
+    - prod
   tags:
     - frontend
 

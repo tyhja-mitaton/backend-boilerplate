@@ -4,7 +4,7 @@ CADDYFILE_PATH := /opt/caddy/Caddyfile
 PROJECT_DIR := /var/www/docker/$(PROJECT_NAME)
 DOMAIN_NAME := $(DOMAIN_NAME)
 IP_ADDR := $(IP_ADDR)
-CONTAINER_NAME := yaguar_pyatyorochka-php
+CONTAINER_NAME := delicados-magnit-php
 DBS_NAME := $(DB_NAME)
 DBS_USER := $(DB_USER)
 DBS_PASSWORD := $(DB_PASSWORD)
@@ -24,15 +24,15 @@ check_dir:
 	fi
 
 create_env: check_dir
-	@if [ -f "$(PROJECT_DIR)/project/.env" ]; then \
+	@if [ -f "$(PROJECT_DIR)/.env" ]; then \
 		echo ".env file exist, removing"; \
-		rm $(PROJECT_DIR)/project/.env; \
+		rm $(PROJECT_DIR)/.env; \
 	fi
-	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> $(PROJECT_DIR)/project/.env && \
-	echo "MARIADB_DATABASE=$(DBS_NAME)" >> $(PROJECT_DIR)/project/.env && \
-	echo "MARIADB_USER=$(DBS_USER)" >> $(PROJECT_DIR)/project/.env && \
-	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> $(PROJECT_DIR)/project/.env && \
-	echo "MARIADB_SSL=yes" >> $(PROJECT_DIR)/project/.env
+	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> $(PROJECT_DIR)/.env && \
+	echo "MARIADB_DATABASE=$(DBS_NAME)" >> $(PROJECT_DIR)/.env && \
+	echo "MARIADB_USER=$(DBS_USER)" >> $(PROJECT_DIR)/.env && \
+	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> $(PROJECT_DIR)/.env && \
+	echo "MARIADB_SSL=yes" >> $(PROJECT_DIR)/.env
 
 create_db:
 	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql database create $(DBS_NAME) --cluster-id c9qhb2purs09ftfug5qn
@@ -56,16 +56,16 @@ update_caddy: make_dns
 	fi
 
 compose_deploy: create_env
-	git checkout develop && \
-	git pull origin develop && \
+	git checkout prod && \
+	git pull origin prod && \
 	rsync -au  ./ /var/www/docker/$(PROJECT_NAME) && \
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose up -d --build --remove-orphans
+	docker compose -f docker-compose-prod.yml up -d --build --remove-orphans
 
 migrate_db:
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose exec -T php php yii migrate --interactive=0
+	docker compose -f docker-compose-prod.yml exec -T php php yii migrate --interactive=0
 
 stage_raffle:
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose exec -T php php yii raffles/raffle
+	docker compose -f docker-compose-prod.yml exec -T php php yii raffles/raffle
