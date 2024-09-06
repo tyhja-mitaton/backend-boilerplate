@@ -24,9 +24,9 @@ check_dir:
 	fi
 
 create_env: check_dir
-	@if [ -f "$(PROJECT_DIR)/project/.env" ]; then \
+	@if [ -f "$(PROJECT_DIR)/.env" ]; then \
 		echo ".env file exist, removing"; \
-		rm $(PROJECT_DIR)/project/.env; \
+		rm $(PROJECT_DIR)/.env; \
 	fi
 	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> $(PROJECT_DIR)/.env && \
 	echo "MARIADB_DATABASE=$(DBS_NAME)" >> $(PROJECT_DIR)/.env && \
