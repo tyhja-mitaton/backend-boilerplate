@@ -56,8 +56,8 @@ update_caddy: make_dns
 	fi
 
 compose_deploy: create_env
-	git checkout develop && \
-	git pull origin develop && \
+	git checkout prod && \
+	git pull origin prod && \
 	rsync -au  ./ /var/www/docker/$(PROJECT_NAME) && \
 	cd /var/www/docker/$(PROJECT_NAME) && \
 	docker compose up -d --build --remove-orphans
