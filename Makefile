@@ -4,10 +4,12 @@ CADDYFILE_PATH := /opt/caddy/Caddyfile
 PROJECT_DIR := /var/www/docker/$(PROJECT_NAME)
 DOMAIN_NAME := $(DOMAIN_NAME)
 IP_ADDR := $(IP_ADDR)
-CONTAINER_NAME := delicados-magnit-php
+CONTAINER_NAME := delicados-magnit-promo-php
 DBS_NAME := $(DB_NAME)
 DBS_USER := $(DB_USER)
 DBS_PASSWORD := $(DB_PASSWORD)
+DNS_ZONE := "mnbvcx.ru"
+CADDY_CONTAINER_NAME := caddy
 
 info:
 	@echo "DOMAIN_NAME: $(DOMAIN_NAME)"
@@ -24,22 +26,19 @@ check_dir:
 	fi
 
 create_env: check_dir
-	@if [ -f "$(PROJECT_DIR)/.env" ]; then \
-		echo ".env file exist, removing"; \
-		rm $(PROJECT_DIR)/.env; \
-	fi
-	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> $(PROJECT_DIR)/.env && \
-	echo "MARIADB_DATABASE=$(DBS_NAME)" >> $(PROJECT_DIR)/.env && \
-	echo "MARIADB_USER=$(DBS_USER)" >> $(PROJECT_DIR)/.env && \
-	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> $(PROJECT_DIR)/.env && \
-	echo "MARIADB_SSL=yes" >> $(PROJECT_DIR)/.env
+	cd $(PROJECT_DIR)/project && \
+	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> .env && \
+	echo "MARIADB_DATABASE=$(DBS_NAME)" >> .env && \
+	echo "MARIADB_USER=$(DBS_USER)" >> .env && \
+	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> .env && \
+	echo "MARIADB_SSL=yes" >> .env
 
 create_db:
 	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql database create $(DBS_NAME) --cluster-id c9qhb2purs09ftfug5qn
 
 create_db_user: create_db
 	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql user create $(DBS_USER) --cluster-id c9qhb2purs09ftfug5qn --password $(DBS_PASSWORD) && \
-	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql user grant-permission "$(DBS_USER)"  --cluster-id c9qhb2purs09ftfug5qn  --database $(DBS_NAME) --permissions ALL
+	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql user grant-permission "$(DBS_USER)""  --cluster-id c9qhb2purs09ftfug5qn  --database $(DBS_NAME) --permissions ALL
 
 make_dns:
 ifndef DOMAIN_NAME
@@ -52,20 +51,24 @@ update_caddy: make_dns
 	if grep -q "$(DOMAIN_NAME)" "$(CADDYFILE_PATH)"; then \
 		echo "Domain already exists in Caddyfile"; \
 	else \
-	echo "$(DOMAIN_NAME) { reverse_proxy $(CONTAINER_NAME):80 }" >> $(CADDYFILE_PATH); \
+		echo "${DOMAIN_NAME}.${DNS_ZONE} {" >>${CADDYFILE_PATH}; \
+		echo "    reverse_proxy ${CONTAINER_NAME}:80" >>${CADDYFILE_PATH}; \
+		echo "}" >>${CADDYFILE_PATH}; \
+		docker restart ${CADDY_CONTAINER_NAME}; \
+		echo "${DOMAIN_NAME} added to Caddy."; \
 	fi
 
 compose_deploy: create_env
-	git checkout prod && \
-	git pull origin prod && \
+	git checkout develop && \
+	git pull origin develop && \
 	rsync -au  ./ /var/www/docker/$(PROJECT_NAME) && \
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose -f docker-compose-prod.yml up -d --build --remove-orphans
+	docker compose -f docker-compose.yml up -d --build --remove-orphans
 
 migrate_db:
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose -f docker-compose-prod.yml exec -T php php yii migrate --interactive=0
+	docker compose exec -T php php yii migrate --interactive=0
 
 stage_raffle:
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose -f docker-compose-prod.yml exec -T php php yii raffles/raffle
+	docker compose exec -T php php yii raffles/raffle
