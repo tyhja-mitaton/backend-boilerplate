@@ -51,12 +51,11 @@ update_caddy: make_dns
 	if grep -q "$(DOMAIN_NAME)" "$(CADDYFILE_PATH)"; then \
 		echo "Domain already exists in Caddyfile"; \
 	else \
-	echo "${DOMAIN_NAME}.${DNS_ZONE} {" >>${CADDYFILE_PATH}; \
-	echo "    reverse_proxy ${CONTAINER_NAME}:80" >>${CADDYFILE_PATH}; \
-	echo "}" >>${CADDYFILE_PATH}; \
-
-	docker restart ${CADDY_CONTAINER_NAME}; \
-	echo "${DOMAIN_NAME} added to Caddy."; \
+		echo "${DOMAIN_NAME}.${DNS_ZONE} {" >>${CADDYFILE_PATH}; \
+		echo "    reverse_proxy ${CONTAINER_NAME}:80" >>${CADDYFILE_PATH}; \
+		echo "}" >>${CADDYFILE_PATH}; \
+		docker restart ${CADDY_CONTAINER_NAME}; \
+		echo "${DOMAIN_NAME} added to Caddy."; \
 	fi
 
 compose_deploy: create_env
