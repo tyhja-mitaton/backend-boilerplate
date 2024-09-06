@@ -4,7 +4,7 @@ services:
     build:
       dockerfile: docker/php/Dockerfile
       context: 'project'
-    container_name: yaguar_pyatyorochka-php
+    container_name: delicados-magnit-php
     env_file:
       - ./project/.env
     volumes:

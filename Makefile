@@ -4,7 +4,7 @@ CADDYFILE_PATH := /opt/caddy/Caddyfile
 PROJECT_DIR := /var/www/docker/$(PROJECT_NAME)
 DOMAIN_NAME := $(DOMAIN_NAME)
 IP_ADDR := $(IP_ADDR)
-CONTAINER_NAME := yaguar_pyatyorochka-php
+CONTAINER_NAME := delicados-magnit-php
 DBS_NAME := $(DB_NAME)
 DBS_USER := $(DB_USER)
 DBS_PASSWORD := $(DB_PASSWORD)
@@ -56,8 +56,8 @@ update_caddy: make_dns
 	fi
 
 compose_deploy: create_env
-	git checkout develop && \
-	git pull origin develop && \
+	git checkout prod && \
+	git pull origin prod && \
 	rsync -au  ./ /var/www/docker/$(PROJECT_NAME) && \
 	cd /var/www/docker/$(PROJECT_NAME) && \
 	docker compose up -d --build --remove-orphans
