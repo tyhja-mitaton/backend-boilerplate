@@ -641,7 +641,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
 
         try {
             //TODO Заменить на Yii::$app->request->userIP
-            $dadataData = Yii::$app->dadata->client->iplocate("178.46.211.31");
+            $dadataData = Yii::$app->dadata->client->iplocate(Yii::$app->request->userIP);
             $regionFiasId = (int)(str_replace('00000000000', '', $dadataData['data']['region_kladr_id']));
             $regionFiasId = $regionFiasId ? '_' . $regionFiasId : '';
         } catch (\Exception $e) {

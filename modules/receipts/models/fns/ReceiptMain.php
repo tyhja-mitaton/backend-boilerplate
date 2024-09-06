@@ -186,10 +186,10 @@ abstract class ReceiptMain extends Receipt
         $dateStart = Param::getParam('promoStartDateTime');
         $dateEnd = Param::getParam('promoFinishDateTime');
         //Дата покупки в чеке не соответствует правилам
-//        if (strtotime($parseQR['date']) < strtotime($dateStart) || strtotime($parseQR['date']) > strtotime($dateEnd)) {
-//            $this->changeStatus(self::STATUS_REJECTED, 'Дата покупки в чеке не соответствует правилам');
-//            return false;
-//        }
+        if (strtotime($parseQR['date']) < strtotime($dateStart) || strtotime($parseQR['date']) > strtotime($dateEnd)) {
+            $this->changeStatus(self::STATUS_REJECTED, 'Дата покупки в чеке не соответствует правилам');
+            return false;
+        }
         return true;
     }
 
