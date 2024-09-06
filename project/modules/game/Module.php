@@ -27,9 +27,4 @@ class Module extends \app\components\Module implements BootstrapInterface
             Game::class,
         ];
     }
-
-    public static function getApi(): string
-    {
-        return file_get_contents(__DIR__.'/jsons/swagger.json');
-    }
 }
