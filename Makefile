@@ -64,8 +64,8 @@ compose_deploy: create_env
 
 migrate_db:
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose exec -T php php yii migrate --interactive=0
+	docker compose -f docker-compose-prod.yml exec -T php php yii migrate --interactive=0
 
 stage_raffle:
 	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose exec -T php php yii raffles/raffle
+	docker compose -f docker-compose-prod.yml exec -T php php yii raffles/raffle
