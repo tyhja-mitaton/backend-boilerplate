@@ -6,8 +6,8 @@ stages:
 
 variables:
   IP_ADDR: 158.160.139.146
-  DOMAIN_NAME: yaguar-pyatyorochka-backend
-  PROJECT_NAME: yaguar-pyatyorochka-backend
+  DOMAIN_NAME: delicados-magnit-backend
+  PROJECT_NAME: delicados-magnit-backend
   DB_NAME: ${DB_NAME}
   DB_USER: ${DB_USER}
   DB_PASSWORD: ${DB_PASSWORD}
