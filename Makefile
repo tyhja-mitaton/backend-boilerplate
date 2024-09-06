@@ -8,6 +8,8 @@ CONTAINER_NAME := delicados-magnit-promo-php
 DBS_NAME := $(DB_NAME)
 DBS_USER := $(DB_USER)
 DBS_PASSWORD := $(DB_PASSWORD)
+DNS_ZONE := "mnbvcx.ru"
+CADDY_CONTAINER_NAME := caddy
 
 info:
 	@echo "DOMAIN_NAME: $(DOMAIN_NAME)"
@@ -49,7 +51,12 @@ update_caddy: make_dns
 	if grep -q "$(DOMAIN_NAME)" "$(CADDYFILE_PATH)"; then \
 		echo "Domain already exists in Caddyfile"; \
 	else \
-	echo "$(DOMAIN_NAME) { reverse_proxy $(CONTAINER_NAME):80 }" >> $(CADDYFILE_PATH); \
+	echo "${DOMAIN_NAME}.${DNS_ZONE} {" >>${CADDYFILE_PATH}; \
+	echo "    reverse_proxy ${CONTAINER_NAME}:80" >>${CADDYFILE_PATH}; \
+	echo "}" >>${CADDYFILE_PATH}; \
+
+	docker restart ${CADDY_CONTAINER_NAME}; \
+	echo "${DOMAIN_NAME} added to Caddy."; \
 	fi
 
 compose_deploy: create_env
