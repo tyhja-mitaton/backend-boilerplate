@@ -1,2 +1,6 @@
 .idea
 .env
+Dockerfile
+entrypoint.sh
+docker-rebuild.sh
+docker-compose-dev.yml
