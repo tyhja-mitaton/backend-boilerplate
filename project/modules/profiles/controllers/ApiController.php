@@ -120,7 +120,6 @@ class ApiController extends MainApiController
 
     /**
      * @return RegisterByEmail|bool
-     * @throws \yii\db\Exception
      */
     public function actionRegisterByEmail(): RegisterByEmail|bool
     {
@@ -145,20 +144,17 @@ class ApiController extends MainApiController
         $model = UpdateDelivery::firstOrFail(['id' => Yii::$app->user->id]);
         $post = [];
         $fields = [
-            "delivery_fullname",
-            "delivery_bithday",
-            "delivery_passport_serial",
-            "delivery_passport_issued_who",
-            "delivery_passport_issued_date",
-            "delivery_passport_code",
-            "delivery_passport_tin",
-            "delivery_region",
-            "delivery_city",
-            "delivery_street",
-            "delivery_home",
-            "delivery_bilding",
-            "delivery_flat",
-            "delivery_agree"
+            'delivery_fullname',
+            'delivery_phone',
+            'delivery_region',
+            'delivery_city',
+            'delivery_street',
+            'delivery_home',
+            'delivery_bilding',
+            'delivery_structure',
+            'delivery_flat',
+            'delivery_index',
+            'delivery_agree',
         ];
         foreach (Yii::$app->request->post() as $postKey => $postValue) {
             if (ArrayHelper::isIn($postKey, $fields)) {
@@ -185,9 +181,15 @@ class ApiController extends MainApiController
         $model = UpdateProfile::firstOrFail(['id' => Yii::$app->user->id]);
         $post = [];
         $fields = [
-            "fisrt_name",
-            "phone",
-            "x5id",
+            'email',
+            'phone',
+            'first_name',
+            'last_name',
+            'patronymic',
+            'birthday',
+            'city',
+            'region',
+            'ya_id',
             "password_new",
             "password_new_confirm",
         ];
@@ -224,6 +226,13 @@ class ApiController extends MainApiController
         $post = [];
         $fields = [
             'email',
+            'phone',
+            'first_name',
+            'last_name',
+            'patronymic',
+            'birthday',
+            'city',
+            'region',
             'ya_id',
             'agree_rules',
             'agree_pd',

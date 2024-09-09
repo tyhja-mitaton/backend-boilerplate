@@ -124,11 +124,22 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "id": {
+                                            "title": "ID",
+                                            "type": "number",
+                                            "format": "int64",
+                                            "example": 1
+                                        },
                                         "email": {
                                             "title": "Email",
                                             "type": "string",
                                             "format": "email",
                                             "example": "user@test.ru"
+                                        },
+                                        "phone": {
+                                            "title": "Телефон",
+                                            "type": "string",
+                                            "example": "79995554455"
                                         },
                                         "first_name": {
                                             "title": "Имя",
@@ -144,6 +155,64 @@
                                             "title": "Отчество",
                                             "type": "string",
                                             "example": "Иванович"
+                                        },
+                                        "birthday": {
+                                            "title": "Дата рождения",
+                                            "type": "string",
+                                            "format": "date",
+                                            "example": "2000-12-31"
+                                        },
+                                        "city": {
+                                            "title": "Город",
+                                            "type": "string",
+                                            "example": "Москва"
+                                        },
+                                        "region": {
+                                            "title": "Регион",
+                                            "type": "string",
+                                            "example": "Московская область"
+                                        },
+                                        "agree_rules": {
+                                            "title": "Согласие с правилами",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
+                                        "agree_pd": {
+                                            "title": "Согласие на обработку персональных данных",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
+                                        "agree_other": {
+                                            "title": "Подтверждение, что есть 18 лет",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
+                                        "email_confirm": {
+                                            "title": "Email подтвержден",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
+                                        "status": {
+                                            "title": "Статус",
+                                            "type": "string",
+                                            "example": "active"
+                                        },
+                                        "promocode": {
+                                            "title": "Промокод",
+                                            "type": "string",
+                                            "example": "DUB-JXES"
+                                        },
+                                        "receipts_count": {
+                                            "title": "Количество чеков",
+                                            "type": "number",
+                                            "format": "int32",
+                                            "example": 0
+                                        },
+                                        "receipts_approved_count": {
+                                            "title": "Количество подтвержденных чеков",
+                                            "type": "number",
+                                            "format": "int32",
+                                            "example": 0
                                         }
                                     }
                                 }
@@ -225,7 +294,7 @@
                                         "example": "23432"
                                     },
                                     "agree_rules": {
-                                        "title": "Подтверждения ознакомления с правилами",
+                                        "title": "Согласие с правилами",
                                         "type": "string",
                                         "example": "yes"
                                     },
@@ -283,28 +352,10 @@
                                         "type": "string",
                                         "example": "Иванов Иван Иванович"
                                     },
-                                    "delivery_bithday": {
-                                        "title": "Дата рождения",
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "1992-05-29"
-                                    },
-                                    "delivery_passport_serial": {
-                                        "type": "string"
-                                    },
-                                    "delivery_passport_issued_who": {
-                                        "type": "string"
-                                    },
-                                    "delivery_passport_issued_date": {
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2022-05-29"
-                                    },
-                                    "delivery_passport_code": {
-                                        "type": "string"
-                                    },
-                                    "delivery_passport_tin": {
-                                        "type": "integer"
+                                    "delivery_phone": {
+                                        "title": "Телефон",
+                                        "type": "integer",
+                                        "example": "76253462537"
                                     },
                                     "delivery_region": {
                                         "type": "string"
@@ -321,7 +372,13 @@
                                     "delivery_bilding": {
                                         "type": "string"
                                     },
+                                    "delivery_structure": {
+                                        "type": "string"
+                                    },
                                     "delivery_flat": {
+                                        "type": "string"
+                                    },
+                                    "delivery_index": {
                                         "type": "string"
                                     },
                                     "delivery_agree": {
@@ -330,6 +387,203 @@
                                             "yes",
                                             "no"
                                         ],
+                                        "example": "yes"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        },
+        "/profiles/api/update-profile": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Изменить профиль",
+                "description": "Изменить профиль",
+                "operationId": "updateProfile",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "first_name": {
+                                        "title": "Имя",
+                                        "type": "string",
+                                        "example": "Иван"
+                                    },
+                                    "last_name": {
+                                        "title": "Фамилия",
+                                        "type": "string",
+                                        "example": "Иванов"
+                                    },
+                                    "patronymic": {
+                                        "title": "Отчество",
+                                        "type": "string",
+                                        "example": "Иванович"
+                                    },
+                                    "birthday": {
+                                        "title": "Дата рождения",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2000-12-31"
+                                    },
+                                    "email": {
+                                        "title": "Email",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@test.ru"
+                                    },
+                                    "phone": {
+                                        "title": "Телефон",
+                                        "type": "string",
+                                        "example": "79995554455"
+                                    },
+                                    "city": {
+                                        "title": "Город",
+                                        "type": "string",
+                                        "example": "Москва"
+                                    },
+                                    "region": {
+                                        "title": "Регион",
+                                        "type": "string",
+                                        "example": "Московская область"
+                                    },
+                                    "ya_id": {
+                                        "title": "Яндекс ID",
+                                        "type": "string",
+                                        "example": "23432"
+                                    },
+                                    "password_new": {
+                                        "title": "Новый пароль",
+                                        "type": "string"
+                                    },
+                                    "password_new_confirm": {
+                                        "title": "Повтор нового пароля",
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        },
+
+        "/profiles/api/finish-profile": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Завершения регистрации для пользователей с соц. сетей или бота",
+                "description": "Завершения регистрации для пользователей с соц. сетей или бота",
+                "operationId": "finishProfile",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "first_name": {
+                                        "title": "Имя",
+                                        "type": "string",
+                                        "example": "Иван"
+                                    },
+                                    "last_name": {
+                                        "title": "Фамилия",
+                                        "type": "string",
+                                        "example": "Иванов"
+                                    },
+                                    "patronymic": {
+                                        "title": "Отчество",
+                                        "type": "string",
+                                        "example": "Иванович"
+                                    },
+                                    "birthday": {
+                                        "title": "Дата рождения",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2000-12-31"
+                                    },
+                                    "email": {
+                                        "title": "Email",
+                                        "required": true,
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@test.ru"
+                                    },
+                                    "phone": {
+                                        "title": "Телефон",
+                                        "type": "string",
+                                        "example": "79995554455"
+                                    },
+                                    "city": {
+                                        "title": "Город",
+                                        "type": "string",
+                                        "example": "Москва"
+                                    },
+                                    "region": {
+                                        "title": "Регион",
+                                        "type": "string",
+                                        "example": "Московская область"
+                                    },
+                                    "ya_id": {
+                                        "title": "Яндекс ID",
+                                        "type": "string",
+                                        "example": "23432"
+                                    },
+                                    "agree_rules": {
+                                        "title": "Согласие с правилами",
+                                        "type": "string",
+                                        "example": "yes"
+                                    },
+                                    "agree_pd": {
+                                        "title": "Согласие на обработку персональных данных",
+                                        "type": "string",
+                                        "example": "yes"
+                                    },
+                                    "agree_other": {
+                                        "title": "Подтверждение, что есть 18 лет",
+                                        "type": "string",
                                         "example": "yes"
                                     }
                                 }
@@ -391,7 +645,7 @@
                 "x-codegen-request-body-name": "body"
             }
         },
-        "/profiles/api/update-profile": {
+        "/profiles/api/change-password": {
             "post": {
                 "security": [
                     {
@@ -401,9 +655,9 @@
                 "tags": [
                     "Profiles"
                 ],
-                "summary": "Изменить профиль",
-                "description": "Изменить профиль",
-                "operationId": "updateProfile",
+                "summary": "Изменить пароль",
+                "description": "Изменить пароль",
+                "operationId": "changePassword",
                 "requestBody": {
                     "description": "Данные",
                     "content": {
@@ -411,20 +665,15 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "first_name": {
+                                    "old_password": {
+                                        "title": "Старый пароль",
                                         "type": "string"
                                     },
-                                    "x5id": {
-                                        "type": "integer"
-                                    },
-                                    "phone": {
-                                        "type": "integer"
-                                    },
-                                    "password_new": {
+                                    "new_password": {
                                         "title": "Новый пароль",
                                         "type": "string"
                                     },
-                                    "password_new_confirm": {
+                                    "confirm_new_password": {
                                         "title": "Повтор нового пароля",
                                         "type": "string"
                                     }

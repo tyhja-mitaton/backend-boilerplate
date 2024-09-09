@@ -15,9 +15,9 @@ class FinishProfile extends Profile
         return [
             [$this->attributes(), 'safe'],
             [['email'], 'required'],
-            //[['phone'], 'match', 'pattern' => '/7+\d{10}$/'],
+            [['phone'], 'match', 'pattern' => '/7+\d{10}$/'],
             [['email'], 'unique'],
-            // [['phone'], 'unique'],
+            [['phone'], 'unique'],
             [['email'], 'email'],
             [['agree_pd'], 'in', 'range' => array_keys(self::YESORNO_MAP)],
             [['agree_pd'], 'default', 'value' => self::YESORNO_NO],

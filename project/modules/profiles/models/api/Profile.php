@@ -21,6 +21,7 @@ class Profile extends \app\modules\profiles\models\Profile
             "first_name",
             "last_name",
             "patronymic",
+            "birthday",
             "city",
             "region",
             "agree_rules",
