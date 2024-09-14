@@ -87,6 +87,16 @@ class Prize extends ActiveRecord implements YesOrNoInterface
         self::CATEGORY_MONTH => 'Ежемесячный',
     ];
 
+    public const CATEGORY_MAP_TELEGRAM_BOT = [
+        self::CATEGORY_GUARANTEED => 'Гарантированный',
+        //self::CATEGORY_DAY => 'Ежедневный',
+        self::CATEGORY_WEEK => 'Еженедельного',
+        self::CATEGORY_SPEC => 'Специального',
+        self::CATEGORY_GAME => 'Специального',
+        self::CATEGORY_MAIN => 'Главного',
+        self::CATEGORY_MONTH => 'Ежемесячного',
+    ];
+
     public const CATEGORY_TYPES = [
         self::CATEGORY_GUARANTEED,
         self::CATEGORY_MAIN,
@@ -101,11 +111,23 @@ class Prize extends ActiveRecord implements YesOrNoInterface
         self::TYPE_CERT_MAGNIT_1000 => 'Сертификат Магнит 1000р',
         self::TYPE_CERT_MAGNIT_2000 => 'Сертификат Магнит, 2 штуки по 1000р',
         self::TYPE_CERT_MVIDEO_3500 => 'Сертификат М.Видео на покупку Портативной колонки 3500р',
-        self::TYPE_CERT_MVIDEO_15000 => 'Сертификат М.Видео на покупку Пати-колокни 15000р',
+        self::TYPE_CERT_MVIDEO_15000 => 'Сертификат М.Видео на покупку Пати-колонки 15000р',
         self::TYPE_CERT_MVIDEO_250000 => 'Сертификат М.Видео на покупку Домашнего кинотеатра 250000р',
         self::TYPE_SPECIAL_PRIZE => 'party-set Delicados Nachos (начос, соусы и тортильи), праздничные украшения и подписка на Яндекс.Плюс 8000р',
         self::TYPE_MAIN_PRIZE => 'Главный приз 500000р',
         self::TYPE_GAME_PRIZE => 'Годовой запас Delicados 3600р',
+    ];
+
+    public const TYPE_MAP_TELEGRAM_BOT = [
+        self::TYPE_DIGITAL => 'Диджитал-подарок',
+        self::TYPE_CERT_MAGNIT_1000 => 'Сертификат Магнит 1 000 рублей.',
+        self::TYPE_CERT_MAGNIT_2000 => 'Сертификат Магнит, номиналом 2 000 рублей.',
+        self::TYPE_CERT_MVIDEO_3500 => 'Сертификат М.Видео на покупку Портативной колонки номиналом 3 500 рублей!',
+        self::TYPE_CERT_MVIDEO_15000 => 'Сертификат М.Видео на покупку Пати-колонки номиналом 15 000 рублей!',
+        self::TYPE_CERT_MVIDEO_250000 => 'Сертификат М.Видео на покупку Домашнего кинотеатра номиналом 250 000 рублей!',
+        self::TYPE_SPECIAL_PRIZE => 'Бокс для вечеринки «Delicados»!',
+        self::TYPE_MAIN_PRIZE => ' ',
+        self::TYPE_GAME_PRIZE => 'Годовой запас Delicados!',
     ];
 
     public $fingerprint;
