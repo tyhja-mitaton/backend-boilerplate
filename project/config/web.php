@@ -80,8 +80,8 @@ $config = [
                 ],
                 'vk' => [
                     'class' => VK::class,
-                    'clientId' => 'app_id',
-                    'clientSecret' => 'secret',
+                    'clientId' => 'NEED app_id',
+                    'clientSecret' => 'NEED secret',
                     'scope' => 'email',
                 ]
             ],

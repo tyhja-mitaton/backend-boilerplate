@@ -41,6 +41,12 @@ class OauthController extends Controller
                 'clientIdGetParamName' => 'service',
                 'successCallback' => [$this, 'onAuthSuccess'],
             ],
+            'vk' => [
+                'class' => AuthAction::class,
+                'defaultClientId' => 'vk',
+                'clientIdGetParamName' => 'service',
+                'successCallback' => [$this, 'onAuthSuccess'],
+            ],
         ];
     }
 

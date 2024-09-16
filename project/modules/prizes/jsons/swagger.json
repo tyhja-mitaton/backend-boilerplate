@@ -136,7 +136,7 @@
                                                 "properties": {
                                                     "id": {
                                                         "type": "integer",
-                                                        "example": "123122"
+                                                        "example": 123122
                                                     },
                                                     "use_at": {
                                                         "type": "string",
@@ -144,19 +144,35 @@
                                                     },
                                                     "type": {
                                                         "type": "string",
-                                                        "example": "garant"
+                                                        "example": "1"
                                                     },
                                                     "type_name": {
                                                         "type": "string",
-                                                        "example": "Гарантированный"
+                                                        "example": "Диджитал-подарок."
                                                     },
                                                     "category": {
                                                         "type": "string",
-                                                        "example": "code_5ka"
+                                                        "example": "guaranteed"
                                                     },
                                                     "category_name": {
                                                         "type": "string",
-                                                        "example": "Промокод"
+                                                        "example": "Гарантированный"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "example": "digital_prize_1"
+                                                    },
+                                                    "code_name": {
+                                                        "type": "string",
+                                                        "example": "Диджитал-подарок №1"
+                                                    },
+                                                    "data": {
+                                                        "type": "string",
+                                                        "example": "{'name': 'Диджитал-подарок №1', 'amount': 0}"
+                                                    },
+                                                    "stage": {
+                                                        "type": "string",
+                                                        "example": "2024-10-01"
                                                     }
                                                 }
                                             }
