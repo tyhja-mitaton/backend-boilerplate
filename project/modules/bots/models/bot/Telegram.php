@@ -56,9 +56,12 @@ class Telegram extends BotTelegram
         $this->frontendUrl = Param::findOne(['param' => 'frontendUrl']);
         $this->miniAppUrl = Url::to(['/bots/telegram/mini-app'], 'https');
 
+        $maxReceiptPerDay = Param::findOne(['param' => Param::PARAM_MAX_RECEIPTS_PER_DAY]);
         $this->templates = [
             'docsLinkRules' => Url::to(['/docs/rules.pdf'], 'https'),
-            'docsLinkUserAgreement' => Url::to(['/docs/user-agreement.pdf'], 'https')
+            'docsLinkUserAgreement' => Url::to(['/docs/user-agreement.pdf'], 'https'),
+            'maxReceiptPerDay' => !empty($maxReceiptPerDay) ? $maxReceiptPerDay->value : '',
+            'maxReceiptPerDayStr' => !empty($maxReceiptPerDay) ? \Yii::$app->i18n->format("{count, spellout,%spellout-cardinal-neuter-genitive}", ['count' => $maxReceiptPerDay->value], 'ru_RU') : ''
         ];
 
     }
@@ -83,6 +86,12 @@ class Telegram extends BotTelegram
                 [['text' => 'Согласен с правилами и обработкой перс. данных', 'callback_data' => 'agreement']],
                 [['text' => 'Обратиться в техническую поддержку', 'callback_data' => 'feedback_welcome']],
                 [['text' => 'Перейти в личный кабинет на сайте', 'url' => '{{frontendUrl}}']],
+            ],
+        ],
+        'max_receipts_per_day' => [
+            'text' => 'Можно зарегистрировать не более {{maxReceiptPerDay}} ({{maxReceiptPerDayStr}}) чеков за сутки.',
+            'buttons' => [
+                [['text' => 'Вернуться в меню', 'callback_data' => 'agree_rules_welcome']],
             ],
         ],
         'faq_welcome' => [
