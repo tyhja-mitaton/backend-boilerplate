@@ -40,7 +40,7 @@ class ProfilePrizes extends PrizeIndex
                         ? PrizeDistribution::CODE_DIGITAL_MAP[$this->code]
                         : '',
                     Prize::CATEGORY_WEEK, Prize::CATEGORY_MONTH, Prize::CATEGORY_SPEC => ArrayHelper::keyExists($this->code, PrizeDistribution::CODE_PRIZES_MAP)
-                        ? PrizeDistribution::CODE_PRIZES_MAP[$this->code]
+                        ? PrizeDistribution::CODE_PRIZES_MAP[$this->code]['name']
                         : '',
                     Prize::CATEGORY_MAIN => PrizeDistribution::MAIN_PRIZE['name'],
                     Prize::CATEGORY_GAME => PrizeDistribution::GAME_PRIZE['name'],
