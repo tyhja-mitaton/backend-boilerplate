@@ -20,6 +20,7 @@ use yii\base\InvalidConfigException;
 use yii\db\Exception;
 use yii\filters\AccessControl;
 use yii\helpers\Json;
+use yii\helpers\Url;
 use yii\web\Response;
 
 /**
@@ -65,8 +66,8 @@ class TelegramController extends MainApiController
             $this->devTg->sendMessage('Приходит коллбек бота хотя в параметрах ключ не указан');
             return true;
         }
-        //$this->devTg->sendMessage(Json::encode($data));
         $messagePhoto = false;
+        $photoSize = false;
         $messageDocument = false;
         $callback_query_text = false;
         if (ArrayHelper::keyExists('message', $data)) {
@@ -79,6 +80,7 @@ class TelegramController extends MainApiController
                     if ($s['width'] > $width) {
                         $width = $s['width'];
                         $messagePhoto = $s['file_id'];
+                        $photoSize = $s['file_size'];
                     }
                 }
             }
@@ -110,7 +112,6 @@ class TelegramController extends MainApiController
                 ]),
             ]);
         }
-
         $paramPromoStartDateTime = Param::findOne(['param' => 'promoStartDateTime']);
         if ($paramPromoStartDateTime && time() < strtotime($paramPromoStartDateTime->value)) {
             $telegram->request('sendMessage', [
@@ -237,23 +238,23 @@ class TelegramController extends MainApiController
             $lastType = 'receipt_photo_welcome';
             $newReceipt = false;
         }
-
-        if ($lastType === 'agree_other_welcome' && $messageText === 'yes') {
-            $profile->updateAttributes(['agree_other' => 'yes']);
-            return $telegram->sendMessage('agree_pd_welcome');
-        }
-
-        if ($lastType === 'agree_other_welcome' && $messageText === 'no') {
-            return $telegram->sendMessage('agree_other_bad');
-        }
-        if ($lastType === 'agree_pd_welcome') {
-            $profile->updateAttributes(['agree_pd' => $messageText]);
+        if ($messageText === 'agree_rules_welcome') {
             return $telegram->sendMessage('agree_rules_welcome');
         }
 
-        if ($lastType === 'agree_rules_welcome' && $messageText === 'yes') {
-            $profile->updateAttributes(['agree_rules' => 'yes']);
+        if (($lastType === 'agree_other_welcome' || $lastType === 'agree_rules_welcome') && $messageText === 'agreement') {
+            if ($profile->agree_other !== 'yes' || $profile->agree_rules !== 'yes') {
+                $profile->updateAttributes(['agree_rules' => 'yes', 'agree_other' => 'yes']);
+            }
             return $telegram->sendMessage('main_menu');
+        }
+
+        if (ArrayHelper::isIn($messageText, ['main_menu', '/start'])) {
+            if (!$profile->isAgreeOtherAndRulesYes()) {
+                return $telegram->sendMessage('agree_other_welcome');
+            } else {
+                return $telegram->sendMessage('main_menu');
+            }
         }
 
         if ($messageText === 'my_receipts' || $messageText === '/s' || $messageText === '/status') {
@@ -281,18 +282,13 @@ class TelegramController extends MainApiController
         if ($messageText === 'feedback_welcome') {
             return $telegram->sendMessage('feedback_welcome');
         }
+        if ($messageText === 'agree_rules_welcome') {
+            return $telegram->sendMessage('agree_rules_welcome');
+        }
         if ($messageText === 'register_receipt_photo') {
             return $telegram->sendMessage('receipt_photo_welcome');
         }
-        if (ArrayHelper::isIn($messageText, ['main_menu', '/start']) && $profile->agree_other === 'no') {
-            return $telegram->sendMessage('agree_other_welcome');
-        }
-        if (ArrayHelper::isIn($messageText, ['main_menu', '/start']) && $profile->agree_rules === 'no') {
-            return $telegram->sendMessage('agree_rules_welcome');
-        }
-        if (ArrayHelper::isIn($messageText, ['main_menu', '/start'])) {
-            return $telegram->sendMessage('main_menu');
-        }
+
         $i = 1;
         foreach (Telegram::$questions as $question) {
             if ($messageText === 'faq_question' . $i) {
@@ -320,23 +316,41 @@ class TelegramController extends MainApiController
                     $tg_file = 'https://api.telegram.org/file/bot' . $telegram->apiKey . '/' . $result['file_path'];
                     $infoExtention = pathinfo($tg_file, PATHINFO_EXTENSION);
                     $filename = substr(md5(microtime()), 0, 28) . '.' . $infoExtention;
-                    if (ArrayHelper::isIn($infoExtention, ['jpg', 'jpeg', 'png', 'gif'])) {
+                    if (ArrayHelper::isIn($infoExtention, ['jpg', 'jpeg', 'png', 'gif']) && !empty($photoSize) && $photoSize <= 10 * 1024 * 1024) {
                         $filePath = Yii::getAlias('@app') . '/html/uploads/receipt/' . $filename;
+                        if (!$profile->isAgreeOtherAndRulesYes()) {
+                            $telegram->sendMessage('agree_other_welcome');
+                            return true;
+                        }
+                        if (!$newReceipt && $this->isMaxReceiptPerDay($profile)) {
+                            $telegram->sendMessage('max_receipts_per_day');
+                            return true;
+                        }
                         @copy($tg_file, $filePath);
-                        chmod($filePath, 0777);
                         /*Отправить в АПМ*/
                         if (file_exists($filePath)) {
-                            $this->saveReceipt(null, $profile, Receipt::SOURCE_MANUAL, $newReceipt, $filename);
+                            chmod($filePath, 0777);
+                            $qrFile = null;
+                            try {
+                                $qrInfo = MyHelper::BarcodeProcess(Url::home(true) . 'uploads/receipt/' . $filename);
+                                if (strlen($qrInfo) > 60) {
+                                    $qrFile = str_replace('&amp;', '&', $qrInfo);
+                                }
+                            } catch (\Throwable $e) {
+                                Yii::$app->errorHandler->logException($e);
+                            }
+                            $saveReceipt = $this->saveReceipt($qrFile, $profile, Receipt::SOURCE_MANUAL, $newReceipt, $filename);
+                            $this->devTg->sendMessage($saveReceipt->status);
+                            if (!in_array($saveReceipt->status, [Receipt::STATUS_APPROVED, Receipt::STATUS_REJECTED])) {
+                                return $telegram->sendMessage('receipt_finish');
+                            }
+                            return true;
                         } else {
                             return $telegram->sendMessage('receipt_photo_bad');
                         }
                     } else {
                         return $telegram->sendMessage('receipt_photo_bad');
                     }
-                    if ($newReceipt) {
-                        return $telegram->sendMessage('receipt_finish');
-                    }
-                    return true;
                 }
             }
             return $telegram->sendMessage('receipt_photo_bad');
@@ -468,33 +482,62 @@ class TelegramController extends MainApiController
                     ]),
                 ]);
             }
+            if ($this->isMaxReceiptPerDay($profile)) {
+                $telegram->sendMessage('max_receipts_per_day');
+                return true;
+            }
 
             if ($posts['data'] === 'image') {
                 $telegram->sendMessage('receipt_photo_welcome');
-                return true;
-            }
-            if ($posts['data'] === 'manual') {
+            } elseif ($posts['data'] === 'manual') {
                 $telegram->sendMessage('receipt_fn_welcome');
-                return true;
-            }
-            if (strlen($posts['data']) > 60 && strlen($posts['data']) < 80) {
+            } elseif (strlen($posts['data']) > 60 && strlen($posts['data']) < 80) {
                 $qr = $posts['data'];
-                $this->saveReceipt($qr, $profile, Receipt::SOURCE_MANUAL);
-                $telegram->sendMessage('receipt_finish');
-                return true;
+                $receipt = $this->saveReceipt($qr, $profile, Receipt::SOURCE_MANUAL);
+                if (!in_array($receipt->status, [Receipt::STATUS_APPROVED, Receipt::STATUS_REJECTED])) {
+                    $telegram->sendMessage('receipt_finish');
+                }
+            } else {
+                $telegram->sendMessage('not_found');
             }
 
-            $telegram->sendMessage('not_found');
             return true;
         }
 
         return false;
     }
 
+    public function actionMiniApp(): string
+    {
+        $this->layout = 'main-empty';
+        Yii::$app->response->format = Response::FORMAT_HTML;
+        return $this->render('mini-app');
+    }
+
+    /**
+     * @param Profile $profile
+     * @return bool
+     */
+    private function isMaxReceiptPerDay(Profile $profile): bool
+    {
+        if (($maxReceiptPerDay = Param::findOne(['param' => Param::PARAM_MAX_RECEIPTS_PER_DAY])) && !empty($maxReceiptPerDay->value)) {
+            $countReceipts = Receipt::find()
+                ->andWhere(['profile_id' => $profile->id])
+                ->andWhere(['!=', 'status', Receipt::STATUS_REJECTED])
+                ->andWhere('created_at BETWEEN :date AND :date2', [
+                    ':date' => date('Y-m-d') . ' 00:00:00',
+                    ':date2' => date('Y-m-d') . ' 23:59:59',
+                ])->count();
+
+            return $countReceipts >= $maxReceiptPerDay->value;
+        }
+        return false;
+    }
+
     /**
      * @throws Exception
      */
-    private function saveReceipt(string|null $qr, Profile $profile, string $source = Receipt::SOURCE_SCAN, $newReceipt = true, $image = null): void
+    private function saveReceipt(string|null $qr, Profile $profile, string $source = Receipt::SOURCE_SCAN, $newReceipt = true, $image = null): Receipt
     {
         $lastFingerprint = null;
         if ($profile->fingerprint) {
@@ -509,10 +552,17 @@ class TelegramController extends MainApiController
             $receipt->ip = Yii::$app->request->userIP;
         } else {
             $receipt = Receipt::find()->where(['profile_id' => $profile->id])->orderBy('id DESC')->one();
+            if (!$receipt) {
+                $receipt = new Receipt();
+                $receipt->profile_id = $profile->id;
+                $receipt->source = $source;
+                $receipt->hash = $lastFingerprint;
+                $receipt->ip = Yii::$app->request->userIP;
+            }
         }
         if ($image) {
             $images = [$image];
-            if ($receipt->photos) {
+            if (!empty($receipt->photos)) {
                 $photos = Json::decode($receipt->photos);
                 if ($photos) {
                     $images = array_merge($photos, $images);
@@ -524,20 +574,15 @@ class TelegramController extends MainApiController
             $parseQR = Receipt::parseQR($qr);
             $receipt->qr = $parseQR['qr'];
             $existReceiptQr = Receipt::find()->andWhere(['qr' => $receipt->qr])->one();
-            if ($existReceiptQr) {
+            if ($existReceiptQr && ($receipt->isNewRecord || (!$receipt->isNewRecord && $existReceiptQr->id != $receipt->id))) {
+                $receipt->save(false);
                 $receipt->changeStatus(Receipt::STATUS_REJECTED, 'Чек уже зарегистрирован', [
                     'dublicate_id' => $existReceiptQr->id,
                 ]);
             }
         }
         $receipt->save(false);
-    }
-
-    public function actionMiniApp(): string
-    {
-        $this->layout = 'main-empty';
-        Yii::$app->response->format = Response::FORMAT_HTML;
-        return $this->render('mini-app');
+        return $receipt;
     }
 
 }

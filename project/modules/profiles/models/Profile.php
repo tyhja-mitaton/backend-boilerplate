@@ -650,4 +650,19 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
 
         return $frontendHash . "_" . $backandHash . $regionFiasId;
     }
+
+    public function isAgreeOtherYes(): bool
+    {
+        return $this->agree_other === 'yes';
+    }
+
+    public function isAgreeRulesYes(): bool
+    {
+        return $this->agree_rules === 'yes';
+    }
+
+    public function isAgreeOtherAndRulesYes(): bool
+    {
+        return $this->isAgreeOtherYes() && $this->isAgreeRulesYes();
+    }
 }
