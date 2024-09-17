@@ -22,6 +22,8 @@ abstract class ReceiptMain extends Receipt
         'autoActionOnBlackProduct' => 'none', //автоматическое действие при нахождении продукта из черного списка, none-ничего не делать reject-отклонить frod-отметить как фрод
         'minPromotionalProductCount' => 0.001, //минимально кол-во акционного товара для автоматического принятия чека
         'minPromotionalProductSum' => 50000, //минимальная сумма в копейках акционного товара для автоматического принятия чека
+        'rejectOnRegionNotExists' => false, //отклонить если регион не найден в списке
+        'rejectOnStoreNotExists' => true, //отклонить если магазин не найден в списке
     ];
 
     public static array $storeNames = [
@@ -170,6 +172,11 @@ abstract class ReceiptMain extends Receipt
             $this->changeStatus(self::STATUS_REJECTED, 'Пользователь не активен');
             return false;
         }
+        //Если пользователю нет 18 лет
+        if ($this->profile->age < 18) {
+            $this->changeStatus(self::STATUS_REJECTED, 'Пользователю меньше 18 лет');
+            return false;
+        }
         //Есть ли чек с таким же QR если есть то отмечаем как дубликат
         $receiptQrExists = self::find()->andWhere(['qr' => $this->qr])->andWhere(['<', 'id', $this->id])->one();
         if ($receiptQrExists) {
@@ -190,6 +197,12 @@ abstract class ReceiptMain extends Receipt
             $this->changeStatus(self::STATUS_REJECTED, 'Дата покупки в чеке не соответствует правилам');
             return false;
         }
+        $maxDays = Param::getParam('maxDaysForReceipt');
+        //Со времени покупки прошло больше дней чем указано в настройках
+        if (strtotime($parseQR['date']) < strtotime("-$maxDays days")) {
+            $this->changeStatus(self::STATUS_REJECTED, 'Со времени покупки прошло больше времени чем указано в правилах');
+            return false;
+        }
         return true;
     }
 
@@ -200,10 +213,10 @@ abstract class ReceiptMain extends Receipt
     {
         $receiptTinExists = ReceiptTin::find()->andWhere(['tin' => $this->tin])->one();
         //Если ИНН не найден в списке, то отклоняем если конечно такая настройка поставлена
-        /*if ($this->checkRules['rejectOnReceiptTinNotExists'] && !$receiptTinExists) {
+        if ($this->checkRules['rejectOnReceiptTinNotExists'] && !$receiptTinExists) {
             $this->changeStatus(self::STATUS_REJECTED, 'Магазин не участвует в акции');
             return false;
-        }*/
+        }
         /*Проверка на наличие ИНН чека в чёрном списке*/
         if ($receiptTinExists && $receiptTinExists->status == ReceiptTin::STATUS_BLACK) {
             $this->changeStatus(self::STATUS_REJECTED, 'Обратитесь в техническую поддержку', [
@@ -276,12 +289,11 @@ abstract class ReceiptMain extends Receipt
         ]);
         $this->updatePromotionalData();
         //Проверка по магазину и региону
-//        $check = strripos(mb_strtolower(@trim($this->store)), mb_strtolower(@trim('Агроторг')));
-//        if (!$receiptTinExists && $check === false && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
-//            $this->changeStatus(self::STATUS_REJECTED, 'Регион и ИНН вне списка и магазин не Агроторг');
-//            return false;
-//        }
-        if (!array_intersect(explode(" ", mb_strtolower($this->store)), self::$storeNames)) {
+        if ($this->checkRules['rejectOnRegionNotExists'] && !$receiptTinExists && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
+            $this->changeStatus(self::STATUS_REJECTED, 'Регион и ИНН вне списка');
+            return false;
+        }
+        if ($this->checkRules['rejectOnStoreNotExists'] && !array_intersect(explode(" ", mb_strtolower($this->store)), self::$storeNames)) {
             $this->changeStatus(self::STATUS_REJECTED, 'Магазин не Магнит');
             return false;
         }

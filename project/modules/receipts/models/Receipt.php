@@ -129,8 +129,11 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     public const REJECT_REASON_10 = 'Магазин не участвует в акции';
     public const REJECT_REASON_11 = 'Обратитесь в техническую поддержку';
     public const REJECT_REASON_12 = 'Регион не участвует в акции';
-    public const REJECT_REASON_13 = 'Регион и ИНН вне списка и магазин не Агроторг';
+    public const REJECT_REASON_13 = 'Регион и ИНН вне списка';
     public const REJECT_REASON_14 = 'Магазин не Магнит';
+    public const REJECT_REASON_15 = 'Пользователь не активен';
+    public const REJECT_REASON_16 = 'Пользователю меньше 18 лет';
+    public const REJECT_REASON_17 = 'Со времени покупки прошло больше времени чем указано в правилах';
 
     public const REJECT_REASON_MAP = [
         self::REJECT_REASON_1 => 'Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки.',
@@ -145,8 +148,11 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         self::REJECT_REASON_10 => 'Магазин не участвует в акции',
         self::REJECT_REASON_11 => 'Обратитесь в техническую поддержку',
         self::REJECT_REASON_12 => 'Регион не участвует в акции',
-        self::REJECT_REASON_13 => 'Регион и ИНН вне списка и магазин не Агроторг',
+        self::REJECT_REASON_13 => 'Регион и ИНН вне списка',
         self::REJECT_REASON_14 => 'Магазин не Магнит',
+        self::REJECT_REASON_15 => 'Пользователь не активен',
+        self::REJECT_REASON_16 => 'Пользователю меньше 18 лет',
+        self::REJECT_REASON_17 => 'Со времени покупки прошло больше времени чем указано в правилах',
     ];
 
     public $qr_gen;

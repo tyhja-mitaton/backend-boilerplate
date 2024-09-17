@@ -166,7 +166,7 @@ class PrizeDistribution extends Prize
             $profilePrizeCodes[] = $prize->code;
         }
         $profileNonexistentCodes = array_diff(array_keys(self::CODE_DIGITAL_MAP), $profilePrizeCodes);
-        ksort($profileNonexistentCodes);
+        $profileNonexistentCodes = array_values($profileNonexistentCodes);
         if (count($profileNonexistentCodes) === 0) {
             return null;
         }
@@ -237,7 +237,7 @@ class PrizeDistribution extends Prize
                         $data = json_encode(self::CODE_PRIZES_MAP[$prize]);
                         $winners[] = [$receipt->profile_id, $receipt->id, $category, $type, $prize, $data, $currentStage['date'], MyHelper::now()];
                         unset($receipts[$receiptRandomNumber]);
-                        ksort($receipts);
+                        $receipts = array_values($receipts);
                         $count--;
                     }
 

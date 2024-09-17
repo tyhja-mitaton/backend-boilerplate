@@ -14,6 +14,7 @@ use app\components\UniSender;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\prizes\models\Prize;
 use app\modules\receipts\models\Receipt;
+use DateTime;
 use DateTimeImmutable;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
@@ -109,6 +110,8 @@ use yii\web\IdentityInterface;
  * @property string $soc_apple [varchar(255)]
  * @property string $finish [enum('yes', 'no')]
  * @property string $login [varchar(255)]
+ *
+ * @property-read int $age
  */
 class Profile extends ActiveRecord implements IdentityInterface, GenderInterface, YesOrNoInterface, LangInterface, ReceiptRegionInterface
 {
@@ -664,5 +667,20 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     public function isAgreeOtherAndRulesYes(): bool
     {
         return $this->isAgreeOtherYes() && $this->isAgreeRulesYes();
+    }
+
+    /**
+     * @return int
+     * @throws Exception
+     */
+    public function getAge(): int
+    {
+        if (empty($this->birthday)) {
+            return 0;
+        }
+        $datetime1 = new DateTime($this->birthday);
+        $datetime2 = new DateTime();
+        $diff = $datetime1->diff($datetime2);
+        return $diff->y;
     }
 }

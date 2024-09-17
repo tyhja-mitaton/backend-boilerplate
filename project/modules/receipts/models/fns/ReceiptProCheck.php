@@ -21,8 +21,6 @@ class ReceiptProCheck extends ReceiptMain
      */
     public function check(): bool|null
     {
-        /* @var $fnsClient FNSClient */
-        $parseQR = self::parseQR($this->qr);
         //если не прошел первоначальную проверку
         if (!$this->beforeFnsCheck()) {
             return false;
