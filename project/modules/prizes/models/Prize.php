@@ -42,6 +42,7 @@ use yii\helpers\Url;
  * @property string $category [varchar(20)]
  * @property string $push [enum('yes', 'no')]
  * @property string $stage [string(20)]
+ * @property string $file [string(1000)]
  */
 class Prize extends ActiveRecord implements YesOrNoInterface
 {
@@ -129,6 +130,8 @@ class Prize extends ActiveRecord implements YesOrNoInterface
         self::TYPE_MAIN_PRIZE => ' ',
         self::TYPE_GAME_PRIZE => 'Годовой запас Delicados!',
     ];
+
+    public const CERTIFICATE_PATH = '@app/html/prizes/';
 
     public $fingerprint;
     public $region_type;
@@ -230,6 +233,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
             'receipt_number' => 'Номер чека',
             'receipt_sum' => 'Сумма чека',
             'stage' => 'Дата розыгрыша',
+            'file' => 'Электронный приз',
         ];
     }
 
@@ -375,6 +379,12 @@ class Prize extends ActiveRecord implements YesOrNoInterface
             'code' => [
                 "type" => "string",
             ],
+            "file" => [
+                "type" => "array",
+                "format" => "select",
+                "editable" => true,
+                "items" => self::getCertificatesFileNames(),
+            ],
             'use' => [
                 "type" => "array",
                 "format" => "select",
@@ -439,6 +449,11 @@ class Prize extends ActiveRecord implements YesOrNoInterface
                 "creatable" => false,
                 "updatable" => false
             ],
+            "stage" => [
+                "type" => "string",
+                "format" => "date",
+                "updatable" => false
+            ],
         ];
     }
 
@@ -449,5 +464,31 @@ class Prize extends ActiveRecord implements YesOrNoInterface
             'status_at' => MyHelper::now(),
             'reject_reason' => $reject_reason,
         ], $attributes));
+    }
+
+    /**
+     * @return array|string[]
+     */
+    private static function getCertificatesFileNames(): array
+    {
+        $files = glob('' . Yii::getAlias(self::CERTIFICATE_PATH) . '*.*');
+        if (empty($files)) {
+            return [];
+        }
+        return array_map(function ($fileName) {
+            return basename($fileName);
+        }, $files);
+    }
+
+    public function getCertificatePath()
+    {
+        return Yii::getAlias(self::CERTIFICATE_PATH) . $this->file;
+    }
+
+    public function getDownloadUrl()
+    {
+        return !empty($this->file)
+            ? \Yii::$app->request->hostInfo . "/prizes/api/download/" . $this->id
+            : null;
     }
 }

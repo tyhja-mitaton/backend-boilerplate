@@ -37,7 +37,7 @@ class ProfilePrizes extends PrizeIndex
             'code_name' => function () {
                 return match ($this->category) {
                     Prize::CATEGORY_GUARANTEED => ArrayHelper::keyExists($this->code, PrizeDistribution::CODE_DIGITAL_MAP)
-                        ? PrizeDistribution::CODE_DIGITAL_MAP[$this->code]
+                        ? PrizeDistribution::CODE_DIGITAL_MAP[$this->code]['name']
                         : '',
                     Prize::CATEGORY_WEEK, Prize::CATEGORY_MONTH, Prize::CATEGORY_SPEC => ArrayHelper::keyExists($this->code, PrizeDistribution::CODE_PRIZES_MAP)
                         ? PrizeDistribution::CODE_PRIZES_MAP[$this->code]['name']
@@ -50,6 +50,9 @@ class ProfilePrizes extends PrizeIndex
             'data' => 'data',
             'stage' => function () {
                 return $this->stage ? date('d.m.Y', strtotime($this->stage)) : null;
+            },
+            'prize_link' => function () {
+                return $this->getDownloadUrl();
             },
         ];
     }

@@ -227,7 +227,6 @@ class ApiController extends MainApiController
             }
         }
 
-
         $model->ip = Yii::$app->request->userIP;
 
         $model->save(false);

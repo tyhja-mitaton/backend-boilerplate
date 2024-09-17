@@ -41,7 +41,7 @@ class ApiController extends MainApiController
                     ],
                     [
                         'allow' => true,
-                        'actions' => ['profile-prizes', 'push'],
+                        'actions' => ['profile-prizes', 'push', 'download'],
                         'roles' => ['@'],
                     ],
                 ])
@@ -112,5 +112,31 @@ class ApiController extends MainApiController
             return true;
         }
         throw new NotFoundHttpException('Not found');
+    }
+
+    /**
+     * @param int $id
+     * @return mixed
+     * @throws NotFoundHttpException
+     */
+    public function actionDownload(int $id): mixed
+    {
+        $model = Prize::find()->where(['id' => $id, 'profile_id' => Yii::$app->user->id])->one();
+        if ($model && !empty($model->file)) {
+            $filePath = $model->getCertificatePath();
+
+            if (file_exists($filePath)) {
+                $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                $mime = finfo_file($finfo, $filePath);
+                finfo_close($finfo);
+                $size = filesize($filePath);
+
+                header("Content-Type: " . $mime);
+                header("Content-Length: " . $size);
+                header("Content-Disposition: attachment; filename=\"" . $model->file . "\"");
+                readfile($filePath);
+            }
+        }
+        throw new NotFoundHttpException('File not found');
     }
 }

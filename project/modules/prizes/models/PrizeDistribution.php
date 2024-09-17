@@ -22,9 +22,15 @@ class PrizeDistribution extends Prize
     public const CODE_DIGITAL_PRIZE_3 = 'digital_prize_3';
 
     public const CODE_DIGITAL_MAP = [
-        self::CODE_DIGITAL_PRIZE_1 => 'Диджитал-подарок №1',
-        self::CODE_DIGITAL_PRIZE_2 => 'Диджитал-подарок №2',
-        self::CODE_DIGITAL_PRIZE_3 => 'Диджитал-подарок №3',
+        self::CODE_DIGITAL_PRIZE_1 => ['name' => 'Диджитал-подарок №1', 'amount' => 0],
+        self::CODE_DIGITAL_PRIZE_2 => ['name' => 'Диджитал-подарок №2', 'amount' => 0],
+        self::CODE_DIGITAL_PRIZE_3 => ['name' => 'Диджитал-подарок №3', 'amount' => 0],
+    ];
+
+    public const DIGITAL_PRIZE_LINKS = [
+        self::CODE_DIGITAL_PRIZE_1 => '',
+        self::CODE_DIGITAL_PRIZE_2 => '',
+        self::CODE_DIGITAL_PRIZE_3 => '',
     ];
 
     public const CODE_CERTIFICATE_MAGNIT_1000 = 'certificate_magnit_1000';
@@ -171,7 +177,7 @@ class PrizeDistribution extends Prize
         $model->category = self::CATEGORY_GUARANTEED;
         $model->type = self::TYPE_DIGITAL;
         $model->code = $profileNonexistentCodes[0];
-        $model->data = json_encode(['name' => self::CODE_DIGITAL_MAP[$profileNonexistentCodes[0]], 'amount' => 0]);
+        $model->data = json_encode(self::CODE_DIGITAL_MAP[$profileNonexistentCodes[0]]);
         $model->stage = '2024-10-01';
         $model->created_at = MyHelper::now();
         $model->save();

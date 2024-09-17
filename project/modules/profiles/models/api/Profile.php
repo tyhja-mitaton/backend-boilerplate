@@ -49,29 +49,9 @@ class Profile extends \app\modules\profiles\models\Profile
                 ->count();
         };
 
-//        $fields['prizes'] = function () {
-//            $prize1 = Prize::find()->where(['type' => 1, 'status' => Prize::STATUS_APPROVED])->one();
-//            $prize2 = Prize::find()->where(['type' => 2, 'status' => Prize::STATUS_APPROVED])->one();
-//            $prize3 = Prize::find()->where(['type' => 3, 'status' => Prize::STATUS_APPROVED])->one();
-//            $receiptExists = Receipt::find()->where(['status' => Prize::STATUS_APPROVED])->exists();
-//            return [
-//                1 => [
-//                    'status' => $prize1 ? ($prize1->alert === 'yes' ? 'good' : 'doc') : ($receiptExists ? 'raffle' : 'none'),
-//                    'link' => '',
-//                    'push' => $prize1 ? $prize1->push : 'none'
-//                ],
-//                2 => [
-//                    'status' => $prize2 ? ($prize2->alert === 'yes' ? 'good' : 'doc') : ($receiptExists ? 'raffle' : 'none'),
-//                    'link' => '',
-//                    'push' => $prize2 ? $prize2->push : 'none'
-//                ],
-//                3 => [
-//                    'status' => $prize3 ? ($prize3->alert === 'yes' ? 'good' : 'doc') : ($receiptExists ? 'raffle' : 'none'),
-//                    'link' => '',
-//                    'push' => $prize3 ? $prize3->push : 'none'
-//                ],
-//            ];
-//        };
+        $fields['prizes'] = function () {
+            return ProfilePrizes::find()->where(['profile_id' => $this->id])->all();
+        };
         return $fields;
     }
 }

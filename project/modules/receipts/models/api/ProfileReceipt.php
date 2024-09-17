@@ -2,6 +2,7 @@
 
 namespace app\modules\receipts\models\api;
 
+use app\modules\prizes\models\api\ProfilePrizes;
 use app\modules\prizes\models\Prize;
 use app\modules\receipts\models\Receipt;
 use app\modules\receipts\models\ReceiptProduct;
@@ -51,7 +52,7 @@ class ProfileReceipt extends Receipt
             return '';
         };
         $fields['prizes'] = function () {
-            return Prize::find()
+            return ProfilePrizes::find()
                 ->where([
                     'status' => Prize::STATUS_APPROVED,
                     'profile_id' => $this->profile_id,

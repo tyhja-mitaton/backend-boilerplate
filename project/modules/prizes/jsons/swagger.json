@@ -173,6 +173,10 @@
                                                     "stage": {
                                                         "type": "string",
                                                         "example": "2024-10-01"
+                                                    },
+                                                    "prize_link": {
+                                                        "type": "string",
+                                                        "example": "https://example.com/prizes/api/download/123122"
                                                     }
                                                 }
                                             }
@@ -235,6 +239,52 @@
                         "description": "successful operation",
                         "content": {
                         }
+                    }
+                }
+            }
+        },
+        "/prizes/api/download/{id}": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Prizes"
+                ],
+                "summary": "Скачивание файла электронного приза",
+                "operationId": "downloadProfilePrize",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Access not allowed",
+                        "content": {}
+                    },
+                    "404": {
+                        "description": "File not found",
+                        "content": {}
                     }
                 }
             }

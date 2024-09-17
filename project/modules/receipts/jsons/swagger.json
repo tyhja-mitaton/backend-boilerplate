@@ -144,13 +144,56 @@
                                                             "rejected"
                                                         ]
                                                     },
+                                                    "status_name": {
+                                                        "type": "string",
+                                                        "example": "Принят"
+                                                    },
+                                                    "qr": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "t": {
+                                                                "type": "string",
+                                                                "example": "20221227T2025"
+                                                            },
+                                                            "s": {
+                                                                "type": "string",
+                                                                "example": "262.84"
+                                                            },
+                                                            "fn": {
+                                                                "type": "string",
+                                                                "example": "9960440502956695"
+                                                            },
+                                                            "i": {
+                                                                "type": "string",
+                                                                "example": "34465"
+                                                            },
+                                                            "fp": {
+                                                                "type": "string",
+                                                                "example": "1782149244"
+                                                            },
+                                                            "n": {
+                                                                "type": "string",
+                                                                "example": "1"
+                                                            }
+                                                        }
+                                                    },
+                                                    "sum": {
+                                                        "type": "number",
+                                                        "example": "262.84"
+                                                    },
+                                                    "info": {
+                                                        "type": "string",
+                                                        "example": "В чеке нет товаров-партнёров"
+                                                    },
                                                     "reject_reason": {
                                                         "type": "string",
                                                         "example": "Причина отклонения"
                                                     },
-                                                    "prize": {
-                                                        "type": "string",
-                                                        "example": "Приз"
+                                                    "prizes": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "$ref": "#/components/schemas/Prize"
+                                                        }
                                                     }
                                                 }
                                             }

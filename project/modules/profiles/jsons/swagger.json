@@ -213,6 +213,31 @@
                                             "type": "number",
                                             "format": "int32",
                                             "example": 0
+                                        },
+                                        "prizes": {
+                                            "title": "Призы",
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "title": "ID",
+                                                        "type": "number",
+                                                        "format": "int64",
+                                                        "example": 2
+                                                    },
+                                                    "type": {
+                                                        "title": "Тип",
+                                                        "type": "number",
+                                                        "example": 1
+                                                    },
+                                                    "push": {
+                                                        "title": "Push",
+                                                        "type": "string",
+                                                        "example": "yes"
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
