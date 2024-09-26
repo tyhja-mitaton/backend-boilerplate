@@ -52,5 +52,8 @@ return [
             ],
         ]
     ],
-    'receiptFakeIdStart' => '120000'
+    'receiptFakeIdStart' => '120000',
+    'telegram' => [
+        'logBotToken' => getenv('TELEGRAM_LOG_BOT_TOKEN'),
+    ]
 ];

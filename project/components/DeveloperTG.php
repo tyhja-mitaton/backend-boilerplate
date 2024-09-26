@@ -36,11 +36,14 @@ class DeveloperTG extends Model
         ]);
 
         try {
-            $request = new Request('POST', 'https://api.telegram.org/bot6394090129:AAHmtPX1Eldseo0-fcp_a7YGw5CqefAZIuc/sendMessage', $headers, $body);
-            return $client->send($request);
+            if (!empty(Yii::$app->params['telegram']['logBotToken'])) {
+                $request = new Request('POST', 'https://api.telegram.org/bot' . Yii::$app->params['telegram']['logBotToken'] . '/sendMessage', $headers, $body);
+                return $client->send($request);
+            }
+            Yii::error($body);
         } catch (GuzzleException $e) {
             Yii::error($body . $e->getMessage());
         }
-
+        return new Response();
     }
 }
