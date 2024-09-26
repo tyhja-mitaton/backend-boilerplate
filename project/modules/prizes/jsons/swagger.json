@@ -42,10 +42,6 @@
                                             "items": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "example": "123122"
-                                                    },
                                                     "use_at": {
                                                         "type": "string",
                                                         "example": "12.02.2024"
@@ -65,6 +61,14 @@
                                                     "category_name": {
                                                         "type": "string",
                                                         "example": "Промокод"
+                                                    },
+                                                    "user_email": {
+                                                        "type": "string",
+                                                        "example": "user@example.com"
+                                                    },
+                                                    "user_name": {
+                                                        "type": "string",
+                                                        "example": "Иван"
                                                     }
                                                 }
                                             }

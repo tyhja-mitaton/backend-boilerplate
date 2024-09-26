@@ -39,6 +39,9 @@ class Winners extends PrizeIndex
         $fields['user_email'] = function () {
             return $this->profile->secretEmail;
         };
+        $fields['user_name'] = function () {
+            return $this->profile->first_name;
+        };
 
         return $fields;
     }
