@@ -273,6 +273,7 @@ class ApiController extends MainApiController
 
     /**
      * @return ChangePassword|bool
+     * @throws \yii\db\Exception
      */
     public function actionChangePassword(): ChangePassword|bool
     {

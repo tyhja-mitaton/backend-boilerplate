@@ -690,10 +690,6 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "old_password": {
-                                        "title": "Старый пароль",
-                                        "type": "string"
-                                    },
                                     "new_password": {
                                         "title": "Новый пароль",
                                         "type": "string"
