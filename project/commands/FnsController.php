@@ -85,6 +85,16 @@ class FnsController extends Controller
         return ExitCode::OK;
     }
 
+    public function actionCheckReceipts()
+    {
+        $receipts = Receipt::find()->andWhere('qr IS NOT NULL')->all();
+        foreach ($receipts as $receipt) {
+            $receiptOne = $receipt->getFnsClassName()::findOne($receipt->id);
+            $receiptOne->check();
+            var_dump($receiptOne->id);
+        }
+    }
+
     /**
      * @throws \app\extensions\ftp\FtpException
      */

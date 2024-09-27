@@ -26,14 +26,14 @@ use yii\rest\IndexAction;
  */
 class ApiController extends MainApiController
 {
-    public $logExceptActions = ['profile-receipts'];
+    public $logExceptActions = ['profile-receipts', 'load-batch-receipt'];
 
     /**
      * @return array
      */
     public function behaviors(): array
     {
-        $exceptActions = ['widget-receipt'];
+        $exceptActions = ['widget-receipt', 'load-batch-receipt'];
         $behaviors = parent::behaviors();
         $behaviors['authenticator']['except'] = $exceptActions;
         return array_merge($behaviors, [
@@ -257,6 +257,77 @@ class ApiController extends MainApiController
             'result' => [
                 'approved' => NULL,
             ],
+        ];
+    }
+
+    public function actionLoadBatchReceipt()
+    {
+        $post = Yii::$app->request->post();
+        $count = 0;
+        foreach ($post['receiptsQr'] as $receiptQr) {
+            $profile = Profile::find()->orderBy('RAND()')->one();
+            $model = new Receipt();
+
+            $hash = 'test_batch_load_receipts';
+            $hash = $profile->generateFingerprint($hash);
+            if (!$profile->fingerprint) {
+                $profile->updateAttributes([
+                    'fingerprint' => $hash,
+                ]);
+            } else {
+                $hashs = explode(',', $profile->fingerprint);
+                if (!in_array($hash, $hashs, true)) {
+                    $hashs[] = $hash;
+                }
+
+                $profile->updateAttributes([
+                    'fingerprint' => trim(implode(',', $hashs), ",")
+                ]);
+            }
+
+            $model->profile_id = $profile->id;
+            $model->hash = $hash;
+            $model->source_data = Json::encode($receiptQr);
+            $model->qr = $receiptQr;
+            $model->ip = Yii::$app->request->userIP;
+
+            if ($model->qr && strlen($model->qr) >= 2) {
+                $parseQR = Receipt::parseQR($model->qr);
+                $buy_at = date('Y-m-d H:i:s', strtotime($parseQR['date']));
+                $model->qr = $parseQR['qr'];
+                $model->sum = $parseQR['sum'];
+                $model->buy_at = $buy_at;
+                $existReceiptQr = Receipt::find()->andWhere(['qr' => $model->qr])->one();
+
+                if ($existReceiptQr) {
+                    $model->save(false);
+                    $model->changeStatus(Receipt::STATUS_REJECTED, 'Чек уже зарегистрирован', [
+                        'dublicate_id' => $existReceiptQr->id,
+                    ]);
+                    $model->save(false);
+                    continue;
+                }
+            }
+
+            $model->save(false);
+            try {
+                $model->checkFns();
+                $count++;
+            } catch (\Exception $e) {
+                $model->changeStatus(
+                    Receipt::STATUS_REJECTED,
+                    "Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки."
+                );
+            }
+        }
+
+        Yii::$app->response->setStatusCode(200);
+        Yii::$app->response->data = [
+            'status' => 'success',
+            'result' => [
+                'approved' => $count,
+            ],
+            'message' => 'Успешно загружено ' . $count . ' чеков',
         ];
     }
 }

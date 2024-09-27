@@ -782,9 +782,11 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     public function saveHistory($action, $attrs = []): bool
     {
         if ($this->id) {
-            $user = User::findOne(\Yii::$app->user->id);
             $history = new ReceiptHistory();
-            $history->user_id = $user?->id;
+            if (!Yii::$app->request->isConsoleRequest) {
+                $user = User::findOne(\Yii::$app->user->id);
+                $history->user_id = $user?->id;
+            }
             $history->receipt_id = $this->id;
             $history->profile_id = $this->profile_id;
             $history->action = $action;

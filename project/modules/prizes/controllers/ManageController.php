@@ -5,6 +5,7 @@ namespace app\modules\prizes\controllers;
 use app\components\CRUDController;
 use app\modules\prizes\models\Prize;
 use app\modules\prizes\models\PrizeCreate;
+use app\modules\prizes\models\PrizeDistribution;
 use app\modules\prizes\models\PrizeIndex;
 use app\modules\prizes\models\PrizeUpdate;
 
@@ -17,6 +18,10 @@ class ManageController extends CRUDController
         0 => 'Призы', //Список
         1 => 'приз', //добавить запись
         2 => 'приза', //добавление записи
+    ];
+
+    public array $topButtons = [
+        'Запуск розыгрыша' => '/prizes/manage/periodical-distribution',
     ];
 
     public string $model = Prize::class;
@@ -41,4 +46,11 @@ class ManageController extends CRUDController
         return false;
     }
 
+    public function actionPeriodicalDistribution()
+    {
+        if (empty(PrizeDistribution::periodicalDistribution())) {
+            \Yii::$app->session->setFlash('error', 'Произошла ошибк, либо дата распределения призов еще не наступила.');
+        }
+        return $this->redirect(\Yii::$app->request->referrer);
+    }
 }

@@ -56,7 +56,7 @@ abstract class ReceiptMain extends Receipt
                 $receiptProduct->quantity = $item['quantity'];
                 $receiptProduct->sum = $item['sum'];
                 $receiptProduct->price = $item['price'];
-                $receiptProduct->payment_type = $item['paymentType'];
+                $receiptProduct->payment_type = $item['paymentType'] ?? '';
                 $receiptProduct->receipt_id = $this->id;
                 $receiptProduct->profile_id = $this->profile->id;
                 //$receiptProduct->data = Json::encode($item);

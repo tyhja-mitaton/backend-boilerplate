@@ -7,7 +7,7 @@ use app\components\helpers\MyHelper;
 use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\game\models\Game;
 use app\modules\receipts\models\Receipt;
-use yii\db\Query;
+use yii\helpers\Json;
 
 /**
  * PrizeDistribution
@@ -59,7 +59,7 @@ class PrizeDistribution extends Prize
     ];
 
     public const STAGES = [
-        1 => ['start' => '2024-10-01', 'end' => '2024-10-06', 'date' => '2024-10-14', 'prizes' => [
+        1 => ['start' => '2024-10-01'/*'2024-08-30'*/, 'end' => '2024-10-06', 'date' => '2024-10-14', 'prizes' => [
             self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
             self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
             self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
@@ -130,7 +130,8 @@ class PrizeDistribution extends Prize
     public const CODE_GAME_PRIZE = 'game_prize_20000';
     public const GAME_PRIZE = ['name' => 'Годовой запас «Delicados».', 'amount' => 20971.25];
 
-
+    private const PATTERN_GROUP_DELICADOS = 9;
+    private const PATTERN_GROUP_DELICADOS_SPECIAL = 10;
 
     /**
      * @param int $profile_id
@@ -171,18 +172,15 @@ class PrizeDistribution extends Prize
             return null;
         }
 
-        $model = new self();
-        $model->profile_id = $profile_id;
-        $model->receipt_id = $receipt_id;
-        $model->category = self::CATEGORY_GUARANTEED;
-        $model->type = self::TYPE_DIGITAL;
-        $model->code = $profileNonexistentCodes[0];
-        $model->data = json_encode(self::CODE_DIGITAL_MAP[$profileNonexistentCodes[0]]);
-        $model->stage = '2024-10-01';
-        $model->created_at = MyHelper::now();
-        $model->save();
-
-        return $model;
+        return self::savePrize(
+            $profile_id,
+            $receipt_id,
+            self::CATEGORY_GUARANTEED,
+            self::TYPE_DIGITAL,
+            $profileNonexistentCodes[0],
+            Json::encode(self::CODE_DIGITAL_MAP[$profileNonexistentCodes[0]]),
+            '2024-10-01'
+        );
     }
 
     /**
@@ -192,85 +190,132 @@ class PrizeDistribution extends Prize
     public static function periodicalDistribution(): ?array
     {
         $currentStages = [];
+//        $currentStages[] = self::STAGES[1]; //TODO Удалить
         foreach (self::STAGES as $stage) {
             if ($stage['date'] === date('Y-m-d')) {
                 $currentStages[] = $stage;
-                break;
             }
         }
+        // Проверка на наличие стадий розыгрыша на сегодня
         if (empty($currentStages)) {
             return null;
         }
-        if (Prize::find()->where(['stage' => $currentStages[0]['date']])->count() > 0) {
-            return null;
-        }
         foreach ($currentStages as $currentStage) {
-            if (!empty($currentStage)) {
-                $receiptsQuery = self::getReceiptsForRaffleQuery($currentStage);
-                $winners = [];
-                foreach ($currentStage['prizes'] as $prize => $count) {
-                    if ($prize === self::CODE_SPECIAL_PRIZE) {
-                        $receipts = $receiptsQuery->all(); //TODO Добавить условие по товарам в чеке для выдачи спецприза
-                    } else {
-                        $receipts = $receiptsQuery->all();
+            // Проверка наличия ранее выданных призов для текущей стадии (Т.е. розыгрыш уже проводился)
+            if (Prize::find()->where(['stage' => $currentStage['date']])->count() > 0) {
+                continue;
+            }
+            // Запрос для получения всех чеков учавствующих в текущем розыгрыше
+            $winners = [];
+            foreach ($currentStage['prizes'] as $prizeCode => $countPrizes) {
+                $receiptsQuery = self::getReceiptsForRaffleQuery($currentStage)
+                    ->select(['receipt.id', 'receipt.profile_id', 'receipt_product.pattern_id'])
+                    ->distinct()
+                    ->joinWith('products')
+                    ->leftJoin('receipt_pattern', 'receipt_product.pattern_id = receipt_pattern.id');
+                if ($prizeCode === self::CODE_SPECIAL_PRIZE) {
+                    // Органичиваем чеки только с товарами для специального розыгрыша
+                    $receiptsQuery = $receiptsQuery
+                        ->andWhere(['receipt_pattern.group' => self::PATTERN_GROUP_DELICADOS_SPECIAL]);
+                } else {
+                    $receiptsQuery = $receiptsQuery->andWhere(['receipt_pattern.group' => [
+                        self::PATTERN_GROUP_DELICADOS,
+                        self::PATTERN_GROUP_DELICADOS_SPECIAL
+                    ]]);
+                }
+                $receipts = $receiptsQuery->all();
+
+                $category = match ($prizeCode) {
+                    self::CODE_CERTIFICATE_MAGNIT_1000,
+                    self::CODE_CERTIFICATE_MAGNIT_2000,
+                    self::CODE_CERTIFICATE_MVIDEO_3500,
+                    self::CODE_CERTIFICATE_MVIDEO_15000 => self::CATEGORY_WEEK,
+                    self::CODE_CERTIFICATE_MVIDEO_250000 => self::CATEGORY_MONTH,
+                    self::CODE_SPECIAL_PRIZE => self::CATEGORY_SPEC,
+                };
+                //Определяем чеки для выдачи призов, пока не закончатся призы для текущей стадии
+                while ($countPrizes > 0) {
+                    if (empty($receipts)) {
+                        break;
                     }
-                    $category = match ($prize) {
+                    $receipts = array_values($receipts);
+                    // Выбираем случайно чек
+                    $receiptRandomNumber = rand(0, count($receipts) - 1);
+                    $receipt = $receipts[$receiptRandomNumber];
+
+                    // Проверяем, нет ли уже выданного приза для этого чека
+                    $receiptExist = self::find()
+                        ->where(['receipt_id' => $receipt->id])
+                        ->andWhere(['!=', 'category', self::CATEGORY_GUARANTEED])
+                        ->exists();
+
+//                    var_dump($receiptExist->createCommand()->rawSql);exit();
+                    if ($receiptExist) {
+                        unset($receipts[$receiptRandomNumber]);
+                        continue;
+                    }
+                    $profileExistQuery = self::find()
+                        ->where(['profile_id' => $receipt->profile_id]);
+                    $profileExist = match ($prizeCode) {
                         self::CODE_CERTIFICATE_MAGNIT_1000,
                         self::CODE_CERTIFICATE_MAGNIT_2000,
                         self::CODE_CERTIFICATE_MVIDEO_3500,
-                        self::CODE_CERTIFICATE_MVIDEO_15000 => self::CATEGORY_WEEK,
-                        self::CODE_CERTIFICATE_MVIDEO_250000 => self::CATEGORY_MONTH,
-                        self::CODE_SPECIAL_PRIZE => self::CATEGORY_SPEC,
+                        self::CODE_CERTIFICATE_MVIDEO_15000,
+                        self::CODE_CERTIFICATE_MVIDEO_250000 => $profileExistQuery->andWhere(['in', 'code', [
+                            self::CODE_CERTIFICATE_MAGNIT_1000,
+                            self::CODE_CERTIFICATE_MAGNIT_2000,
+                            self::CODE_CERTIFICATE_MVIDEO_3500,
+                            self::CODE_CERTIFICATE_MVIDEO_15000,
+                            self::CODE_CERTIFICATE_MVIDEO_250000
+                        ]])->exists(),
+                        self::CODE_SPECIAL_PRIZE => $profileExistQuery->andWhere(['code' => self::CODE_SPECIAL_PRIZE])->count() >= 2,
                     };
-                    while ($count > 0) {
-                        if (empty($receipts)) {
-                            break;
-                        }
-                        $receiptRandomNumber = rand(0, count($receipts) - 1);
-                        $receipt = $receipts[$receiptRandomNumber];
-                        $exist = self::find()->where(['receipt_id' => $receipt->id])->exists() || self::find()->where(['profile_id' => $receipt->profile_id])->exists();
-                        if ($exist) {
-                            continue;
-                        }
-
-                        $type = self::TYPE_PRIZES_MAP[$prize];
-                        $data = json_encode(self::CODE_PRIZES_MAP[$prize]);
-                        $winners[] = [$receipt->profile_id, $receipt->id, $category, $type, $prize, $data, $currentStage['date'], MyHelper::now()];
+                    if ($profileExist) {
                         unset($receipts[$receiptRandomNumber]);
-                        $receipts = array_values($receipts);
-                        $count--;
+                        continue;
                     }
 
+                    $type = self::TYPE_PRIZES_MAP[$prizeCode];
+                    $data = Json::encode(self::CODE_PRIZES_MAP[$prizeCode]);
+
+                    $winners[] = self::savePrize(
+                        $receipt->profile_id,
+                        $receipt->id,
+                        $category,
+                        $type,
+                        $prizeCode,
+                        $data,
+                        $currentStage['date']
+                    );
+
+                    unset($receipts[$receiptRandomNumber]);
+                    $receipts = array_values($receipts);
+                    $countPrizes--;
                 }
 
-                if (!empty($winners)) {
-                    \Yii::$app->db
-                        ->createCommand()
-                        ->batchInsert(
-                            Prize::tableName(),
-                            ['profile_id', 'receipt_id', 'category', 'type', 'code', 'data', 'stage', 'created_at'],
-                            $winners
-                        )->execute();
-                }
-                return $winners;
             }
+
+            return $winners;
         }
         return null;
     }
 
     /**
-     * @param $count
+     * @param int $count
      * @return PrizeDistribution|null
      * @throws \yii\db\Exception
      */
-    public static function mainPrizeRaffle($count = 10): ?PrizeDistribution
+    public static function mainPrizeRaffle(int $count = 10): ?PrizeDistribution
     {
+        // Проверка счётчика рекурсий. Если срабатывает, то что-то не так с розыгрышем
         if ($count <= 0) {
             return null;
         }
+        // Проверка даты розыгрыша на сегодня
         if (self::MAIN_STAGE['date'] != date('Y-m-d')) {
             return null;
         }
+        // Проверка на прошедший розыгрыш
         if (Prize::find()->where(['code' => self::CODE_MAIN_PRIZE])->count() > 0) {
             return null;
         }
@@ -278,22 +323,22 @@ class PrizeDistribution extends Prize
         $receipts = self::getReceiptsForRaffleQuery(self::MAIN_STAGE, true)->all();
         $receiptRandomNumber = rand(0, count($receipts) - 1);
         $receipt = $receipts[$receiptRandomNumber];
+        // Проверяем, нет ли уже выданного приза для этого чека или профиля
         $exist = self::find()->where(['receipt_id' => $receipt->id])->exists() || self::find()->where(['profile_id' => $receipt->profile_id])->exists();
         if ($exist) {
+            // Если приз уже выдан, то запускаем рекурсию
             self::mainPrizeRaffle($count - 1);
         }
 
-        $model = new self();
-        $model->profile_id = $receipt->profile_id;
-        $model->receipt_id = $receipt->id;
-        $model->category = self::CATEGORY_MAIN;
-        $model->type = self::TYPE_MAIN_PRIZE;
-        $model->code = self::CODE_MAIN_PRIZE;
-        $model->data = json_encode(self::MAIN_PRIZE);
-        $model->created_at = MyHelper::now();
-        $model->save();
-
-        return $model;
+        return self::savePrize(
+            $receipt->profile_id,
+            $receipt->id,
+            self::CATEGORY_MAIN,
+            self::TYPE_MAIN_PRIZE,
+            self::CODE_MAIN_PRIZE,
+            Json::encode(self::MAIN_PRIZE),
+            self::MAIN_STAGE['date']
+        );
     }
 
     public static function gamePrizeRaffle()
@@ -315,14 +360,29 @@ class PrizeDistribution extends Prize
         $playerRandom = rand(0, count($correctPlayers) - 1);
         $profileId = $correctPlayers[$playerRandom];
 
+        return self::savePrize(
+            $profileId,
+            null,
+            self::CATEGORY_GAME,
+            self::TYPE_GAME_PRIZE,
+            self::CODE_GAME_PRIZE,
+            Json::encode(self::GAME_PRIZE),
+            self::MAIN_STAGE['date']
+        );
+    }
+
+    private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate)
+    {
         $model = new self();
         $model->profile_id = $profileId;
-        $model->category = self::CATEGORY_GAME;
-        $model->type = self::TYPE_GAME_PRIZE;
-        $model->code = self::CODE_GAME_PRIZE;
-        $model->data = json_encode(self::GAME_PRIZE);
+        $model->receipt_id = $receiptId;
+        $model->category = $category;
+        $model->type = $type;
+        $model->code = $code;
+        $model->data = $data;
+        $model->stage = $stageDate;
         $model->created_at = MyHelper::now();
-        $model->save();
+        $model->save(false);
 
         return $model;
     }
@@ -335,11 +395,17 @@ class PrizeDistribution extends Prize
     private static function getReceiptsForRaffleQuery(array $stage, bool $withoutOldPrizes = false)
     {
         $query = Receipt::find()
-            ->where(['between', 'created_at', $stage['start'], $stage['end']]);
+            ->where(['between', 'receipt.created_at', $stage['start'], $stage['end']])
+            ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED]);
         if (!$withoutOldPrizes) {
-            $oldPrizes = Prize::find()->where(['!=', 'code', self::CODE_SPECIAL_PRIZE])->all();
-            $oldWinnersPersons = ArrayHelper::getColumn($oldPrizes, 'profile_id');
-            $query->andWhere(['not in', 'profile_id', $oldWinnersPersons]);
+            $oldPrizes = Prize::find()->where(['!=', 'prize.category', self::CATEGORY_GUARANTEED])->all();
+            if (count($oldPrizes) > 0) {
+                $oldWinnersPersons = ArrayHelper::getColumn($oldPrizes, 'profile_id');
+                if (count($oldWinnersPersons) > 0) {
+                    $oldWinnersPersons = array_unique($oldWinnersPersons);
+                    $query->andWhere(['not in', 'receipt.profile_id', $oldWinnersPersons]);
+                }
+            }
         }
         return $query;
     }

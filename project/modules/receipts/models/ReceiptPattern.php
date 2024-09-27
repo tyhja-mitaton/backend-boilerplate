@@ -69,6 +69,7 @@ class ReceiptPattern extends ActiveRecord implements YesOrNoInterface
         7 => "Тёма (Растишка)",
         8 => "Бомбар",
         9 => "DELICADOS",
+        10 => "DELICADOS SPECIAL",
         0 => 'Нет',
     ];
 
