@@ -200,11 +200,12 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     /**
      * @throws GuzzleException
      */
-    public function sendResendPasswordEmail(): bool
+    public function sendResendPasswordEmail($recovery = false): bool
     {
         UniSender::sendMail($this->email, 'resendPasswordEmail', [
             'Password' => $this->_password,
             'ActivationLink' => Url::home(true) . 'site/activate?hash=' . $this->hash
+                . ($recovery ? '&recovery=1' : ''),
         ]);
         return true;
     }

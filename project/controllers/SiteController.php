@@ -104,7 +104,8 @@ class SiteController extends Controller
             ]);
         }
         $user->login();
-        return $this->redirect(Param::getParam('frontendUrl') . '/?result=1&auth_key=' . $user->auth_key);
+        $pageParam = Yii::$app->request->get('recovery') ? 'pass' : 'result';
+        return $this->redirect(Param::getParam('frontendUrl') . '/?' . $pageParam . '=1&auth_key=' . $user->auth_key);
     }
 
     /**

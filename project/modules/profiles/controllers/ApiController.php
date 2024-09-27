@@ -263,7 +263,7 @@ class ApiController extends MainApiController
         if ($model->validate()) {
             $profile = Profile::find()->where(['email' => $model->email])->one();
             if ($profile) {
-                $profile->sendResendPasswordEmail();
+                $profile->sendResendPasswordEmail(true);
                 return true;
             }
             $model->addError('email', 'Участник не найден!');
