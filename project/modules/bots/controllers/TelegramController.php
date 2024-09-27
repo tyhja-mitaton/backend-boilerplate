@@ -152,7 +152,7 @@ class TelegramController extends MainApiController
         ]);
 
         if ($profile && $profileByPromocode && !$profileByPromocode->telegram_id) {
-            $messages2 = BotTelegram::find()->andWhere(['user_id' => $profile->id])->all();
+            $messages2 = BotTelegram::find()->andWhere(['profile_id' => $profile->id])->all();
 
             foreach ($messages2 as $message2) {
                 $message2->updateAttributes([
