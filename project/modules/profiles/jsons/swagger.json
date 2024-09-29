@@ -214,6 +214,18 @@
                                             "format": "int32",
                                             "example": 0
                                         },
+                                        "last_question_number": {
+                                            "title": "Номер последнего вопроса, на который отвечал пользователь",
+                                            "type": "number",
+                                            "format": "int32",
+                                            "example": 3
+                                        },
+                                        "current_question_number": {
+                                            "title": "Номер текущего вопроса",
+                                            "type": "number",
+                                            "format": "int32",
+                                            "example": 1
+                                        },
                                         "prizes": {
                                             "title": "Призы",
                                             "type": "array",
@@ -235,6 +247,11 @@
                                                         "title": "Push",
                                                         "type": "string",
                                                         "example": "yes"
+                                                    },
+                                                    "file": {
+                                                        "title": "File",
+                                                        "type": "string",
+                                                        "example": "https://example.ru/prizes/api/download/110"
                                                     }
                                                 }
                                             }

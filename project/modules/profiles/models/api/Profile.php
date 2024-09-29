@@ -2,6 +2,7 @@
 
 namespace app\modules\profiles\models\api;
 
+use app\modules\params\models\Param;
 use app\modules\prizes\models\Prize;
 use app\modules\receipts\models\Receipt;
 
@@ -47,6 +48,20 @@ class Profile extends \app\modules\profiles\models\Profile
                 ->where(['profile.referral' => $this->promocode])
                 ->andWhere('(SELECT COUNT(*) FROM receipt WHERE receipt.profile_id=profile.id AND receipt.status="approved") > 0')
                 ->count();
+        };
+
+        $fields['last_question_number'] = function () {
+            if (empty($lastAnswer = $this->getGames()->orderBy(['question_number' => SORT_DESC])->one())) {
+                return 0;
+            }
+            return $lastAnswer->question_number;
+        };
+
+        $fields['current_question_number'] = function () {
+            $startDate = strtotime(Param::getParam('promoStartDateTime'));
+            $dateDiff = time() - $startDate;
+            $days = ceil($dateDiff / (60 * 60 * 24));
+            return ($days <= 0 || $days > 34) ? 34 : $days;
         };
 
         $fields['prizes'] = function () {

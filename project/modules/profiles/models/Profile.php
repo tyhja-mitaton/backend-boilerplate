@@ -12,6 +12,7 @@ use app\components\traits\FirstOrCreate;
 use app\components\helpers\Password;
 use app\components\UniSender;
 use app\modules\bots\models\bot\Telegram;
+use app\modules\game\models\Game;
 use app\modules\prizes\models\Prize;
 use app\modules\receipts\models\Receipt;
 use DateTime;
@@ -112,6 +113,8 @@ use yii\web\IdentityInterface;
  * @property string $login [varchar(255)]
  *
  * @property-read int $age
+ *
+ * @property-read Game[] $games
  */
 class Profile extends ActiveRecord implements IdentityInterface, GenderInterface, YesOrNoInterface, LangInterface, ReceiptRegionInterface
 {
@@ -230,19 +233,27 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     }
 
     /**
-     * @return ActiveQuery|Prize
+     * @return ActiveQuery|Prize[]
      */
-    public function getPrizes(): ActiveQuery|Prize
+    public function getPrizes(): ActiveQuery|array
     {
         return $this->hasMany(Prize::class, ['profile_id' => 'id']);
     }
 
     /**
-     * @return ActiveQuery|Receipt
+     * @return ActiveQuery|Receipt[]
      */
-    public function getReceipts(): ActiveQuery|Receipt
+    public function getReceipts(): ActiveQuery|array
     {
         return $this->hasMany(Receipt::class, ['profile_id' => 'id']);
+    }
+
+    /**
+     * @return ActiveQuery|Game[]
+     */
+    public function getGames(): ActiveQuery|array
+    {
+        return $this->hasMany(Game::class, ['profile_id' => 'id']);
     }
 
     /**

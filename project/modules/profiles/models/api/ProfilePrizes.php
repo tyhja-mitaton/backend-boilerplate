@@ -2,9 +2,6 @@
 
 namespace app\modules\profiles\models\api;
 
-use app\extensions\dicr\helper\ArrayHelper;
-use app\modules\prizes\models\Prize;
-use app\modules\prizes\models\PrizeDistribution;
 use app\modules\prizes\models\PrizeIndex;
 
 /**
@@ -25,6 +22,9 @@ class ProfilePrizes extends PrizeIndex
             'id' => 'id',
             'type' => 'type',
             'push' => 'push',
+            'file' => function () {
+                return $this->getDownloadUrl();
+            },
         ];
     }
 }
