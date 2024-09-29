@@ -22,7 +22,7 @@ class ProfilePrizes extends PrizeIndex
             'id' => 'id',
             'type' => 'type',
             'push' => 'push',
-            'file' => function () {
+            'prize_link' => function () {
                 return $this->getDownloadUrl();
             },
         ];

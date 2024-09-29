@@ -248,7 +248,7 @@
                                                         "type": "string",
                                                         "example": "yes"
                                                     },
-                                                    "file": {
+                                                    "prize_link": {
                                                         "title": "File",
                                                         "type": "string",
                                                         "example": "https://example.ru/prizes/api/download/110"
