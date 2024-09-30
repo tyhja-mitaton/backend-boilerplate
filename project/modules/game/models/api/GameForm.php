@@ -12,32 +12,9 @@ use Yii;
  */
 class GameForm extends Game
 {
-    public $hash;
-
-    /**
-     * {@inheritdoc}
-     */
-    public function rules()
-    {
-        return ArrayHelper::merge(parent::rules(), [
-            [['hash'], 'required'],
-        ]);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function attributeLabels()
-    {
-        return ArrayHelper::merge(parent::attributeLabels(), [
-            'hash' => 'Frontend hash',
-        ]);
-    }
-
     public function fields(): array
     {
         return [
-            'hash',
             'question_number',
             'correct_answer_one',
             'correct_answer_two',
@@ -54,9 +31,7 @@ class GameForm extends Game
         }
         if (!empty($profile)) {
             $this->profile_id = $profile->id;
-        }
-        if (!empty($this->hash)) {
-            $this->fingerprint = $profile->generateFingerprint($this->hash);
+            $this->fingerprint = $profile->generateFingerprint(md5($profile->id));
         }
         $this->ip_address = Yii::$app->request->getUserIP();
         if ($this->correct_answer_one === $this->answer_one && $this->correct_answer_two === $this->answer_two) {
