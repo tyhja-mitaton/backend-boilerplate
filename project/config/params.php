@@ -23,11 +23,11 @@ return [
                 'title' => 'Код авторизации',
             ],
             'registerEmailConfirm' => [
-                'id' => '1f0a2b04-4f49-11ef-b71c-1a7eba8a83cc',
+                'id' => '824b4a6e-7eff-11ef-b5a0-f6ee9cb0c610',
                 'title' => 'Подтверждения Email',
             ],
             'resendPasswordEmail' => [
-                'id' => 'c16bf76a-4f49-11ef-b5e8-1a7eba8a83cc',
+                'id' => 'f765867a-7eff-11ef-8bee-f6ee9cb0c610',
                 'title' => 'Забыли пароль',
             ],
             'receiptApproved' => [
@@ -35,11 +35,11 @@ return [
                 'title' => 'Чек принят',
             ],
             'receiptRejected' => [
-                'id' => 'b80f0954-4f4a-11ef-8fa2-1a7eba8a83cc',
+                'id' => 'af117694-7f00-11ef-b95f-ba0b3544cf73',
                 'title' => 'Чек не принят',
             ],
             'feedbackAnswer' => [
-                'id' => '656df020-4f4a-11ef-ac15-1a7eba8a83cc',
+                'id' => '83938ce6-7f00-11ef-960b-f6ee9cb0c610',
                 'title' => 'Ответ на ОС',
             ],
             'prizeWeek2' => [

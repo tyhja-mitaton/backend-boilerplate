@@ -726,6 +726,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             ]);
         } elseif ($status === self::STATUS_REJECTED && $this->reject_reason) {
             UniSender::sendMail($this->profile->email, 'receiptRejected', [
+                'ReceiptNumber' => "12" . $this->fakeId,
                 'ReceiptDateTime' => date('d.m.Y H:i:s', strtotime($this->created_at)),
                 'Reason' => $this->reject_reason
             ]);

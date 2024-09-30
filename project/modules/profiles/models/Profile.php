@@ -193,6 +193,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     public function sendRegisterEmailConfirm(): bool
     {
         UniSender::sendMail($this->email, 'registerEmailConfirm', [
+            'Name' => $this->first_name,
             'Email' => $this->email. ' '. $this->auth_code,
             'Password' => $this->_password,
             'ActivationLink' => Url::home(true) . 'site/activate?hash=' . $this->hash
@@ -206,7 +207,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     public function sendResendPasswordEmail($recovery = false): bool
     {
         UniSender::sendMail($this->email, 'resendPasswordEmail', [
-            'Password' => $this->_password,
+            'Name' => $this->first_name,
             'ActivationLink' => Url::home(true) . 'site/activate?hash=' . $this->hash
                 . ($recovery ? '&recovery=1' : ''),
         ]);

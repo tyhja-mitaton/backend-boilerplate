@@ -85,6 +85,9 @@ class OauthController extends Controller
             } elseif ($clientID === 'mailru') {
                 $login_field = 'email';
                 $email = ArrayHelper::keyExists('email', $attributes) ? $attributes['email'] : null;
+            } elseif ($clientID === 'vk') {
+                $login_field = 'email';
+                $email = ArrayHelper::keyExists('email', $attributes) ? $attributes['email'] : null;
             }
             if (!is_null($email)){
                 $emailFind = true;
