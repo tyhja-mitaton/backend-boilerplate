@@ -1,0 +1,297 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "API методы",
+        "description": "API",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "name": "Prizes",
+            "description": "API методы для модуля \"Призы\""
+        }
+    ],
+    "paths": {
+        "/prizes/api/winners": {
+            "get": {
+                "tags": [
+                    "Prizes"
+                ],
+                "summary": "Список победителей",
+                "operationId": "getWinners",
+                "parameters": [
+                    {
+                        "name": "parameters",
+                        "in": "query",
+                        "description": "Фильтр или настройки пагинации",
+                        "schema": {
+                            "$ref": "#/components/schemas/_data_filter"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "use_at": {
+                                                        "type": "string",
+                                                        "example": "12.02.2024"
+                                                    },
+                                                    "type": {
+                                                        "type": "string",
+                                                        "example": "garant"
+                                                    },
+                                                    "type_name": {
+                                                        "type": "string",
+                                                        "example": "Гарантированный"
+                                                    },
+                                                    "category": {
+                                                        "type": "string",
+                                                        "example": "code_5ka"
+                                                    },
+                                                    "category_name": {
+                                                        "type": "string",
+                                                        "example": "Промокод"
+                                                    },
+                                                    "user_email": {
+                                                        "type": "string",
+                                                        "example": "user@example.com"
+                                                    },
+                                                    "user_name": {
+                                                        "type": "string",
+                                                        "example": "Иван"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "_links": {
+                                            "$ref": "#/components/schemas/_links"
+                                        },
+                                        "_meta": {
+                                            "$ref": "#/components/schemas/_meta"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid id supplied",
+                        "content": {}
+                    },
+                    "401": {
+                        "description": "Access not allowed",
+                        "content": {}
+                    },
+                    "404": {
+                        "description": "Object not found",
+                        "content": {}
+                    },
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/prizes/api/profile-prizes": {
+            "get": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Prizes"
+                ],
+                "summary": "Список призов пользователя",
+                "operationId": "getPrizesListProfile",
+                "parameters": [
+                    {
+                        "name": "parameters",
+                        "in": "query",
+                        "description": "Фильтр или настройки пагинации",
+                        "schema": {
+                            "$ref": "#/components/schemas/_data_filter"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 123122
+                                                    },
+                                                    "use_at": {
+                                                        "type": "string",
+                                                        "example": "12.02.2024"
+                                                    },
+                                                    "type": {
+                                                        "type": "string",
+                                                        "example": "1"
+                                                    },
+                                                    "type_name": {
+                                                        "type": "string",
+                                                        "example": "Диджитал-подарок."
+                                                    },
+                                                    "category": {
+                                                        "type": "string",
+                                                        "example": "guaranteed"
+                                                    },
+                                                    "category_name": {
+                                                        "type": "string",
+                                                        "example": "Гарантированный"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "example": "digital_prize_1"
+                                                    },
+                                                    "code_name": {
+                                                        "type": "string",
+                                                        "example": "Диджитал-подарок №1"
+                                                    },
+                                                    "data": {
+                                                        "type": "string",
+                                                        "example": "{'name': 'Диджитал-подарок №1', 'amount': 0}"
+                                                    },
+                                                    "stage": {
+                                                        "type": "string",
+                                                        "example": "2024-10-01"
+                                                    },
+                                                    "prize_link": {
+                                                        "type": "string",
+                                                        "example": "https://example.com/prizes/api/download/123122"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "_links": {
+                                            "$ref": "#/components/schemas/_links"
+                                        },
+                                        "_meta": {
+                                            "$ref": "#/components/schemas/_meta"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid id supplied",
+                        "content": {}
+                    },
+                    "401": {
+                        "description": "Access not allowed",
+                        "content": {}
+                    },
+                    "404": {
+                        "description": "Object not found",
+                        "content": {}
+                    },
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/prizes/api/push/{id}": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Prizes"
+                ],
+                "summary": "Отметка что уведомил участника о призе",
+                "operationId": "pushProfilePrize",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                        }
+                    }
+                }
+            }
+        },
+        "/prizes/api/download/{id}": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Prizes"
+                ],
+                "summary": "Скачивание файла электронного приза",
+                "operationId": "downloadProfilePrize",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Access not allowed",
+                        "content": {}
+                    },
+                    "404": {
+                        "description": "File not found",
+                        "content": {}
+                    }
+                }
+            }
+        }
+    }
+}

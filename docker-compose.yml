@@ -1,46 +1,24 @@
 version: '3.3'
 services:
   php:
-    container_name: yaguar_pyatyorochka-php
     build:
       dockerfile: docker/php/Dockerfile
-      context: .
+      context: 'project'
+    container_name: delicados-magnit-promo-php
     env_file:
-      - .env
+      - ./project/.env
     volumes:
-      - .:/app
-    depends_on:
-      - mysql
-    ports:
-      - "80:80"
-    links:
-      - mysql
+      - php_uploads:/app/html/uploads
+      - php_data:/app/data
+    restart: always
     networks:
-      - jaguar2-network
-
-  mysql:
-    container_name: mysql
-    restart: unless-stopped
-    image: mysql:latest
-    tty: true
-    cap_add:
-      - SYS_NICE
-    volumes:
-      - mysql-data:/var/lib/mysql
-    environment:
-      - MYSQL_DATABASE=${MARIADB_DATABASE}
-      - MYSQL_USER=${MARIADB_USER}
-      - MYSQL_PASSWORD=${MARIADB_PASSWORD}
-      - MYSQL_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
-    networks:
-      - jaguar2-network
-    command: "mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci"
-
+      - caddy-network
+      
 volumes:
-  mysql-data:
-    external:
-      name: yaguar_pyatyorochka-mysql
-  logvolume01: { }
+  php_uploads:
+  php_data:
 
 networks:
-  jaguar2-network:
+  caddy-network:
+    name: caddy-network
+    external: true

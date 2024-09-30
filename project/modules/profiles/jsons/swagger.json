@@ -1,0 +1,832 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "API методы",
+        "description": "API",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "name": "Profiles",
+            "description": "API методы для модуля \"Участники\""
+        }
+    ],
+    "paths": {
+        "/profiles/api/authorization": {
+            "post": {
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Авторизация",
+                "operationId": "authorizationProfile",
+                "requestBody": {
+                    "description": "Авторизационные данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "title": "Email",
+                                        "required": true,
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@test.ru"
+                                    },
+                                    "password": {
+                                        "title": "Пароль",
+                                        "required": true,
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "123456"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "headers": {
+                            "X-Rate-Limit": {
+                                "description": "calls per hour allowed by the user",
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            },
+                            "X-Expires-After": {
+                                "description": "date in UTC when token expires",
+                                "schema": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid username/password supplied",
+                        "content": {}
+                    },
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/profiles/api/logout": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Выход из системы",
+                "operationId": "logoutProfile",
+                "responses": {
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/profiles/api/profile": {
+            "get": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Данные авторизованного участника",
+                "operationId": "profileDatas",
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "title": "ID",
+                                            "type": "number",
+                                            "format": "int64",
+                                            "example": 1
+                                        },
+                                        "email": {
+                                            "title": "Email",
+                                            "type": "string",
+                                            "format": "email",
+                                            "example": "user@test.ru"
+                                        },
+                                        "phone": {
+                                            "title": "Телефон",
+                                            "type": "string",
+                                            "example": "79995554455"
+                                        },
+                                        "first_name": {
+                                            "title": "Имя",
+                                            "type": "string",
+                                            "example": "Иван"
+                                        },
+                                        "last_name": {
+                                            "title": "Фамилия",
+                                            "type": "string",
+                                            "example": "Иванов"
+                                        },
+                                        "patronymic": {
+                                            "title": "Отчество",
+                                            "type": "string",
+                                            "example": "Иванович"
+                                        },
+                                        "birthday": {
+                                            "title": "Дата рождения",
+                                            "type": "string",
+                                            "format": "date",
+                                            "example": "2000-12-31"
+                                        },
+                                        "city": {
+                                            "title": "Город",
+                                            "type": "string",
+                                            "example": "Москва"
+                                        },
+                                        "region": {
+                                            "title": "Регион",
+                                            "type": "string",
+                                            "example": "Московская область"
+                                        },
+                                        "agree_rules": {
+                                            "title": "Согласие с правилами",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
+                                        "agree_pd": {
+                                            "title": "Согласие на обработку персональных данных",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
+                                        "agree_other": {
+                                            "title": "Подтверждение, что есть 18 лет",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
+                                        "email_confirm": {
+                                            "title": "Email подтвержден",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
+                                        "status": {
+                                            "title": "Статус",
+                                            "type": "string",
+                                            "example": "active"
+                                        },
+                                        "promocode": {
+                                            "title": "Промокод",
+                                            "type": "string",
+                                            "example": "DUB-JXES"
+                                        },
+                                        "receipts_count": {
+                                            "title": "Количество чеков",
+                                            "type": "number",
+                                            "format": "int32",
+                                            "example": 0
+                                        },
+                                        "receipts_approved_count": {
+                                            "title": "Количество подтвержденных чеков",
+                                            "type": "number",
+                                            "format": "int32",
+                                            "example": 0
+                                        },
+                                        "last_question_number": {
+                                            "title": "Номер последнего вопроса, на который отвечал пользователь",
+                                            "type": "number",
+                                            "format": "int32",
+                                            "example": 3
+                                        },
+                                        "current_question_number": {
+                                            "title": "Номер текущего вопроса",
+                                            "type": "number",
+                                            "format": "int32",
+                                            "example": 1
+                                        },
+                                        "prizes": {
+                                            "title": "Призы",
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "title": "ID",
+                                                        "type": "number",
+                                                        "format": "int64",
+                                                        "example": 2
+                                                    },
+                                                    "type": {
+                                                        "title": "Тип",
+                                                        "type": "number",
+                                                        "example": 1
+                                                    },
+                                                    "push": {
+                                                        "title": "Push",
+                                                        "type": "string",
+                                                        "example": "yes"
+                                                    },
+                                                    "prize_link": {
+                                                        "title": "File",
+                                                        "type": "string",
+                                                        "example": "https://example.ru/prizes/api/download/110"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Access not allowed",
+                        "content": {}
+                    },
+                    "404": {
+                        "description": "Object not found",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/profiles/api/register-by-email": {
+            "post": {
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Регистрация участника по email",
+                "description": "Регистрация участника по email",
+                "operationId": "registerByEmailProfile",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "first_name": {
+                                        "title": "Имя",
+                                        "type": "string",
+                                        "example": "Иван"
+                                    },
+                                    "last_name": {
+                                        "title": "Фамилия",
+                                        "type": "string",
+                                        "example": "Иванов"
+                                    },
+                                    "patronymic": {
+                                        "title": "Отчество",
+                                        "type": "string",
+                                        "example": "Иванович"
+                                    },
+                                    "birthday": {
+                                        "title": "Дата рождения",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2000-12-31"
+                                    },
+                                    "email": {
+                                        "title": "Email",
+                                        "required": true,
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@test.ru"
+                                    },
+                                    "phone": {
+                                        "title": "Телефон",
+                                        "type": "string",
+                                        "example": "79995554455"
+                                    },
+                                    "city": {
+                                        "title": "Город",
+                                        "type": "string",
+                                        "example": "Москва"
+                                    },
+                                    "region": {
+                                        "title": "Регион",
+                                        "type": "string",
+                                        "example": "Московская область"
+                                    },
+                                    "ya_id": {
+                                        "title": "Яндекс ID",
+                                        "type": "string",
+                                        "example": "23432"
+                                    },
+                                    "agree_rules": {
+                                        "title": "Согласие с правилами",
+                                        "type": "string",
+                                        "example": "yes"
+                                    },
+                                    "agree_pd": {
+                                        "title": "Согласие на обработку персональных данных",
+                                        "type": "string",
+                                        "example": "yes"
+                                    },
+                                    "agree_other": {
+                                        "title": "Подтверждение, что есть 18 лет",
+                                        "type": "string",
+                                        "example": "yes"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        },
+        "/profiles/api/update-delivery": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Редактирование призовых данных",
+                "description": "Редактирование призовых данных",
+                "operationId": "updateDelivery",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "delivery_fullname": {
+                                        "title": "ФИО",
+                                        "type": "string",
+                                        "example": "Иванов Иван Иванович"
+                                    },
+                                    "delivery_phone": {
+                                        "title": "Телефон",
+                                        "type": "integer",
+                                        "example": "76253462537"
+                                    },
+                                    "delivery_region": {
+                                        "type": "string"
+                                    },
+                                    "delivery_city": {
+                                        "type": "string"
+                                    },
+                                    "delivery_street": {
+                                        "type": "string"
+                                    },
+                                    "delivery_home": {
+                                        "type": "string"
+                                    },
+                                    "delivery_bilding": {
+                                        "type": "string"
+                                    },
+                                    "delivery_structure": {
+                                        "type": "string"
+                                    },
+                                    "delivery_flat": {
+                                        "type": "string"
+                                    },
+                                    "delivery_index": {
+                                        "type": "string"
+                                    },
+                                    "delivery_agree": {
+                                        "type": "string",
+                                        "enum": [
+                                            "yes",
+                                            "no"
+                                        ],
+                                        "example": "yes"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        },
+        "/profiles/api/update-profile": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Изменить профиль",
+                "description": "Изменить профиль",
+                "operationId": "updateProfile",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "first_name": {
+                                        "title": "Имя",
+                                        "type": "string",
+                                        "example": "Иван"
+                                    },
+                                    "last_name": {
+                                        "title": "Фамилия",
+                                        "type": "string",
+                                        "example": "Иванов"
+                                    },
+                                    "patronymic": {
+                                        "title": "Отчество",
+                                        "type": "string",
+                                        "example": "Иванович"
+                                    },
+                                    "birthday": {
+                                        "title": "Дата рождения",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2000-12-31"
+                                    },
+                                    "email": {
+                                        "title": "Email",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@test.ru"
+                                    },
+                                    "phone": {
+                                        "title": "Телефон",
+                                        "type": "string",
+                                        "example": "79995554455"
+                                    },
+                                    "city": {
+                                        "title": "Город",
+                                        "type": "string",
+                                        "example": "Москва"
+                                    },
+                                    "region": {
+                                        "title": "Регион",
+                                        "type": "string",
+                                        "example": "Московская область"
+                                    },
+                                    "ya_id": {
+                                        "title": "Яндекс ID",
+                                        "type": "string",
+                                        "example": "23432"
+                                    },
+                                    "password_new": {
+                                        "title": "Новый пароль",
+                                        "type": "string"
+                                    },
+                                    "password_new_confirm": {
+                                        "title": "Повтор нового пароля",
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        },
+
+        "/profiles/api/finish-profile": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Завершения регистрации для пользователей с соц. сетей или бота",
+                "description": "Завершения регистрации для пользователей с соц. сетей или бота",
+                "operationId": "finishProfile",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "first_name": {
+                                        "title": "Имя",
+                                        "type": "string",
+                                        "example": "Иван"
+                                    },
+                                    "last_name": {
+                                        "title": "Фамилия",
+                                        "type": "string",
+                                        "example": "Иванов"
+                                    },
+                                    "patronymic": {
+                                        "title": "Отчество",
+                                        "type": "string",
+                                        "example": "Иванович"
+                                    },
+                                    "birthday": {
+                                        "title": "Дата рождения",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2000-12-31"
+                                    },
+                                    "email": {
+                                        "title": "Email",
+                                        "required": true,
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@test.ru"
+                                    },
+                                    "phone": {
+                                        "title": "Телефон",
+                                        "type": "string",
+                                        "example": "79995554455"
+                                    },
+                                    "city": {
+                                        "title": "Город",
+                                        "type": "string",
+                                        "example": "Москва"
+                                    },
+                                    "region": {
+                                        "title": "Регион",
+                                        "type": "string",
+                                        "example": "Московская область"
+                                    },
+                                    "ya_id": {
+                                        "title": "Яндекс ID",
+                                        "type": "string",
+                                        "example": "23432"
+                                    },
+                                    "agree_rules": {
+                                        "title": "Согласие с правилами",
+                                        "type": "string",
+                                        "example": "yes"
+                                    },
+                                    "agree_pd": {
+                                        "title": "Согласие на обработку персональных данных",
+                                        "type": "string",
+                                        "example": "yes"
+                                    },
+                                    "agree_other": {
+                                        "title": "Подтверждение, что есть 18 лет",
+                                        "type": "string",
+                                        "example": "yes"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        },
+        "/profiles/api/resend-password": {
+            "post": {
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Забыли пароль",
+                "description": "Забыли пароль",
+                "operationId": "resendPassword",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "title": "Email",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@test.ru"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        },
+        "/profiles/api/change-password": {
+            "post": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Изменить пароль",
+                "description": "Изменить пароль",
+                "operationId": "changePassword",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "new_password": {
+                                        "title": "Новый пароль",
+                                        "type": "string"
+                                    },
+                                    "confirm_new_password": {
+                                        "title": "Повтор нового пароля",
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        },
+        "/profiles/api/promo-dates": {
+            "get": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Даты акции",
+                "operationId": "promoDates",
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "startDate": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "finishDate": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "started": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "finished": {
+                                            "type": "boolean",
+                                            "example": false
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Access not allowed",
+                        "content": {}
+                    },
+                    "404": {
+                        "description": "Object not found",
+                        "content": {}
+                    }
+                }
+            }
+        },
+        "/profiles/api/poster": {
+            "post": {
+                "tags": [
+                    "Profiles"
+                ],
+                "summary": "Отправить постер на сохранения",
+                "description": "Отправить постер на сохранения",
+                "operationId": "savePoster",
+                "requestBody": {
+                    "description": "Данные",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "text": {
+                                        "type": "string",
+                                        "example": "верить в свои силы"
+                                    },
+                                    "color": {
+                                        "type": "string",
+                                        "example": "blue"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "422": {
+                        "description": "Data Validation Failed",
+                        "content": {}
+                    },
+                    "default": {
+                        "description": "successful operation",
+                        "content": {}
+                    }
+                },
+                "x-codegen-request-body-name": "body"
+            }
+        }
+    }
+}
