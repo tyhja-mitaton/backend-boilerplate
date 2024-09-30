@@ -4,8 +4,10 @@ namespace app\modules\prizes\models;
 
 
 use app\components\helpers\MyHelper;
+use app\components\UniSender;
 use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\game\models\Game;
+use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use yii\helpers\Json;
 
@@ -28,9 +30,9 @@ class PrizeDistribution extends Prize
     ];
 
     public const DIGITAL_PRIZE_LINKS = [
-        self::CODE_DIGITAL_PRIZE_1 => '',
-        self::CODE_DIGITAL_PRIZE_2 => '',
-        self::CODE_DIGITAL_PRIZE_3 => '',
+        self::CODE_DIGITAL_PRIZE_1 => 'Delicados_BaileLoco.pdf',
+        self::CODE_DIGITAL_PRIZE_2 => 'Delicados_FotoFiesta.pdf',
+        self::CODE_DIGITAL_PRIZE_3 => 'Delicados_LuchaDeRisas.pdf',
     ];
 
     public const CODE_CERTIFICATE_MAGNIT_1000 = 'certificate_magnit_1000';
@@ -141,6 +143,11 @@ class PrizeDistribution extends Prize
      */
     public static function addDigitalPrizeForProfile(int $profile_id, int $receipt_id): ?Prize
     {
+        $profile = Profile::findOne($profile_id);
+        if (!$profile) {
+            return null;
+        }
+
         $countPrizes = self::find()
             ->where(['type' => self::TYPE_DIGITAL])
             ->count();
@@ -171,16 +178,24 @@ class PrizeDistribution extends Prize
         if (count($profileNonexistentCodes) === 0) {
             return null;
         }
+        $prizeCode = $profileNonexistentCodes[0];
 
-        return self::savePrize(
+        $result = self::savePrize(
             $profile_id,
             $receipt_id,
             self::CATEGORY_GUARANTEED,
             self::TYPE_DIGITAL,
-            $profileNonexistentCodes[0],
-            Json::encode(self::CODE_DIGITAL_MAP[$profileNonexistentCodes[0]]),
-            '2024-10-01'
+            $prizeCode,
+            Json::encode(self::CODE_DIGITAL_MAP[$prizeCode]),
+            '2024-10-01',
+            self::DIGITAL_PRIZE_LINKS[$prizeCode]
         );
+
+        if ($result && $result->id) {
+            UniSender::sendMail($profile->email, $prizeCode, []);
+        }
+
+        return $result;
     }
 
     /**
@@ -371,7 +386,7 @@ class PrizeDistribution extends Prize
         );
     }
 
-    private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate)
+    private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null)
     {
         $model = new self();
         $model->profile_id = $profileId;
@@ -381,6 +396,7 @@ class PrizeDistribution extends Prize
         $model->code = $code;
         $model->data = $data;
         $model->stage = $stageDate;
+        $model->file = $link;
         $model->created_at = MyHelper::now();
         $model->save(false);
 

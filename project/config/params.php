@@ -42,13 +42,14 @@ return [
                 'id' => '83938ce6-7f00-11ef-960b-f6ee9cb0c610',
                 'title' => 'Ответ на ОС',
             ],
-            'prizeWeek2' => [
-                'id' => 'cfd5c806-4f4b-11ef-989b-5a76f6cdca02',
-                'title' => 'Приз Подарочная карта',
+            'digital_prize_1' => [
+                'id' => '876fc528-7f23-11ef-9a42-ba0b3544cf73',
             ],
-            'prizeWeek3' => [
-                'id' => 'b37e0c36-4f4b-11ef-9d81-1a7eba8a83cc',
-                'title' => 'Приз сертификат Giftery',
+            'digital_prize_2' => [
+                'id' => 'cb1d2058-7f24-11ef-8460-ba0b3544cf73',
+            ],
+            'digital_prize_3' => [
+                'id' => 'ff44ab6c-7f24-11ef-b05a-ba0b3544cf73',
             ],
         ]
     ],
