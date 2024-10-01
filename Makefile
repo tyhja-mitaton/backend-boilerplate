@@ -10,6 +10,7 @@ DBS_USER := $(DB_USER)
 DBS_PASSWORD := $(DB_PASSWORD)
 DNS_ZONE := "mnbvcx.ru"
 CADDY_CONTAINER_NAME := caddy
+BRANCH := $(CI_COMMIT_BRANCH)
 
 info:
 	@echo "DOMAIN_NAME: $(DOMAIN_NAME)"
@@ -59,8 +60,8 @@ update_caddy: make_dns
 	fi
 
 compose_deploy: create_env
-	git checkout develop && \
-	git pull origin develop && \
+	git checkout $(BRANCH) && \
+	git pull origin $(BRANCH) && \
 	rsync -au  ./ /var/www/docker/$(PROJECT_NAME) && \
 	cd /var/www/docker/$(PROJECT_NAME) && \
 	docker compose -f docker-compose.yml up -d --build --remove-orphans
