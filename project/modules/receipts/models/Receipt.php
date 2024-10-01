@@ -106,9 +106,9 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     ];
 
     public const FNS_ENABLE_TYPES = [
-        //self::FNS_TYPE_FNS,
-        self::FNS_TYPE_PROCHECK,
-        //self::FNS_TYPE_LAVKA,
+        self::FNS_TYPE_FNS,
+//        self::FNS_TYPE_PROCHECK,
+//        self::FNS_TYPE_LAVKA,
     ];
 
     public const FNS_TYPE_CLASSES = [

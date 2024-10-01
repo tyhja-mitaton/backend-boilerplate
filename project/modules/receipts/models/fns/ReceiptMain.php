@@ -173,10 +173,10 @@ abstract class ReceiptMain extends Receipt
             return false;
         }
         //Если пользователю нет 18 лет
-        if ($this->profile->age < 18) {
-            $this->changeStatus(self::STATUS_REJECTED, 'Пользователю меньше 18 лет');
-            return false;
-        }
+//        if ($this->profile->age < 18) {
+//            $this->changeStatus(self::STATUS_REJECTED, 'Пользователю меньше 18 лет');
+//            return false;
+//        }
         //Есть ли чек с таким же QR если есть то отмечаем как дубликат
         $receiptQrExists = self::find()->andWhere(['qr' => $this->qr])->andWhere(['<', 'id', $this->id])->one();
         if ($receiptQrExists) {
