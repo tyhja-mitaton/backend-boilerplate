@@ -13,18 +13,7 @@ services:
     restart: always
     networks:
       - caddy-network
-  adminer:
-    image: adminer
-    container_name: delicados-magnit-promo-adminer
-    restart: always
-    environment:
-      ADMINER_DESIGN: nette
-      DB_SSL_CA: '/certs/ca.pem'
-    volumes:
-      - ./project/ssl/login-ssl.php:/var/www/html/plugins-enabled/login-ssl.php
-      - ./project/ssl/CA.pem:/certs/ca.pem
-    networks:
-      - caddy-network
+      
 volumes:
   php_uploads:
   php_data:
@@ -32,3 +21,4 @@ volumes:
 networks:
   caddy-network:
     name: caddy-network
+    external: true

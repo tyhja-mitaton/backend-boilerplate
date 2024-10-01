@@ -26,7 +26,7 @@ yandex-dns:
 create-db:
   stage: init-db
   before_script:
-    - docker context use 5ka-prod
+    - docker context use default
   script:
     - make create_db_user
   only:
@@ -38,7 +38,7 @@ create-db:
 bootstrap-db-stage:
   stage: migrate-db
   before_script:
-    - docker context use 5ka-prod
+    - docker context use default
   script:
     - make migrate_db
   only:
@@ -50,9 +50,11 @@ bootstrap-db-stage:
 stage-raffle:
   stage: raffle
   before_script:
-    - docker context use 5ka-prod
+    - docker context use default
   script:
     - make stage_raffle
+  only:
+    - develop  
   tags:
     - frontend
   when: manual
@@ -61,7 +63,7 @@ stage-raffle:
 build-and-deploy-stage:
   stage: deploy
   before_script:
-    - docker context use 5ka-prod
+    - docker context use default
   script:
     - make compose_deploy
   only:
@@ -69,3 +71,45 @@ build-and-deploy-stage:
   tags:
     - frontend
 
+
+bootstrap-db-prod:
+  stage: migrate-db
+  before_script:
+    - docker context use 5ka-prod
+  script:
+    - make migrate_db
+  after_script:
+    - docker context use default
+  only:
+    - prod
+  tags:
+    - frontend
+  when: manual
+
+stage-raffle-prod:
+  stage: raffle
+  before_script:
+    - docker context use 5ka-prod
+  script:
+    - make stage_raffle
+  only:
+    - prod
+  after_script:
+    - docker context use default    
+  tags:
+    - frontend
+  when: manual
+
+
+build-and-deploy-prod:
+  stage: deploy
+  before_script:
+    - docker context use 5ka-prod
+  script:
+    - make compose_deploy
+  after_script:
+    - docker context use default
+  only:
+    - prod
+  tags:
+    - frontend
