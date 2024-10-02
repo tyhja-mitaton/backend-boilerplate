@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace app\extensions\dicr\fns\openapi;
 
-use app\components\helpers\MyHelper;
 use app\extensions\dicr\fns\openapi\types\AuthAppInfo;
 use app\extensions\dicr\fns\openapi\types\AuthRequest;
 use app\extensions\dicr\fns\openapi\types\AuthResponse;
@@ -41,7 +40,7 @@ use function ob_get_clean;
 use function ob_start;
 use function sleep;
 use function strtotime;
-use function print_r;
+use yii\httpclient\CurlTransport;
 
 /**
  * Клиент ФНС OpenAPI.
@@ -84,7 +83,7 @@ class FNSClientProxy extends Component
     public $asyncPause = 1;
 
     /** @var int кол-во попыток получения ответа при ожидании асинхронного сервиса */
-    public $asyncRetries = 20;
+    public $asyncRetries = 5;
 
     /**
      * @inheritDoc
@@ -158,34 +157,38 @@ class FNSClientProxy extends Component
      * @param ?string $token
      * @return SimpleXMLElement ответ (содержимое SOAP Body)
      * @throws Exception
+     * @throws \Exception
      */
     private function soapCall(string $url, $request, ?string $token = null): SimpleXMLElement
     {
         $data = self::soapXML($request);
-
-        $req = MyHelper::curl(self::API_URL . $url, $data, [
-            'headers' => [
-                'Content-Type: text/xml',
-                'FNS-OpenApi-UserToken: ' . base64_encode(__CLASS__),
-                'FNS-OpenApi-Token: ' . $token
-            ],
-            'asBody' => true,
-            'proxy' => [
-                'value' => '90.156.205.162:443',
-                'userpwd' => 'root:98[LoR5z$%',
-                'type' => 'socks5',
-            ],
-            'timeout' => 25,
+        $client = new Client([
+            'baseUrl' => $this->url,
+            'transport' => CurlTransport::class // only cURL supports the options we need
+        ]);
+        $req = $client->post($url, $data, [
+            'Content-Type' => 'text/xml',
+            'FNS-OpenApi-UserToken' => base64_encode(__CLASS__),
+            'FNS-OpenApi-Token' => $token
+        ], [
+            CURLOPT_PROXY => '90.156.205.162',
+            CURLOPT_PROXYPORT => '443',
+            CURLOPT_PROXYUSERPWD => 'root:98[LoR5z$%',
+            CURLOPT_PROXYTYPE => CURLPROXY_SOCKS5,
+            CURLOPT_CONNECTTIMEOUT => 25,
+            CURLOPT_TIMEOUT => 25,
         ]);
 
-        if ($req['info']['http_code'] != 200) {
-            print_r($req);
-            exit;
+        Yii::debug('Запрос: ' . $req->toString(), __METHOD__);
+        $res = $req->send();
+        Yii::debug('Ответ: ' . $res->toString(), __METHOD__);
+
+        if (!$res->isOk) {
+            throw new Exception('HTTP-error: ' . $res->statusCode);
         }
 
-        return (new SimpleXMLElement(mb_convert_encoding($req['result'], 'UTF-8', mb_list_encodings())))
+        return (new SimpleXMLElement(mb_convert_encoding($res->content, 'UTF-8', mb_list_encodings())))
             ->children(self::XMLNS_SOAP)->Body;
-
     }
 
     /**
@@ -196,7 +199,6 @@ class FNSClientProxy extends Component
      * @param ?string $token
      * @return SendMessageResponse
      * @throws Exception
-     * @noinspection PhpUndefinedFieldInspection
      */
     private function sendMessage(
         string             $url,
@@ -219,7 +221,6 @@ class FNSClientProxy extends Component
      * @param ?string $token
      * @return GetMessageResponse
      * @throws Exception
-     * @noinspection PhpUndefinedFieldInspection
      */
     private function getMessageSync(
         string            $url,
@@ -270,11 +271,6 @@ class FNSClientProxy extends Component
 
         if (empty($getMessageResponse->ProcessingStatus) ||
             $getMessageResponse->ProcessingStatus !== ProcessingStatuses::COMPLETED) {
-            \A::p([
-                'Ошибка получения ответа сообщения',
-                $getMessageResponse,
-            ]);
-            exit;
             throw new Exception('Ошибка получения ответа сообщения');
         }
 
