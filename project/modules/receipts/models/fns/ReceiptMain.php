@@ -18,7 +18,7 @@ abstract class ReceiptMain extends Receipt
         'maxSum' => 123123999324231, //максимальная сумма в копейках
         'minSum' => 50000, //минимальная сумма в чеке в копейках
         'checkSumBeforeFns' => false, //проверку суммы чека до отправки ФНС
-        'rejectOnReceiptTinNotExists' => false, //отклонить если ИНН не найден в списке
+        'rejectOnReceiptTinNotExists' => true, //отклонить если ИНН не найден в списке
         'autoActionOnBlackProduct' => 'none', //автоматическое действие при нахождении продукта из черного списка, none-ничего не делать reject-отклонить frod-отметить как фрод
         'minPromotionalProductCount' => 0.001, //минимально кол-во акционного товара для автоматического принятия чека
         'minPromotionalProductSum' => 50000, //минимальная сумма в копейках акционного товара для автоматического принятия чека
@@ -293,10 +293,10 @@ abstract class ReceiptMain extends Receipt
             $this->changeStatus(self::STATUS_REJECTED, 'Регион и ИНН вне списка');
             return false;
         }
-        if ($this->checkRules['rejectOnStoreNotExists'] && !array_intersect(explode(" ", mb_strtolower($this->store)), self::$storeNames)) {
-            $this->changeStatus(self::STATUS_REJECTED, 'Магазин не Магнит');
-            return false;
-        }
+//        if ($this->checkRules['rejectOnStoreNotExists'] && !array_intersect(explode(" ", mb_strtolower($this->store)), self::$storeNames)) {
+//            $this->changeStatus(self::STATUS_REJECTED, 'Магазин не Магнит');
+//            return false;
+//        }
 
 
         //Если регион не был найден, то идет на проверку
