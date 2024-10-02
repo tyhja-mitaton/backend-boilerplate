@@ -85,12 +85,12 @@ class TelegramController extends MainApiController
                 }
             }
             $messageDocument = ArrayHelper::keyExists('document', $data['message']) ? $data['message']['document']['file_id'] : false;
-            $first_name = $data['message']['chat']['first_name'];
+            $first_name = ArrayHelper::getValue($data, 'message.chat.first_name');
             $username = ArrayHelper::getValue($data, 'message.chat.username');
         } elseif (ArrayHelper::keyExists('callback_query', $data)) {
-            $messageText = $data['callback_query']['data'];
+            $messageText = ArrayHelper::getValue($data, 'callback_query.data', '');
             $messageChatId = $data['callback_query']['from']['id'];
-            $messageId = $data['callback_query']['message']['message_id'];
+            $messageId = ArrayHelper::getValue($data, 'callback_query.message.message_id');
             $first_name = $data['callback_query']['from']['first_name'];
             $username = ArrayHelper::getValue($data, 'callback_query.from.username');
             $callback_query_text = true;
