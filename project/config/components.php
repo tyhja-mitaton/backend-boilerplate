@@ -19,7 +19,7 @@ return [
         'class' => DbManager::class
     ],
     'fnsClient' => [
-        'class' => FNSClient::class,
+        'class' => FNSClientProxy::class,
         'masterToken' => '1oBiZNM64Tf8GtgOKTdsGl1gQDVSr20YwutpfUyIbk04jBWO88ip9ZmpwIbL4SO4Y0QjmNVW5a4s7b5MlNHfmbKQHNzyfhI8FztqDSPpdiouIR4OwympQrzydwlQjSUA',
     ],
     'jwt' => [
