@@ -13,6 +13,7 @@ use Yii;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
 use yii\helpers\Json;
+use yii\log\Logger;
 
 class ReceiptFns extends ReceiptMain
 {
@@ -45,15 +46,20 @@ class ReceiptFns extends ReceiptMain
             $fnsResult = unserialize($fns_data, [GetTicketResult::class]);
         } else {
             //ФНС
-            $ticketInfo = new GetTicketInfo([
-                'Sum' => $parseQR['sum'],
-                'Date' => $parseQR['date'],
-                'Fn' => $parseQR['fn'],
-                'TypeOperation' => $parseQR['typeOperation'],
-                'FiscalDocumentId' => $parseQR['fiscalDocumentId'],
-                'FiscalSign' => $parseQR['fiscalSign'],
-            ]);
-            $fnsResult = $fnsClient->getTicket($ticketInfo);
+            try {
+                $ticketInfo = new GetTicketInfo([
+                    'Sum' => $parseQR['sum'],
+                    'Date' => $parseQR['date'],
+                    'Fn' => $parseQR['fn'],
+                    'TypeOperation' => $parseQR['typeOperation'],
+                    'FiscalDocumentId' => $parseQR['fiscalDocumentId'],
+                    'FiscalSign' => $parseQR['fiscalSign'],
+                ]);
+                $fnsResult = $fnsClient->getTicket($ticketInfo);
+            } catch (\Exception $e) {
+                Yii::$app->log->logger->log($e->getMessage() . "\n" . $e->getFile() . "\n" . $e->getTraceAsString(), Logger::LEVEL_ERROR, "FNS");
+                return false;
+            }
         }
         $this->updateAttributes([
             'fns' => 'yes',

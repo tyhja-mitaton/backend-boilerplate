@@ -19,6 +19,7 @@ use yii\helpers\ArrayHelper;
 use yii\helpers\Json;
 use yii\helpers\Url;
 use yii\imagine\Image;
+use yii\log\Logger;
 use yii\rest\IndexAction;
 
 /**
@@ -238,6 +239,7 @@ class ApiController extends MainApiController
                 Receipt::STATUS_REJECTED,
                 "Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки."
             );
+            Yii::$app->log->logger->log($e->getMessage() . "\n" . $e->getFile() . "\n" . $e->getTraceAsString(), Logger::LEVEL_ERROR, "FNS");
         }
 
         Yii::$app->response->setStatusCode(200);

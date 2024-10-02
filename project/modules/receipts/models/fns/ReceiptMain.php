@@ -309,10 +309,10 @@ abstract class ReceiptMain extends Receipt
             $this->updateAttributes(['region' => $this->regionFind()]);
         }
 
-        /*if (!ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
-            $this->changeStatus(self::STATUS_REJECTED, self::REJECT_REASON_12);
-            return false;
-        }*/
+//        if (!ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
+//            $this->changeStatus(self::STATUS_REJECTED, self::REJECT_REASON_12);
+//            return false;
+//        }
         if ($this->delivery === 'yes') {
             $this->changeStatus(self::STATUS_REJECTED, 'Доставка');
             return false;
@@ -321,6 +321,13 @@ abstract class ReceiptMain extends Receipt
         if ($promotionalProductExists) {
             $this->changeStatus(self::STATUS_APPROVED, null);
             return true;
+        } else {
+            if (ReceiptPattern::find()->where(['status' => ReceiptPattern::STATUS_WHITE])->exists()) {
+//                $this->changeStatus(self::STATUS_REJECTED, 'В чеке нет акционного продукта');
+                $this->changeStatus(self::STATUS_CHEKING, null); //TODO Заменить на строку выше при добавлении всех паттернов.
+            } else {
+                $this->changeStatus(self::STATUS_CHEKING, null);
+            }
         }
         //Сумма покупки в чеке не соответствует правилам
 //        if ($this->promotional_sum < $this->checkRules['minPromotionalProductSum']) {
