@@ -1,5 +1,6 @@
 <?php
 
+use app\extensions\dicr\fns\openapi\FNSClientProxy;
 use app\components\Dadata;
 use app\components\extensions\Image;
 use app\extensions\dicr\fns\openapi\FNSClient;
