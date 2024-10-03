@@ -190,6 +190,7 @@ class PrizeDistribution extends Prize
             '2024-10-01',
             self::DIGITAL_PRIZE_LINKS[$prizeCode]
         );
+        $result->updateAttributes(['status' => self::STATUS_APPROVED]);
 
         if ($result && $result->id) {
             UniSender::sendMail($profile->email, $prizeCode, []);
