@@ -13,7 +13,7 @@ return [
     'jwtKey' => 'bcw8yr3982bdwie@ew3849rhew@!$@#fnskdjfns',
     'uniSender' => [
         'apiKeys' => [
-            'project' => '6mjbkwjagwgqwm51gig9yeg9sd4iq9z8n3c19h4y',
+            'project' => '6cb4gqmk8y6ey551gig9yeg9sda7zkwp9pyqufue',
             //AuthCode
             'authCode' => '6fafz8ypmzumhwk1ayk83a4xuesjj1tc8qsqsbta',
         ],
