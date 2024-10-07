@@ -25,7 +25,7 @@ abstract class ReceiptMain extends Receipt
         'rejectOnRegionNotExists' => false, //отклонить если регион не найден в списке
         'rejectOnStoreNotExists' => true, //отклонить если магазин не найден в списке
         'rejectOnPrepaid' => false, //отклонить если предоплата
-        'rejectOnDelivery' => true, //отклонить если доставка
+        'rejectOnDelivery' => false, //отклонить если доставка
     ];
 
     public static array $storeNames = [
