@@ -9,10 +9,16 @@ use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\bots\models\BotTelegram;
 use app\modules\feedbacks\models\Feedback;
+use app\modules\game\models\Game;
+use app\modules\logs\models\Log;
+use app\modules\mails\models\Mail;
 use app\modules\params\models\Param;
+use app\modules\prizes\models\Prize;
 use app\modules\profiles\models\Profile;
 use app\modules\profiles\models\ProfileCreate;
 use app\modules\receipts\models\Receipt;
+use app\modules\receipts\models\ReceiptHistory;
+use app\modules\receipts\models\ReceiptProduct;
 use Longman\TelegramBot\Exception\TelegramException;
 use Throwable;
 use Yii;
@@ -152,31 +158,17 @@ class TelegramController extends MainApiController
         ]);
 
         if ($profile && $profileByPromocode && !$profileByPromocode->telegram_id) {
-            $messages2 = BotTelegram::find()->andWhere(['profile_id' => $profile->id])->all();
+            BotTelegram::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
+            Receipt::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
+            Feedback::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
+            Log::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
+            Mail::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
+            Game::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
+            Prize::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
+            ReceiptHistory::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
+            ReceiptProduct::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
 
-            foreach ($messages2 as $message2) {
-                $message2->updateAttributes([
-                    'profile_id' => $profileByPromocode->id,
-                ]);
-            }
-
-            $receipts2 = Receipt::find()->andWhere(['profile_id' => $profile->id])->all();
-
-            foreach ($receipts2 as $receipt2) {
-                $receipt2->updateAttributes([
-                    'profile_id' => $profileByPromocode->id,
-                ]);
-            }
-
-            $feedbacks2 = Feedback::find()->andWhere(['profile_id' => $profile->id])->all();
-
-            foreach ($feedbacks2 as $feedback2) {
-                $feedback2->updateAttributes([
-                    'profile_id' => $profileByPromocode->id,
-                ]);
-            }
             $profile->delete();
-
             $profileByPromocode->updateAttributes([
                 'telegram_id' => $messageChatId,
             ]);
