@@ -369,7 +369,8 @@ class PrizeDistribution extends Prize
 
         $correctPlayers = Game::find()
             ->select(['profile_id', 'count(question_number) count_questions', 'sum(is_correct_answer) correct_answers'])
-            ->where(['count_questions' =>  30, 'correct_answers' => 30])
+            ->where(['>=', 'count_questions', 30])
+            ->andWhere(['>=', 'correct_answers', 30])
             ->groupBy(['profile_id'])
             ->all();
         $correctPlayers = ArrayHelper::getColumn($correctPlayers, 'profile_id');

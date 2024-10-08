@@ -262,7 +262,7 @@ class ApiController extends MainApiController
         ];
     }
 
-    public function actionLoadBatchReceipt()
+    /*public function actionLoadBatchReceipt()
     {
         $post = Yii::$app->request->post();
         $count = 0;
@@ -331,5 +331,5 @@ class ApiController extends MainApiController
             ],
             'message' => 'Успешно загружено ' . $count . ' чеков',
         ];
-    }
+    }*/
 }
