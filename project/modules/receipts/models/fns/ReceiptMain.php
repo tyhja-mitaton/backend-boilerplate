@@ -24,6 +24,8 @@ abstract class ReceiptMain extends Receipt
         'minPromotionalProductSum' => 50000, //минимальная сумма в копейках акционного товара для автоматического принятия чека
         'rejectOnRegionNotExists' => false, //отклонить если регион не найден в списке
         'rejectOnStoreNotExists' => true, //отклонить если магазин не найден в списке
+        'rejectOnPrepaid' => false, //отклонить если предоплата
+        'rejectOnDelivery' => false, //отклонить если доставка
     ];
 
     public static array $storeNames = [
@@ -133,7 +135,7 @@ abstract class ReceiptMain extends Receipt
             return false;
         }
         //Если есть предоплата в чеке, записываем это в причину отклонения и проверяем дальше
-        if ($content['prepaidSum'] > 0) {
+        if ($this->checkRules['rejectOnPrepaid'] && $content['prepaidSum'] > 0) {
             $this->changeStatus(self::STATUS_REJECTED, 'Обратитесь в техническую поддержку', [
                 'frod' => 'yes',
                 'frod_desc' => 'Предоплата'
@@ -313,7 +315,7 @@ abstract class ReceiptMain extends Receipt
 //            $this->changeStatus(self::STATUS_REJECTED, self::REJECT_REASON_12);
 //            return false;
 //        }
-        if ($this->delivery === 'yes') {
+        if ($this->checkRules['rejectOnDelivery'] && $this->delivery === 'yes') {
             $this->changeStatus(self::STATUS_REJECTED, 'Доставка');
             return false;
         }

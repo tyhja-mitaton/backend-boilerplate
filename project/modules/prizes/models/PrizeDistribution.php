@@ -16,7 +16,7 @@ use yii\helpers\Json;
  */
 class PrizeDistribution extends Prize
 {
-    public const MAX_DIGITAL_PRIZES = 13203;
+    public const MAX_DIGITAL_PRIZES = 13201;
     public const MAX_DIGITAL_PRIZES_FOR_PROFILE = 3;
 
     public const CODE_DIGITAL_PRIZE_1 = 'digital_prize_1';
