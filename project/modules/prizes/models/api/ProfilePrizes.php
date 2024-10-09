@@ -53,7 +53,7 @@ class ProfilePrizes extends PrizeIndex
                 return $this->stage ? date('d.m.Y', strtotime($this->stage)) : null;
             },
             'prize_link' => function () {
-                return $this->getDownloadUrl();
+                return $this->getCertificateUrl();
             },
         ];
     }

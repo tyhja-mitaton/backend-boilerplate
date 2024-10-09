@@ -132,6 +132,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
     ];
 
     public const CERTIFICATE_PATH = '@app/html/prizes/';
+    public const CERTIFICATE_URL_PATH = '/prizes/';
 
     public $fingerprint;
     public $region_type;
@@ -483,6 +484,11 @@ class Prize extends ActiveRecord implements YesOrNoInterface
     public function getCertificatePath()
     {
         return Yii::getAlias(self::CERTIFICATE_PATH) . $this->file;
+    }
+
+    public function getCertificateUrl()
+    {
+        return \Yii::$app->request->hostInfo . self::CERTIFICATE_URL_PATH . $this->file;
     }
 
     public function getDownloadUrl()
