@@ -22,6 +22,7 @@ class ProfilePrizes extends PrizeIndex
     public function fields(): array
     {
         return [
+            'id' => 'id',
             'use_at' => function () {
                 return $this->use_at ? date('d.m.Y', strtotime($this->use_at)) : null;
             },
