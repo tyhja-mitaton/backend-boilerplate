@@ -125,26 +125,6 @@ class ManageController extends CRUDController
                 ->where(['in', 'status', [Receipt::STATUS_REJECTED]])
                 ->andWhere(['between', 'created_at', $start, $finish])->count();
         }), ';');
-        /*fputcsv($fp, $this->row('Зарегистрированные валидные чеки доставки', static function ($start, $finish) {
-            return Receipt::find()
-                ->where(['in', 'status', [Receipt::STATUS_APPROVED]])
-                ->andWhere(['delivery' => 'yes'])
-                ->andWhere(['between', 'created_at', $start, $finish])->count();
-        }), ';');
-        fputcsv($fp, $this->row('Средняя сумма чеки доставки', static function ($start, $finish) {
-            $count = Receipt::find()
-                ->andWhere(['between', 'created_at', $start, $finish])
-                ->andWhere(['delivery' => 'yes'])
-                ->andWhere(['status' => Receipt::STATUS_APPROVED])
-                ->count();
-            $sum = Receipt::find()
-                ->select('SUM(`sum`)')
-                ->andWhere(['between', 'created_at', $start, $finish])
-                ->andWhere(['delivery' => 'yes'])
-                ->andWhere(['status' => Receipt::STATUS_APPROVED])
-                ->scalar();
-            return $sum && $count ? round(($sum / $count) / 100, 2) : 0;
-        }), ';');*/
         for ($i = 1; $i <= 5; $i++) {
             $operator = '=';
             $operatorTitle = '';
@@ -182,15 +162,9 @@ class ManageController extends CRUDController
             }), ';');
         }
 
-        fputcsv($fp, $this->row('ПАРТНЕРЫ'));
+        fputcsv($fp, $this->row('ПРОДУКТЫ'));
         foreach (ReceiptPattern::GROUP_MAP as $groupId => $groupName) {
             if ($groupId > 0) {
-                fputcsv($fp, $this->row($groupName . ' - Участники', static function ($start, $finish) use ($groupId) {
-                    return Receipt::find()
-                        ->andWhere(['between', 'receipt.created_at', $start, $finish])
-                        ->andWhere('(SELECT COUNT(*) FROM receipt_product p LEFT JOIN receipt_pattern pr ON pr.id = p.pattern_id WHERE p.receipt_id = receipt.id AND pr.group=:id) > 0', [':id' => $groupId])
-                        ->groupBy('receipt.profile_id')->count();
-                }), ';');
                 fputcsv($fp, $this->row($groupName . ' - Чеки', static function ($start, $finish) use ($groupId) {
                     return Receipt::find()
                         ->andWhere(['between', 'receipt.created_at', $start, $finish])
