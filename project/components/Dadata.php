@@ -14,6 +14,7 @@ class Dadata extends Component
 {
     /** @var string */
     public string $token;
+
     /** @var string|null */
     public ?string $secret = null;
 
