@@ -165,40 +165,10 @@ class ManageController extends CRUDController
                     ->alias('p')
                     ->where(['p.status' => Prize::STATUS_APPROVED, 'p.type' => $type])
                     ->joinWith('profile profile')
-                    ->andWhere(['between', 'p.use_at', $start, $finish])
+                    ->andWhere(['between', 'p.status_at', $start, $finish])
                     ->count();
             }), ';');
         }
-        fputcsv($fp, $this->row('РАЗМЕР СРЕДНЕГО ЧЕКА'));
-        foreach ([100, 300, 500, 1000, 1001] as $s) {
-            $w = 'до ';
-            $o = '<=';
-            if ($s == 1001) {
-                --$s;
-                $o = '>';
-                $w = 'более ';
-            }
-            fputcsv($fp, $this->row($w . $s . ' руб.', static function ($start, $finish) use ($o, $s) {
-                $s *= 100;
-                return Receipt::find()
-                    ->andWhere(['between', 'created_at', $start, $finish])
-                    ->andWhere([$o, 'sum', $s])
-                    ->andWhere(['status' => Receipt::STATUS_APPROVED])
-                    ->count();
-            }), ';');
-        }
-        fputcsv($fp, $this->row('Средняя сумма чека', static function ($start, $finish) {
-            $count = Receipt::find()
-                ->andWhere(['between', 'created_at', $start, $finish])
-                ->andWhere(['status' => Receipt::STATUS_APPROVED])
-                ->count();
-            $sum = Receipt::find()
-                ->select('SUM(`sum`)')
-                ->andWhere(['between', 'created_at', $start, $finish])
-                ->andWhere(['status' => Receipt::STATUS_APPROVED])
-                ->scalar();
-            return $sum && $count ? round(($sum / $count) / 100, 2) : 0;
-        }), ';');
 
         fputcsv($fp, $this->row('ПРИЧИНА ОТКЛОНЕНИЯ'));
         $receiptTopes = Receipt::find()->select(['reject_reason', 'count(*)'])
@@ -211,12 +181,7 @@ class ManageController extends CRUDController
                     ->andWhere(['between', 'created_at', $start, $finish])->count();
             }), ';');
         }
-        fputcsv($fp, $this->row('РЕФЕРАЛЬНАЯ ПРОГРАММА'));
-        fputcsv($fp, $this->row('Зарегестрировались по реферальной ссылке', static function ($start, $finish) {
-            return Profile::find()
-                ->andWhere(['between', 'created_at', $start, $finish])
-                ->andWhere('referral IS NOT NULL')->count();
-        }), ';');
+
         fputcsv($fp, $this->row('ПАРТНЕРЫ'));
         foreach (ReceiptPattern::GROUP_MAP as $groupId => $groupName) {
             if ($groupId > 0) {
