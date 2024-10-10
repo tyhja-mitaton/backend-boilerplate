@@ -186,7 +186,7 @@ class ManageController extends CRUDController
             }), ';');
 
             fputcsv($fp, $this->row('КОЛИЧЕСТВО УЧАСТНИКОВ'));
-            for ($i = 1; $i <= 3; $i++) {
+            for ($i = 1; $i <= 5; $i++) {
                 $operator = '=';
                 $operatorTitle = '';
                 if ($i == 5) {
