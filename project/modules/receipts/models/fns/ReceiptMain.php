@@ -102,40 +102,7 @@ abstract class ReceiptMain extends Receipt
             ]);
         }
 
-        // Ищем адрес в чеке
-        if (@strlen($content['metadata']['address']) > 0) {
-            $address = @trim($content['metadata']['address']);
-        } else if (@strlen($content['address']) > 0) {
-            $address = @trim($content['address']);
-        } else if (@strlen($content['retailPlaceAddress']) > 0) {
-            $address = @trim($content['retailPlaceAddress']);
-        }
-        $city = '';
-        // Если нашли адрес
-        if (@strlen($address) > 0) {
-            // Пытаемся определить город по индексу
-            $postalCode = explode(',', $address)[0] ?? '';
-            if (is_numeric($postalCode) && @strlen($postalCode) == 6) {
-                $dadataData = Yii::$app->dadata->client->suggest('postal_unit', $postalCode);
-                $city = $dadataData[0]['data']['city'] ?? '';
-            }
-            // Если не нашли - пытаемся определить город по адресу
-            if (empty($city)) {
-                $dadataData = Yii::$app->dadata->client->suggest('address', $address);
-                $city = $dadataData[0]['data']['city'] ?? '';
-            }
-        } else {
-            // Если не нашли адрес - пытаемся определить город по IP
-            $dadataData = Yii::$app->dadata->client->iplocate(Yii::$app->request->userIP);
-            $city = $dadataData[0]['data']['city'] ?? '';
-        }
-        // Если не удалось определить город, сохраняем *** НЕ ОПРЕДЕЛЁН ***, в качестве флага для модератора
-        if (empty($city)) {
-            $city = '*** НЕ ОПРЕДЕЛЁН ***';
-        }
-        $this->updateAttributes([
-            'city' => $city,
-        ]);
+        $this->findCity($content);
 
         if (@strlen($content['totalSum']) > 0) {
             $this->updateAttributes([
@@ -359,5 +326,58 @@ abstract class ReceiptMain extends Receipt
 //            return true;
 //        }
         return null;
+    }
+
+    public function findCity($content, $forceSaveEmpty = false)
+    {
+        // Ищем адрес в чеке
+        if (@strlen($content['metadata']['address']) > 0) {
+            $address = @trim($content['metadata']['address']);
+        } else if (@strlen($content['address']) > 0) {
+            $address = @trim($content['address']);
+        } else if (@strlen($content['retailPlaceAddress']) > 0) {
+            $address = @trim($content['retailPlaceAddress']);
+        }
+
+        $city = '';
+        $dadataData = [];
+
+        // Если нашли адрес
+        if (@strlen($address) > 0) {
+            // Пытаемся получить данные по индексу
+            $postalCode = explode(',', $address)[0] ?? '';
+            if (is_numeric($postalCode) && @strlen($postalCode) == 6) {
+                $dadataData = Yii::$app->dadata->client->suggest('postal_unit', $postalCode);
+            }
+            // Если не удалось - пытаемся получить данные по адресу
+            if (empty($city)) {
+                $dadataData = Yii::$app->dadata->client->suggest('address', $address);
+            }
+        } else {
+            // Если не нашли адрес - пытаемся получить данные по IP
+            if (isset(Yii::$app->request->userIP)) {
+                $dadataData = Yii::$app->dadata->client->iplocate(Yii::$app->request->userIP);
+            } elseif (!empty($this->ip)) {
+                $dadataData = Yii::$app->dadata->client->iplocate($this->ip);
+            }
+        }
+
+        // Если удалось получить данные, достаём сведения о городе
+        if (isset($dadataData[0]['data']['city_with_type'])) {
+            $city = $dadataData[0]['data']['city_with_type'];
+        }
+
+        if (!$forceSaveEmpty && !empty($this->city) && empty($city)) {
+            return;
+        }
+
+        // Если не удалось определить город, сохраняем "НЕ ОПРЕДЕЛЁН", в качестве флага для модератора
+        if (empty($city)) {
+            $city = 'НЕ ОПРЕДЕЛЁН';
+        }
+
+        $this->updateAttributes([
+            'city' => $city,
+        ]);
     }
 }

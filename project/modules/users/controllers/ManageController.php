@@ -87,7 +87,6 @@ class ManageController extends CRUDController
     public function actionMainReport($id = 0): Response
     {
         try {
-
             $filename = 'main_report';
             $file = Yii::getAlias('@app') . '/html/uploads/temp/' . $filename . '.csv';
             $lastGen = SystemParametr::firstOrCreate(['parametr' => $filename]);
@@ -241,8 +240,9 @@ class ManageController extends CRUDController
                     fputcsv($fp, $this->row($groupName . ' - Продукты', static function ($start, $finish) use ($groupId) {
                         return ReceiptProduct::find()
                             ->alias('product')
-                            ->joinWith('pattern pattern')
-                            ->andWhere(['between', 'product.created_at', $start, $finish])
+                            ->leftJoin('receipt_pattern pattern', 'pattern.id = product.pattern_id')
+                            ->leftJoin('receipt receipt', 'receipt.id = product.receipt_id')
+                            ->andWhere(['between', 'receipt.created_at', $start, $finish])
                             ->andWhere(['pattern.group' => $groupId])
                             ->count();
                     }), ';');

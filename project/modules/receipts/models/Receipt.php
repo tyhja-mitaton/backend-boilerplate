@@ -345,6 +345,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             'retail_name' => 'Магазин',
             'retail_address' => 'Адрес магазина',
             'qr_gen' => 'Cгенерированный чек',
+            'city' => 'Город',
         ];
     }
 
@@ -455,6 +456,10 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                         Html::tag('br') .
                         ($model->status != Receipt::STATUS_APPROVED ? Html::a('Проверить', Url::toRoute(['/receipts/manage/fns', 'id' => $model->id]), ['data-pjax' => 0]) : '');
                 }
+            ],
+            'city' => [
+                "type" => "string",
+                "editable" => true
             ],
             "fns_data" => [
                 "type" => "string",

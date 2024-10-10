@@ -23,14 +23,42 @@ class ReceiptFns extends ReceiptMain
      */
     public function check(): bool|null
     {
-        /* @var $fnsClient FNSClient */
-        $fnsClient = Yii::$app->get('fnsClient');
-        $parseQR = self::parseQR($this->qr);
         //если не прошел первоначальную проверку
         if (!$this->beforeFnsCheck()) {
             return false;
         }
-        $file = Yii::getAlias('@app') . '/data/serialize/fns_data/' . $this->id . '.srz';
+
+        if (!empty($fnsResult = $this->getFnsCheckResult())) {
+            $this->updateAttributes([
+                'fns' => 'yes',
+            ]);
+            file_put_contents($this->getFnsDataFile(), serialize($fnsResult));
+            if ($fnsResult->Code != 200) {
+                if ($fnsResult->Code == 456 || $fnsResult->Code == 544 || $fnsResult->Code == 400 || $fnsResult->Code == 545) {
+                    $this->changeStatus(self::STATUS_REJECTED, 'Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки.');
+                } elseif ($fnsResult->Code == 455 && strtotime($this->created_at) < time() - 3600 * 24 * 2) {
+                    $this->changeStatus(self::STATUS_REJECTED, 'Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки.');
+                }
+                return false;
+            }
+            //Если пришла ошибка при проверке от ФНС
+            return $this->mainCheck($fnsResult->Ticket['content']);
+        }
+
+        return false;
+    }
+
+    /**
+     * @return GetTicketResult|false|null
+     * @throws InvalidConfigException
+     */
+    public function getFnsCheckResult()
+    {
+        /* @var $fnsClient FNSClient */
+        $fnsClient = Yii::$app->get('fnsClient');
+        $parseQR = self::parseQR($this->qr);
+
+        $file = $this->getFnsDataFile();
         if (!file_exists($file)) {
             $fns_data = null;
         } else {
@@ -61,20 +89,14 @@ class ReceiptFns extends ReceiptMain
                 return false;
             }
         }
-        $this->updateAttributes([
-            'fns' => 'yes',
-        ]);
-        file_put_contents($file, serialize($fnsResult));
-        //Если пришла ошибка при проверке от ФНС
-        if ($fnsResult->Code != 200) {
-            if ($fnsResult->Code == 456 || $fnsResult->Code == 544 || $fnsResult->Code == 400 || $fnsResult->Code == 545) {
-                $this->changeStatus(self::STATUS_REJECTED, 'Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки.');
-            } elseif ($fnsResult->Code == 455 && strtotime($this->created_at) < time() - 3600 * 24 * 2) {
-                $this->changeStatus(self::STATUS_REJECTED, 'Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки.');
-            }
-            return false;
-        }
-        return $this->mainCheck($fnsResult->Ticket['content']);
+        return $fnsResult;
     }
 
+    /**
+     * @return string
+     */
+    private function getFnsDataFile()
+    {
+        return Yii::getAlias('@app') . '/data/serialize/fns_data/' . $this->id . '.srz';
+    }
 }

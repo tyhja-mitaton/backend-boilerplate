@@ -4,9 +4,12 @@ namespace app\commands;
 
 use app\extensions\dicr\fns\openapi\types\GetTicketResult;
 use app\extensions\ftp\FtpClient;
+use app\modules\receipts\models\fns\ReceiptFns;
 use app\modules\receipts\models\fns\ReceiptMain;
 use app\modules\receipts\models\Receipt;
 use GuzzleHttp\Exception\GuzzleException;
+use Symfony\Component\Console\Helper\ProgressBar;
+use Yii;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
 use yii\console\Controller;
@@ -93,6 +96,36 @@ class FnsController extends Controller
             $receiptOne->check();
             var_dump($receiptOne->id);
         }
+    }
+
+    public function actionIdentifyCities()
+    {
+        try {
+            $receipts = ReceiptFns::find()
+                ->andWhere(['not', ['qr' => null]])
+                ->andWhere(['status' => Receipt::STATUS_APPROVED])
+                ->all();
+            /** @var ReceiptFns $receipt */
+            $total = count($receipts);
+            $i = 0;
+            foreach ($receipts as $receipt) {
+                $fnsCheckResult = $receipt->getFnsCheckResult();
+                if (isset($fnsCheckResult->Ticket['content'])) {
+                    $receipt->findCity($fnsCheckResult->Ticket['content']);
+                } else {
+                    if (empty($receipt->city)) {
+                        $receipt->updateAttributes(['city' => 'НЕ ОПРЕДЕЛЁН']);
+                    }
+                }
+                $i++;
+                echo "\r{$i}/{$total} city = {$receipt->city}                                                        ";
+            }
+        } catch (Exception $e) {
+            print_r($e->getMessage());
+            print_r($e->getTraceAsString());
+            die();
+        }
+        echo "\n";
     }
 
     /**
