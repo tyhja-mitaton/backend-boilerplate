@@ -200,8 +200,8 @@ class ManageController extends CRUDController
             }
         }
         fclose($fp);
-        $lastGen->value = date('Y-m-d');
-        $lastGen->save();
+//        $lastGen->value = date('Y-m-d');
+//        $lastGen->save();
         return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
     }
 
