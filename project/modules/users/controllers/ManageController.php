@@ -166,6 +166,7 @@ class ManageController extends CRUDController
                 $allProfiles = Game::find()
                     ->select(['profile_id'])
                     ->where(['between', 'created_at', $start, $finish])
+                    ->groupBy('profile_id')
                     ->column();
                 return count($allProfiles);
             }), ';');
@@ -173,11 +174,13 @@ class ManageController extends CRUDController
                 $allProfiles = Game::find()
                     ->select(['profile_id'])
                     ->where(['between', 'created_at', $start, $finish])
+                    ->groupBy(['profile_id'])
                     ->column();
                 $incorrectAnswerProfiles = Game::find()
                     ->select(['profile_id'])
                     ->where(['between', 'created_at', $start, $finish])
                     ->andWhere(['is_correct_answer' => 0])
+                    ->groupBy(['profile_id'])
                     ->column();
                 return count($allProfiles) - count($incorrectAnswerProfiles);
             }), ';');
