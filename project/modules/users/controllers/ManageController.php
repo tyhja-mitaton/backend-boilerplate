@@ -214,9 +214,9 @@ class ManageController extends CRUDController
             foreach ($prizeMap as $type => $typeName) {
                 fputcsv($fp, $this->row($typeName, static function ($start, $finish) use ($type) {
                     return Prize::find()
-                        ->alias('p')
-                        ->where(['p.status' => Prize::STATUS_APPROVED, 'p.type' => $type])
-                        ->andWhere(['between', 'p.created_at', $start, $finish])
+                        ->where(['status' => Prize::STATUS_APPROVED])
+                        ->andWhere(['type' => $type])
+                        ->andWhere(['between', 'created_at', $start, $finish])
                         ->count();
                 }), ';');
             }
@@ -239,8 +239,8 @@ class ManageController extends CRUDController
                     fputcsv($fp, $this->row($groupName . ' - Продукты', static function ($start, $finish) use ($groupId) {
                         return ReceiptProduct::find()
                             ->alias('product')
-                            ->innerJoin('receipt_pattern pattern', 'pattern.id = product.pattern_id')
-                            ->innerJoin('receipt receipt', 'receipt.id = product.receipt_id')
+                            ->rightJoin('receipt_pattern pattern', 'pattern.id = product.pattern_id')
+                            ->rightJoin('receipt receipt', 'receipt.id = product.receipt_id')
                             ->andWhere(['between', 'receipt.created_at', $start, $finish])
                             ->andWhere(['pattern.group' => $groupId])
                             ->count();
