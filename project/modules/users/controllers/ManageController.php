@@ -57,7 +57,7 @@ class ManageController extends CRUDController
         $file = Yii::getAlias('@app') . '/html/uploads/temp/' . $filename . '.csv';
         $lastGen = SystemParametr::firstOrCreate(['parametr' => $filename]);
         if ($lastGen->value == date('Y-m-d')) {
-            return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
+//            return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
         }
         $fp = fopen($file, 'wb');
         fwrite($fp, chr(0xEF) . chr(0xBB) . chr(0xBF));
@@ -250,10 +250,10 @@ class ManageController extends CRUDController
             }
 
             fputcsv($fp, $this->row('СПЛИТ ПО ГЕО (топ 10)'));
-            $geoTop = Receipt::find()->select(['city', 'count(*)'])
+            $geoTop = Receipt::find()->select(['city', 'count(id) as count'])
                 ->andWhere(['status' => Receipt::STATUS_APPROVED])
                 ->groupBy('city')
-                ->orderBy('count(*)')
+                ->orderBy('count desc')
                 ->limit(10)
                 ->all();
             foreach ($geoTop as $geo) {
@@ -282,8 +282,6 @@ class ManageController extends CRUDController
             print_r("<pre>" . $e->getTraceAsString() . "</pre>");
             die();
         }
-//        $lastGen->value = date('Y-m-d');
-//        $lastGen->save();
         return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
     }
 
