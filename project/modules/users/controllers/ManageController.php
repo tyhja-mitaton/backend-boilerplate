@@ -90,10 +90,10 @@ class ManageController extends CRUDController
 
             $filename = 'main_report';
             $file = Yii::getAlias('@app') . '/html/uploads/temp/' . $filename . '.csv';
-//        $lastGen = SystemParametr::firstOrCreate(['parametr' => $filename]);
-//        if ($lastGen->value == date('Y-m-d')) {
-//            return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
-//        }
+            $lastGen = SystemParametr::firstOrCreate(['parametr' => $filename]);
+            if ($lastGen->value == date('Y-m-d')) {
+                return Yii::$app->response->sendFile($file, $filename . '-' . date('Y-m-d') . '.csv');
+            }
             $fp = fopen($file, 'wb');
             fwrite($fp, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($fp, $this->cols, ';');
