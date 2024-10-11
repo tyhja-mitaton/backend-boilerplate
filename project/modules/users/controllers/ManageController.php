@@ -239,8 +239,8 @@ class ManageController extends CRUDController
                     fputcsv($fp, $this->row($groupName . ' - Продукты', static function ($start, $finish) use ($groupId) {
                         return ReceiptProduct::find()
                             ->alias('product')
-                            ->rightJoin('receipt_pattern pattern', 'pattern.id = product.pattern_id')
-                            ->rightJoin('receipt receipt', 'receipt.id = product.receipt_id')
+                            ->leftJoin('receipt_pattern pattern', 'pattern.id = product.pattern_id')
+                            ->leftJoin('receipt receipt', 'receipt.id = product.receipt_id')
                             ->andWhere(['between', 'receipt.created_at', $start, $finish])
                             ->andWhere(['pattern.group' => $groupId])
                             ->sum('product.quantity');
