@@ -36,7 +36,7 @@ create_env: check_dir
 	echo "MARIADB_DATABASE=$(DBS_NAME)" >> .env && \
 	echo "MARIADB_USER=$(DBS_USER)" >> .env && \
 	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> .env && \
-	echo "MARIADB_SSL=yes" >> .env
+	echo "MARIADB_SSL=yes" >> .env && \
 	echo "DADATA_TOKEN=$(DADATA_TOKEN)" >> .env
 
 create_db:
