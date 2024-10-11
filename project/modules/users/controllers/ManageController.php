@@ -243,7 +243,7 @@ class ManageController extends CRUDController
                             ->rightJoin('receipt receipt', 'receipt.id = product.receipt_id')
                             ->andWhere(['between', 'receipt.created_at', $start, $finish])
                             ->andWhere(['pattern.group' => $groupId])
-                            ->count();
+                            ->sum('product.quantity');
                     }), ';');
                 }
             }
