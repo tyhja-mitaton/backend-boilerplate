@@ -275,7 +275,6 @@ class ManageController extends CRUDController
                         ->count();
                 }), ';');
             }
-            fclose($fp);
 
             fputcsv($fp, $this->row('ПРИЧИНА ОТКЛОНЕНИЯ'));
             $receiptTopes = Receipt::find()->select(['reject_reason', 'count(*)'])
@@ -289,6 +288,7 @@ class ManageController extends CRUDController
                 }), ';');
             }
 
+            fclose($fp);
         } catch (Exception $e) {
             print_r("<pre>" . $e->getMessage() . "</pre>");
             print_r("<pre>" . $e->getTraceAsString() . "</pre>");
