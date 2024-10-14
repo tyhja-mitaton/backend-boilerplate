@@ -275,6 +275,19 @@ class ManageController extends CRUDController
                         ->count();
                 }), ';');
             }
+
+            fputcsv($fp, $this->row('ПРИЧИНА ОТКЛОНЕНИЯ'));
+            $receiptTopes = Receipt::find()->select(['reject_reason', 'count(*)'])
+                ->andWhere(['status' => Receipt::STATUS_REJECTED])
+                ->groupBy('reject_reason')->orderBy('count(*)')->limit(10)->all();
+            foreach ($receiptTopes as $receiptTope) {
+                fputcsv($fp, $this->row($receiptTope->reject_reason, static function ($start, $finish) use ($receiptTope) {
+                    return Receipt::find()
+                        ->where(['reject_reason' => $receiptTope->reject_reason, 'status' => Receipt::STATUS_REJECTED])
+                        ->andWhere(['between', 'created_at', $start, $finish])->count();
+                }), ';');
+            }
+
             fclose($fp);
         } catch (Exception $e) {
             print_r("<pre>" . $e->getMessage() . "</pre>");
