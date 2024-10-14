@@ -182,11 +182,14 @@ abstract class ReceiptMain extends Receipt
             $this->changeStatus(self::STATUS_REJECTED, 'Дата покупки в чеке не соответствует правилам');
             return false;
         }
+
         $maxDays = Param::getParam('maxDaysForReceipt');
-        //Со времени покупки прошло больше дней чем указано в настройках
-        if (strtotime($parseQR['date']) < strtotime("-$maxDays days")) {
-            $this->changeStatus(self::STATUS_REJECTED, 'Со времени покупки прошло больше времени чем указано в правилах');
-            return false;
+        if (!empty($maxDays) && $maxDays > 0) {
+            //Со времени покупки прошло больше дней чем указано в настройках
+            if (strtotime($parseQR['date']) < strtotime("-$maxDays days")) {
+                $this->changeStatus(self::STATUS_REJECTED, 'Со времени покупки прошло больше времени чем указано в правилах');
+                return false;
+            }
         }
         return true;
     }
@@ -308,8 +311,7 @@ abstract class ReceiptMain extends Receipt
             return true;
         } else {
             if (ReceiptPattern::find()->where(['status' => ReceiptPattern::STATUS_WHITE])->exists()) {
-//                $this->changeStatus(self::STATUS_REJECTED, 'В чеке нет акционного продукта');
-                $this->changeStatus(self::STATUS_CHEKING, null); //TODO Заменить на строку выше при добавлении всех паттернов.
+                $this->changeStatus(self::STATUS_REJECTED, 'В чеке нет акционного продукта');
             } else {
                 $this->changeStatus(self::STATUS_CHEKING, null);
             }
