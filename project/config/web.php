@@ -85,7 +85,7 @@ $config = [
                     'scope' => 'email',
                 ]
             ],
-        ]
+        ],
     ], require(__DIR__ . '/components.php')),
     'params' => $params,
 ];
