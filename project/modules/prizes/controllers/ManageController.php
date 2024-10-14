@@ -22,6 +22,8 @@ class ManageController extends CRUDController
 
     public array $topButtons = [
         'Запуск розыгрыша' => '/prizes/manage/periodical-distribution',
+        'Cписок чеков для главного розыгрыша' => '/receipts/main-raffles',
+        'Cписок участников для розыгрыша специального приза' => '/profiles/game',
     ];
 
     public string $model = Prize::class;
