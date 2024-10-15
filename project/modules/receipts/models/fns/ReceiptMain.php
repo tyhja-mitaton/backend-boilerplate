@@ -186,7 +186,7 @@ abstract class ReceiptMain extends Receipt
         $maxDays = Param::getParam('maxDaysForReceipt');
         if (!empty($maxDays) && $maxDays > 0) {
             //Со времени покупки прошло больше дней чем указано в настройках
-            if (strtotime($parseQR['date']) < strtotime("-$maxDays days")) {
+            if (strtotime($parseQR['date']) < (strtotime($this->created_at) - $maxDays * 24 * 60 * 60)) {
                 $this->changeStatus(self::STATUS_REJECTED, 'Со времени покупки прошло больше времени чем указано в правилах');
                 return false;
             }
