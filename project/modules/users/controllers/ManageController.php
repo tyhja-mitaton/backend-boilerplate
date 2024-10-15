@@ -313,12 +313,20 @@ class ManageController extends CRUDController
                 if (strripos($col, 'неделя') !== false) {
                     $count = 0;
                     if ($weekStart) {
-                        $count = $function($weekStart, $weekFinish);
+                        $count = Yii::$app->cache->get($name . "_" . $col);
+                        if (empty($count)) {
+                            $count = $function($weekStart, $weekFinish);
+                            Yii::$app->cache->set($name . $col, $count, 1800);
+                        }
                     }
                     $row[$i] = $count;
                     $weekStart = false;
                 } elseif (strripos($col, 'Итого') !== false) {
-                    $count = $function($itogStart, $itogFinish);
+                    $count = Yii::$app->cache->get($name . "_" . $col);
+                    if (empty($count)) {
+                        $count = $function($itogStart, $itogFinish);
+                        Yii::$app->cache->set($name . $col, $count, 1800);
+                    }
                     $row[$i] = $count;
                 } elseif (date('Y-m-d', strtotime($col)) < date('Y-m-d')) {
                     $start = date('Y-m-d 00:00:00', strtotime($col));
@@ -331,7 +339,7 @@ class ManageController extends CRUDController
                         $weekStart = $start;
                     }
                     $weekFinish = $finish;
-                    $count = Yii::$app->cache->get($name . $col);
+                    $count = Yii::$app->cache->get($name . "_" . $col);
                     if (empty($count)) {
                         $count = $function($start, $finish);
                         Yii::$app->cache->set($name . $col, $count, 1800);
