@@ -61,73 +61,123 @@ class PrizeDistribution extends Prize
     ];
 
     public const STAGES = [
-        1 => ['start' => '2024-10-01'/*'2024-08-30'*/, 'end' => '2024-10-06', 'date' => '2024-10-14', 'prizes' => [
-            self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-            self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-            self::CODE_SPECIAL_PRIZE => 1,
-        ]],
-        2 => ['start' => '2024-10-07', 'end' => '2024-10-13', 'date' => '2024-10-21', 'prizes' => [
-            self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-            self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-            self::CODE_SPECIAL_PRIZE => 1,
-        ]],
-        3 => ['start' => '2024-10-14', 'end' => '2024-10-20', 'date' => '2024-10-28', 'prizes' => [
-            self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-            self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-            self::CODE_SPECIAL_PRIZE => 1,
-        ]],
-        4 => ['start' => '2024-10-21', 'end' => '2024-10-27', 'date' => '2024-11-04', 'prizes' => [
-            self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-            self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-            self::CODE_SPECIAL_PRIZE => 1,
-        ]],
-        5 => ['start' => '2024-10-28', 'end' => '2024-11-03', 'date' => '2024-11-11', 'prizes' => [
-            self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-            self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-            self::CODE_SPECIAL_PRIZE => 1,
-        ]],
-        6 => ['start' => '2024-11-04', 'end' => '2024-11-10', 'date' => '2024-11-18', 'prizes' => [
-            self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-            self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-            self::CODE_SPECIAL_PRIZE => 1,
-        ]],
-        7 => ['start' => '2024-11-11', 'end' => '2024-11-17', 'date' => '2024-11-25', 'prizes' => [
-            self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-            self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-            self::CODE_SPECIAL_PRIZE => 1,
-        ]],
-        8 => ['start' => '2024-11-18', 'end' => '2024-11-24', 'date' => '2024-12-02', 'prizes' => [
-            self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-            self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-            self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-            self::CODE_SPECIAL_PRIZE => 1,
-        ]],
-        9 => ['start' => '2024-10-01', 'end' => '2024-10-27', 'date' => '2024-11-04', 'prizes' => [
-            self::CODE_CERTIFICATE_MVIDEO_250000 => 1,
-        ]],
-        10 => ['start' => '2024-10-28', 'end' => '2024-11-24', 'date' => '2024-12-02', 'prizes' => [
-            self::CODE_CERTIFICATE_MVIDEO_250000 => 1,
-        ]],
+        1 => [
+            'buy' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-10-06 23:59:59'],
+            'registration' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-10-13 23:59:59'],
+            'date' => '2024-10-16',
+            'prizes' => [
+                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
+                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
+                self::CODE_SPECIAL_PRIZE => 1,
+            ]
+        ],
+        2 => [
+            'buy' => ['start' => '2024-10-07 00:00:00', 'end' => '2024-10-13 23:59:59'],
+            'registration' => ['start' => '2024-10-07 00:00:00', 'end' => '2024-10-20 23:59:59'],
+            'date' => '2024-10-23',
+            'prizes' => [
+                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
+                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
+                self::CODE_SPECIAL_PRIZE => 1,
+            ]
+        ],
+        3 => [
+            'buy' => ['start' => '2024-10-14 00:00:00', 'end' => '2024-10-20 23:59:59'],
+            'registration' => ['start' => '2024-10-14 00:00:00', 'end' => '2024-10-27 23:59:59'],
+            'date' => '2024-10-30',
+            'prizes' => [
+                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
+                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
+                self::CODE_SPECIAL_PRIZE => 1,
+            ]
+        ],
+        4 => [
+            'buy' => ['start' => '2024-10-21 00:00:00', 'end' => '2024-10-27 23:59:59'],
+            'registration' => ['start' => '2024-10-21 00:00:00', 'end' => '2024-11-03 23:59:59'],
+            'date' => '2024-11-06',
+            'prizes' => [
+                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
+                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
+                self::CODE_SPECIAL_PRIZE => 1,
+            ]
+        ],
+        5 => [
+            'buy' => ['start' => '2024-10-28 00:00:00', 'end' => '2024-11-03 23:59:59'],
+            'registration' => ['start' => '2024-10-28 00:00:00', 'end' => '2024-11-10 23:59:59'],
+            'date' => '2024-11-13',
+            'prizes' => [
+                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
+                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
+                self::CODE_SPECIAL_PRIZE => 1,
+            ]
+        ],
+        6 => [
+            'buy' => ['start' => '2024-11-04 00:00:00', 'end' => '2024-11-10 23:59:59'],
+            'registration' => ['start' => '2024-11-04 00:00:00', 'end' => '2024-11-17 23:59:59'],
+            'date' => '2024-11-20',
+            'prizes' => [
+                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
+                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
+                self::CODE_SPECIAL_PRIZE => 1,
+            ]
+        ],
+        7 => [
+            'buy' => ['start' => '2024-11-11 00:00:00', 'end' => '2024-11-17 23:59:59'],
+            'registration' => ['start' => '2024-11-11 00:00:00', 'end' => '2024-11-24 23:59:59'],
+            'date' => '2024-11-27',
+            'prizes' => [
+                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
+                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
+                self::CODE_SPECIAL_PRIZE => 1,
+            ]
+        ],
+        8 => [
+            'buy' => ['start' => '2024-11-18 00:00:00', 'end' => '2024-11-24 23:59:59'],
+            'registration' => ['start' => '2024-11-18 00:00:00', 'end' => '2024-12-01 23:59:59'],
+            'date' => '2024-12-04',
+            'prizes' => [
+                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
+                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
+                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
+                self::CODE_SPECIAL_PRIZE => 1,
+            ]
+        ],
+        9 => [
+            'buy' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-10-27 23:59:59'],
+            'registration' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-11-03 23:59:59'],
+            'date' => '2024-11-06',
+            'prizes' => [self::CODE_CERTIFICATE_MVIDEO_250000 => 1]
+        ],
+        10 => [
+            'buy' => ['start' => '2024-10-28 00:00:00', 'end' => '2024-11-24 23:59:59'],
+            'registration' => ['start' => '2024-10-28 00:00:00', 'end' => '2024-12-01 23:59:59'],
+            'date' => '2024-12-04',
+            'prizes' => [self::CODE_CERTIFICATE_MVIDEO_250000 => 1]
+        ],
     ];
 
     public const CODE_MAIN_PRIZE = 'main_prize_500000';
     public const MAIN_PRIZE = ['name' => 'Главный приз.', 'amount' => 500000];
-    public const MAIN_STAGE = ['start' => '2024-10-01', 'end' => '2024-11-24', 'date' => '2024-12-05'];
+    public const MAIN_STAGE = [
+        'buy' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-11-24 23:59:59'],
+        'registration' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-12-01 23:59:59'],
+        'date' => '2024-12-05'
+    ];
 
     public const CODE_GAME_PRIZE = 'game_prize_20000';
     public const GAME_PRIZE = ['name' => 'Годовой запас «Delicados».', 'amount' => 20971.25];
@@ -206,9 +256,10 @@ class PrizeDistribution extends Prize
     public static function periodicalDistribution(): ?array
     {
         $currentStages = [];
-//        $currentStages[] = self::STAGES[1]; //TODO Удалить
+
+        $date = date('Y-m-d');
         foreach (self::STAGES as $stage) {
-            if ($stage['date'] === date('Y-m-d')) {
+            if ($stage['date'] === $date) {
                 $currentStages[] = $stage;
             }
         }
@@ -217,20 +268,32 @@ class PrizeDistribution extends Prize
             return null;
         }
         foreach ($currentStages as $currentStage) {
-            // Проверка наличия ранее выданных призов для текущей стадии (Т.е. розыгрыш уже проводился)
-            if (Prize::find()->where(['stage' => $currentStage['date']])->count() > 0) {
-                continue;
-            }
-            // Запрос для получения всех чеков учавствующих в текущем розыгрыше
             $winners = [];
             foreach ($currentStage['prizes'] as $prizeCode => $countPrizes) {
-                $receiptsQuery = self::getReceiptsForRaffleQuery($currentStage)
-                    ->select(['receipt.id', 'receipt.profile_id', 'receipt_product.pattern_id'])
+                $numberPrizesAlreadyDrawn = Prize::find()->where(['code' => $prizeCode, 'stage' => $currentStage['date']])->count();
+                if (empty($numberPrizesAlreadyDrawn)) {
+                    $numberPrizesAlreadyDrawn = 0;
+                }
+                $countPrizes = $countPrizes - $numberPrizesAlreadyDrawn;
+                if ($countPrizes <= 0) {
+                    continue;
+                }
+                $category = match ($prizeCode) {
+                    self::CODE_CERTIFICATE_MAGNIT_1000,
+                    self::CODE_CERTIFICATE_MAGNIT_2000,
+                    self::CODE_CERTIFICATE_MVIDEO_3500,
+                    self::CODE_CERTIFICATE_MVIDEO_15000 => self::CATEGORY_WEEK,
+                    self::CODE_CERTIFICATE_MVIDEO_250000 => self::CATEGORY_MONTH,
+                    self::CODE_SPECIAL_PRIZE => self::CATEGORY_SPEC,
+                };
+
+                $receiptsQuery = self::getReceiptsForMonthWeekRaffleQuery($currentStage, $category)
+                    ->select(['t.id', 't.profile_id', 'receipt_product.pattern_id'])
                     ->distinct()
                     ->joinWith('products')
                     ->leftJoin('receipt_pattern', 'receipt_product.pattern_id = receipt_pattern.id');
                 if ($prizeCode === self::CODE_SPECIAL_PRIZE) {
-                    // Органичиваем чеки только с товарами для специального розыгрыша
+                    // Ограничиваем чеки только с товарами для специального розыгрыша
                     $receiptsQuery = $receiptsQuery
                         ->andWhere(['receipt_pattern.group' => self::PATTERN_GROUP_DELICADOS_SPECIAL]);
                 } else {
@@ -241,14 +304,6 @@ class PrizeDistribution extends Prize
                 }
                 $receipts = $receiptsQuery->all();
 
-                $category = match ($prizeCode) {
-                    self::CODE_CERTIFICATE_MAGNIT_1000,
-                    self::CODE_CERTIFICATE_MAGNIT_2000,
-                    self::CODE_CERTIFICATE_MVIDEO_3500,
-                    self::CODE_CERTIFICATE_MVIDEO_15000 => self::CATEGORY_WEEK,
-                    self::CODE_CERTIFICATE_MVIDEO_250000 => self::CATEGORY_MONTH,
-                    self::CODE_SPECIAL_PRIZE => self::CATEGORY_SPEC,
-                };
                 //Определяем чеки для выдачи призов, пока не закончатся призы для текущей стадии
                 while ($countPrizes > 0) {
                     if (empty($receipts)) {
@@ -265,7 +320,6 @@ class PrizeDistribution extends Prize
                         ->andWhere(['!=', 'category', self::CATEGORY_GUARANTEED])
                         ->exists();
 
-//                    var_dump($receiptExist->createCommand()->rawSql);exit();
                     if ($receiptExist) {
                         unset($receipts[$receiptRandomNumber]);
                         continue;
@@ -284,7 +338,7 @@ class PrizeDistribution extends Prize
                             self::CODE_CERTIFICATE_MVIDEO_15000,
                             self::CODE_CERTIFICATE_MVIDEO_250000
                         ]])->exists(),
-                        self::CODE_SPECIAL_PRIZE => $profileExistQuery->andWhere(['code' => self::CODE_SPECIAL_PRIZE])->count() >= 2,
+                        self::CODE_SPECIAL_PRIZE => $profileExistQuery->andWhere(['code' => self::CODE_SPECIAL_PRIZE])->exists(),
                     };
                     if ($profileExist) {
                         unset($receipts[$receiptRandomNumber]);
@@ -308,84 +362,28 @@ class PrizeDistribution extends Prize
                     $receipts = array_values($receipts);
                     $countPrizes--;
                 }
-
             }
-
-            return $winners;
         }
-        return null;
+        return $winners;
     }
 
     /**
      * @param int $count
-     * @return PrizeDistribution|null
+     * @return \yii\db\ActiveQuery|null
      * @throws \yii\db\Exception
      */
-    public static function mainPrizeRaffle(int $count = 10): ?PrizeDistribution
+    public static function getReceiptForMainRaffleQuery(): ?\yii\db\ActiveQuery
     {
-        // Проверка счётчика рекурсий. Если срабатывает, то что-то не так с розыгрышем
-        if ($count <= 0) {
-            return null;
-        }
-        // Проверка даты розыгрыша на сегодня
-        if (self::MAIN_STAGE['date'] != date('Y-m-d')) {
-            return null;
-        }
-        // Проверка на прошедший розыгрыш
-        if (Prize::find()->where(['code' => self::CODE_MAIN_PRIZE])->count() > 0) {
-            return null;
-        }
-
-        $receipts = self::getReceiptsForRaffleQuery(self::MAIN_STAGE, true)->all();
-        $receiptRandomNumber = rand(0, count($receipts) - 1);
-        $receipt = $receipts[$receiptRandomNumber];
-        // Проверяем, нет ли уже выданного приза для этого чека или профиля
-        $exist = self::find()->where(['receipt_id' => $receipt->id])->exists() || self::find()->where(['profile_id' => $receipt->profile_id])->exists();
-        if ($exist) {
-            // Если приз уже выдан, то запускаем рекурсию
-            self::mainPrizeRaffle($count - 1);
-        }
-
-        return self::savePrize(
-            $receipt->profile_id,
-            $receipt->id,
-            self::CATEGORY_MAIN,
-            self::TYPE_MAIN_PRIZE,
-            self::CODE_MAIN_PRIZE,
-            Json::encode(self::MAIN_PRIZE),
-            self::MAIN_STAGE['date']
-        );
+        return self::getQueryReceiptForRaffle(self::MAIN_STAGE, Prize::CATEGORY_MAIN);
     }
 
     public static function gamePrizeRaffle()
     {
-        if (self::MAIN_STAGE['date'] != date('Y-m-d')) {
-            return null;
-        }
-
-        if (Prize::find()->where(['code' => self::CODE_GAME_PRIZE])->count() > 0) {
-            return null;
-        }
-
-        $correctPlayers = Game::find()
-            ->select(['profile_id', 'count(question_number) count_questions', 'sum(is_correct_answer) correct_answers'])
-            ->where(['>=', 'count_questions', 30])
-            ->andWhere(['>=', 'correct_answers', 30])
-            ->groupBy(['profile_id'])
-            ->all();
-        $correctPlayers = ArrayHelper::getColumn($correctPlayers, 'profile_id');
-        $playerRandom = rand(0, count($correctPlayers) - 1);
-        $profileId = $correctPlayers[$playerRandom];
-
-        return self::savePrize(
-            $profileId,
-            null,
-            self::CATEGORY_GAME,
-            self::TYPE_GAME_PRIZE,
-            self::CODE_GAME_PRIZE,
-            Json::encode(self::GAME_PRIZE),
-            self::MAIN_STAGE['date']
-        );
+        $subQuery = Game::find()
+            ->select(['profile_id'])
+            ->having(['>=', 'SUM(is_correct_answer)', 30])
+            ->groupBy(['profile_id']);
+        return Profile::find()->andWhere(['id' => $subQuery]);
     }
 
     private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null)
@@ -408,23 +406,41 @@ class PrizeDistribution extends Prize
     /**
      * @param array $stage
      * @param bool $withoutOldPrizes Без учёта полученных призов
+     * @param string $alias
      * @return \yii\db\ActiveQuery
      */
-    private static function getReceiptsForRaffleQuery(array $stage, bool $withoutOldPrizes = false)
+    private static function getReceiptsForMonthWeekRaffleQuery(array $stage, string $categoryPrize, string $alias = 't')
     {
-        $query = Receipt::find()
-            ->where(['between', 'receipt.created_at', $stage['start'], $stage['end']])
-            ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED]);
-        if (!$withoutOldPrizes) {
-            $oldPrizes = Prize::find()->where(['!=', 'prize.category', self::CATEGORY_GUARANTEED])->all();
+        $query = self::getQueryReceiptForRaffle($stage, $categoryPrize, $alias);
+        $weeklyMonthly = [self::CATEGORY_WEEK, self::CATEGORY_MONTH];
+        if (in_array($categoryPrize, $weeklyMonthly) || $categoryPrize == self::CATEGORY_SPEC) {
+            if (in_array($categoryPrize, $weeklyMonthly)) {
+                $oldPrizes = Prize::find()->where(['prize.category' => $weeklyMonthly])->all();
+            } else {
+                $oldPrizes = Prize::find()->where(['prize.category' => self::CATEGORY_SPEC])->all();
+            }
             if (count($oldPrizes) > 0) {
                 $oldWinnersPersons = ArrayHelper::getColumn($oldPrizes, 'profile_id');
                 if (count($oldWinnersPersons) > 0) {
                     $oldWinnersPersons = array_unique($oldWinnersPersons);
-                    $query->andWhere(['not in', 'receipt.profile_id', $oldWinnersPersons]);
+                    $query->andWhere(['not in', $alias . '.profile_id', $oldWinnersPersons]);
                 }
             }
         }
         return $query;
+    }
+
+    /**
+     * @param array $stage
+     * @param string $categoryPrize
+     * @param string $alias
+     * @return \yii\db\ActiveQuery
+     */
+    private static function getQueryReceiptForRaffle(array $stage, string $categoryPrize, string $alias = 't')
+    {
+        return Receipt::find()->alias($alias)
+            ->andWhere(['between', $alias . '.buy_at', $stage['buy']['start'], $stage['buy']['end']])
+            ->andWhere(['between', $alias . '.created_at', $stage['registration']['start'], $stage['registration']['end']])
+            ->andWhere([$alias . '.status' => Receipt::STATUS_APPROVED]);
     }
 }
