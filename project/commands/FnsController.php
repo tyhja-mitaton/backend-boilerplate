@@ -91,11 +91,15 @@ class FnsController extends Controller
     public function actionCheckReceipts()
     {
         $receipts = Receipt::find()->andWhere('qr IS NOT NULL')->all();
+        $total = count($receipts);
+        $i = 0;
         foreach ($receipts as $receipt) {
             $receiptOne = $receipt->getFnsClassName()::findOne($receipt->id);
             $receiptOne->check();
-            var_dump($receiptOne->id);
+            echo "\r{$i}/{$total}   {$receipt->id}                                                     ";
+            $i++;
         }
+        echo "\n";
     }
 
     public function actionIdentifyCities()

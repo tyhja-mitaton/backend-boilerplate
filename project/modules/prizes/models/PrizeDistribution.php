@@ -182,8 +182,15 @@ class PrizeDistribution extends Prize
     public const CODE_GAME_PRIZE = 'game_prize_20000';
     public const GAME_PRIZE = ['name' => 'Годовой запас «Delicados».', 'amount' => 20971.25];
 
-    private const PATTERN_GROUP_DELICADOS = 9;
-    private const PATTERN_GROUP_DELICADOS_SPECIAL = 10;
+    /**
+     * 1 => "Delicados Чипсы кукурузные «начос» со вкусом сыра",
+     * 2 => "Delicados Чипсы кукурузные «начос» с кусочками оливок и паприкой",
+     * 3 => "Delicados Чипсы кукурузные «начос» со вкусом «Пикантная сальса» с кусочками перца чили халапеньо",
+     * 4 => "Delicados Чипсы кукурузные «начос» со вкусом «Лобстер» с кусочками оливок",
+     * 5 => "Delicados Чипсы кукурузные «начос» оригинальные",
+     */
+    private const PATTERNS_GROUP_DELICADOS = [1,2,3,4,5];
+    private const PATTERNS_GROUP_DELICADOS_SPECIAL = [3,4];
 
     /**
      * @param int $profile_id
@@ -295,12 +302,10 @@ class PrizeDistribution extends Prize
                 if ($prizeCode === self::CODE_SPECIAL_PRIZE) {
                     // Ограничиваем чеки только с товарами для специального розыгрыша
                     $receiptsQuery = $receiptsQuery
-                        ->andWhere(['receipt_pattern.group' => self::PATTERN_GROUP_DELICADOS_SPECIAL]);
+                        ->andWhere(['receipt_pattern.group' => self::PATTERNS_GROUP_DELICADOS_SPECIAL]);
                 } else {
-                    $receiptsQuery = $receiptsQuery->andWhere(['receipt_pattern.group' => [
-                        self::PATTERN_GROUP_DELICADOS,
-                        self::PATTERN_GROUP_DELICADOS_SPECIAL
-                    ]]);
+                    $receiptsQuery = $receiptsQuery
+                        ->andWhere(['receipt_pattern.group' => self::PATTERNS_GROUP_DELICADOS]);
                 }
                 $receipts = $receiptsQuery->all();
 

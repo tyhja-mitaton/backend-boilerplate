@@ -51,7 +51,7 @@ class ManageController extends CRUDController
     public function actionPeriodicalDistribution()
     {
         if (empty(PrizeDistribution::periodicalDistribution())) {
-            \Yii::$app->session->setFlash('error', 'Произошла ошибк, либо дата распределения призов еще не наступила.');
+            \Yii::$app->session->setFlash('error', 'Произошла ошибка, либо дата распределения призов еще не наступила.');
         }
         return $this->redirect(\Yii::$app->request->referrer);
     }
