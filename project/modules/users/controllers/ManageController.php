@@ -313,19 +313,19 @@ class ManageController extends CRUDController
                 if (strripos($col, 'неделя') !== false) {
                     $count = 0;
                     if ($weekStart) {
-                        $count = Yii::$app->cache->get($name . "_" . $col);
+                        $count = Yii::$app->fileCache->get($name . "_" . $col);
                         if (empty($count)) {
                             $count = $function($weekStart, $weekFinish);
-                            Yii::$app->cache->set($name . $col, $count, 1800);
+                            Yii::$app->fileCache->set($name . $col, $count, 1800);
                         }
                     }
                     $row[$i] = $count;
                     $weekStart = false;
                 } elseif (strripos($col, 'Итого') !== false) {
-                    $count = Yii::$app->cache->get($name . "_" . $col);
+                    $count = Yii::$app->fileCache->get($name . "_" . $col);
                     if (empty($count)) {
                         $count = $function($itogStart, $itogFinish);
-                        Yii::$app->cache->set($name . $col, $count, 1800);
+                        Yii::$app->fileCache->set($name . $col, $count, 1800);
                     }
                     $row[$i] = $count;
                 } elseif (date('Y-m-d', strtotime($col)) < date('Y-m-d')) {
@@ -339,10 +339,10 @@ class ManageController extends CRUDController
                         $weekStart = $start;
                     }
                     $weekFinish = $finish;
-                    $count = Yii::$app->cache->get($name . "_" . $col);
+                    $count = Yii::$app->fileCache->get($name . "_" . $col);
                     if (empty($count)) {
                         $count = $function($start, $finish);
-                        Yii::$app->cache->set($name . $col, $count, 1800);
+                        Yii::$app->fileCache->set($name . $col, $count, 1800);
                     }
                     $row[$i] = $count;
                 } else {

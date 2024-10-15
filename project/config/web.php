@@ -35,6 +35,9 @@ $config = [
         'cache' => [
             'class' => DbCache::class,
         ],
+        'fileCache' => [
+            'class' => 'yii\caching\FileCache',
+        ],
         'user' => [
             'identityClass' => User::class,
             'enableAutoLogin' => true,
