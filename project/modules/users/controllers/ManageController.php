@@ -289,6 +289,9 @@ class ManageController extends CRUDController
             }
 
             fclose($fp);
+            $lastGen->value = date('Y-m-d');
+            $lastGen->save();
+
         } catch (Exception $e) {
             print_r("<pre>" . $e->getMessage() . "</pre>");
             print_r("<pre>" . $e->getTraceAsString() . "</pre>");
