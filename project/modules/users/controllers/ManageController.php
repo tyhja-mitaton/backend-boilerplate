@@ -105,7 +105,7 @@ class ManageController extends CRUDController
                     ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED])
                     ->groupBy('profile.id')->count();
             }), ';');
-            fputcsv($fp, $this->row('ВСЕГО Уникальные участники всей акции (зарегистрировались, но не загрузили чек)', static function ($start, $finish) {
+            fputcsv($fp, $this->row('ВСЕГО Уникальные участники всей акции', static function ($start, $finish) {
                 return Profile::find()
                     ->where(['between', 'profile.created_at', $start, $finish])
                     ->groupBy('profile.id')->count();
