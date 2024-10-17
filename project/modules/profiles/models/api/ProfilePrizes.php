@@ -23,7 +23,7 @@ class ProfilePrizes extends PrizeIndex
             'type' => 'type',
             'push' => 'push',
             'prize_link' => function () {
-                return $this->getDownloadUrl();
+                return $this->file ? $this->getCertificateUrl() : '';
             },
         ];
     }
