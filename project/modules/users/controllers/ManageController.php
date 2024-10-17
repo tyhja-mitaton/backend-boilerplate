@@ -3,20 +3,12 @@
 namespace app\modules\users\controllers;
 
 use app\components\CRUDController;
-use app\components\interfaces\ReceiptRegionInterface;
 use app\components\Report;
 use app\models\SystemParametr;
-use app\modules\game\models\Game;
-use app\modules\prizes\models\Prize;
-use app\modules\profiles\models\Profile;
-use app\modules\receipts\models\Receipt;
-use app\modules\receipts\models\ReceiptPattern;
-use app\modules\receipts\models\ReceiptProduct;
 use app\modules\users\models\User;
 use app\modules\users\models\UserCreate;
 use app\modules\users\models\UserIndex;
 use app\modules\users\models\UserUpdate;
-use Exception;
 use Yii;
 use yii\web\Response;
 
