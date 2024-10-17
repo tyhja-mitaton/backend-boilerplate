@@ -207,6 +207,7 @@ class PrizeDistribution extends Prize
 
         $countPrizes = self::find()
             ->where(['type' => self::TYPE_DIGITAL])
+            ->andWhere(['!=', 'prize.status', self::STATUS_REJECTED])
             ->count();
         if ($countPrizes >= self::MAX_DIGITAL_PRIZES) {
             return null;
@@ -214,6 +215,7 @@ class PrizeDistribution extends Prize
 
         $countReceiptPrizes = self::find()
             ->where(['receipt_id' => $receipt_id, 'type' => self::TYPE_DIGITAL])
+            ->andWhere(['!=', 'prize.status', self::STATUS_REJECTED])
             ->count();
         if ($countReceiptPrizes > 0) {
             return null;
@@ -221,6 +223,7 @@ class PrizeDistribution extends Prize
 
         $profilePrizes = self::find()
             ->where(['profile_id' => $profile_id, 'type' => self::TYPE_DIGITAL])
+            ->andWhere(['!=', 'prize.status', self::STATUS_REJECTED])
             ->all();
         if (count($profilePrizes) >= self::MAX_DIGITAL_PRIZES_FOR_PROFILE) {
             return null;
@@ -277,7 +280,10 @@ class PrizeDistribution extends Prize
         foreach ($currentStages as $currentStage) {
             $winners = [];
             foreach ($currentStage['prizes'] as $prizeCode => $countPrizes) {
-                $numberPrizesAlreadyDrawn = Prize::find()->where(['code' => $prizeCode, 'stage' => $currentStage['date']])->count();
+                $numberPrizesAlreadyDrawn = Prize::find()
+                    ->where(['code' => $prizeCode, 'stage' => $currentStage['date']])
+                    ->andWhere(['!=', 'status', self::STATUS_REJECTED])
+                    ->count();
                 if (empty($numberPrizesAlreadyDrawn)) {
                     $numberPrizesAlreadyDrawn = 0;
                 }
@@ -323,6 +329,7 @@ class PrizeDistribution extends Prize
                     $receiptExist = self::find()
                         ->where(['receipt_id' => $receipt->id])
                         ->andWhere(['!=', 'category', self::CATEGORY_GUARANTEED])
+                        ->andWhere(['!=', 'status', self::STATUS_REJECTED])
                         ->exists();
 
                     if ($receiptExist) {
@@ -330,7 +337,8 @@ class PrizeDistribution extends Prize
                         continue;
                     }
                     $profileExistQuery = self::find()
-                        ->where(['profile_id' => $receipt->profile_id]);
+                        ->where(['profile_id' => $receipt->profile_id])
+                        ->andWhere(['!=', 'status', self::STATUS_REJECTED]);
                     $profileExist = match ($prizeCode) {
                         self::CODE_CERTIFICATE_MAGNIT_1000,
                         self::CODE_CERTIFICATE_MAGNIT_2000,
@@ -420,9 +428,13 @@ class PrizeDistribution extends Prize
         $weeklyMonthly = [self::CATEGORY_WEEK, self::CATEGORY_MONTH];
         if (in_array($categoryPrize, $weeklyMonthly) || $categoryPrize == self::CATEGORY_SPEC) {
             if (in_array($categoryPrize, $weeklyMonthly)) {
-                $oldPrizes = Prize::find()->where(['prize.category' => $weeklyMonthly])->all();
+                $oldPrizes = Prize::find()->where(['prize.category' => $weeklyMonthly])
+                    ->andWhere(['!=', 'prize.status', Prize::STATUS_REJECTED])
+                    ->all();
             } else {
-                $oldPrizes = Prize::find()->where(['prize.category' => self::CATEGORY_SPEC])->all();
+                $oldPrizes = Prize::find()->where(['prize.category' => self::CATEGORY_SPEC])
+                    ->andWhere(['!=', 'prize.status', Prize::STATUS_REJECTED])
+                    ->all();
             }
             if (count($oldPrizes) > 0) {
                 $oldWinnersPersons = ArrayHelper::getColumn($oldPrizes, 'profile_id');
