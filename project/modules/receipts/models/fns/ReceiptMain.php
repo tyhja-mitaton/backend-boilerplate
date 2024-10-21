@@ -350,9 +350,10 @@ abstract class ReceiptMain extends Receipt
             $postalCode = explode(',', $address)[0] ?? '';
             if (is_numeric($postalCode) && @strlen($postalCode) == 6) {
                 $dadataData = Yii::$app->dadata->client->suggest('postal_unit', $postalCode);
+                $address = trim(str_replace($postalCode . ',', '', $address));
             }
             // Если не удалось - пытаемся получить данные по адресу
-            if (empty($city)) {
+            if (!isset($dadataData[0]['data']['city_with_type'])) {
                 $dadataData = Yii::$app->dadata->client->suggest('address', $address);
             }
         } else {

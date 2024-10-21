@@ -46,8 +46,10 @@
                     ['label' => 'Чеки ', 'icon' => 'receipt', 'url' => ['/receipts/manage']],
                     ['label' => 'Призы', 'icon' => 'gift', 'url' => ['/prizes/manage']],
                     ['label' => 'Отчёты', 'icon' => 'table', 'items' => [
-                        ['label' => 'Главный', 'icon' => 'download', 'url' => ['/users/manage/main-report']],
-                        ['label' => 'Регионы', 'icon' => 'download', 'url' => ['/users/manage/region-report']],
+                        ['label' => 'Сгенерировать Главный', 'icon' => 'download', 'url' => ['/users/manage/main-report']],
+                        ['label' => 'Сгенерировать Регионы', 'icon' => 'download', 'url' => ['/users/manage/region-report']],
+                        ['label' => 'Скачать Главный', 'icon' => 'download', 'url' => ['/users/manage/download-report']],
+                        ['label' => 'Скачать Регионы', 'icon' => 'download', 'url' => ['/users/manage/download-report', 'reportName' => 'region_report']],
                     ]],
                     ['label' => 'ОС', 'icon' => 'comments', 'url' => ['/feedbacks/manage']],
                     ['label' => 'Система', 'header' => true],
