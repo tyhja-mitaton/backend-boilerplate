@@ -2,18 +2,15 @@
 
 use app\extensions\dicr\fns\openapi\FNSClientProxy;
 use app\components\Dadata;
-use app\components\extensions\Image;
-use app\extensions\dicr\fns\openapi\FNSClient;
 use Lcobucci\Clock\SystemClock;
 use Lcobucci\JWT\Validation\Constraint\LooseValidAt;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use sizeg\jwt\Jwt;
 use sizeg\jwt\JwtKey;
 use sizeg\jwt\JwtSigner;
-use yii\mutex\MysqlMutex;
-use yii\queue\db\Queue;
-use yii\queue\LogBehavior;
 use yii\rbac\DbManager;
+
+$redis = require(__DIR__ . '/redis.php');
 
 return [
     'authManager' => [
@@ -46,14 +43,13 @@ return [
         ],
     ],
     'queue' => [
-        'class' => Queue::class,
-        'db' => 'db', // DB connection component or its config
-        'tableName' => '{{%queue}}', // Table name
-        'channel' => 'yii', // Queue channel key
-        'as log' => LogBehavior::class,
-        'mutex' => MysqlMutex::class, // Mutex used to sync queries,
-        'ttr' => (60 * 60) * 3, // Максимальное время выполнения задания 3 часа
-        'attempts' => 3, // Максимальное кол-во попыток
+        'class' => yii\queue\redis\Queue::class,
+        'as log' => yii\queue\LogBehavior::class,
+        'ttr' => 120,
+        'attempts' => 3,
+        'as error' => [
+            'class' => app\components\queue\ErrorBehavior::class,
+        ],
     ],
     'urlManager' => [
         'enablePrettyUrl' => true,
@@ -65,4 +61,5 @@ return [
         'class' => Dadata::class,
         'token' => getenv('DADATA_TOKEN'),
     ],
+    'redis' => $redis,
 ];

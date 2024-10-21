@@ -35,3 +35,4 @@ tests/_support/_generated
 /docker/nginx/logs/*
 .env
 /html/adminer.php
+/vendor/

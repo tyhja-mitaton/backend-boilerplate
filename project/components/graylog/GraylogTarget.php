@@ -1,0 +1,212 @@
+<?php
+namespace app\components\graylog;
+
+use Exception;
+use Psr\Log\LogLevel;
+use Yii;
+use yii\helpers\ArrayHelper;
+use yii\helpers\VarDumper;
+use yii\log\Logger;
+use yii\log\Target;
+use app\components\graylog\jobs\GraylogJob;
+
+class GraylogTarget extends Target
+{
+
+    /**
+     * @var array default additional fields
+     */
+    public $additionalFields = [];
+
+    /**
+     * @var boolean whether to add authenticated user username to additional fields
+     */
+    public $addUsername = false;
+
+    /**
+     * @var boolean whether to log context/ Add
+     */
+    public $shouldLogContext = true;
+
+    /** @var null|string */
+    public $host = null;
+
+
+    /**
+     * @inheritdoc
+     */
+    public function collect($messages, $final)
+    {
+        $this->messages = array_merge($this->messages, static::filterMessages($messages, $this->getLevels(), $this->categories, $this->except));
+        $count = count($this->messages);
+        if ($count > 0 && ($final || $this->exportInterval > 0 && $count >= $this->exportInterval)) {
+            if (($context = $this->getContextMessage()) !== '' && $this->shouldLogContext) {
+                $this->messages[] = [$context, Logger::LEVEL_INFO, 'application', YII_BEGIN_TIME, [], 0];
+            }
+            $oldExportInterval = $this->exportInterval;
+            $this->exportInterval = 0;
+            $this->export();
+            $this->exportInterval = $oldExportInterval;
+
+            $this->messages = [];
+        }
+    }
+
+
+
+    public function export()
+    {
+        foreach ($this->messages as $message) {
+            list($text, $level, $category, $timestamp) = $message;
+            $targetMessage = new GraylogMessage($this->mapLogLevel($level), $category, $timestamp);
+            if (is_string($text)) {
+                $targetMessage->setShortMessage($text);
+            } elseif ($text instanceof Exception) {
+                $this->fillMessageWithExceptionData($targetMessage, $text);
+            } else {
+                $this->fillMessageWithArrayData($targetMessage, $text);
+            }
+
+            if (isset($message[4]) && is_array($message[4])) {
+                $this->fillMessageWithStackTrace($targetMessage, $message[4]);
+            }
+            if (($this->addUsername) && (Yii::$app->has('user')) && ($user = Yii::$app->get('user')) && ($identity = $user->getIdentity(false))) {
+                $targetMessage->setAdditional('username', $identity->username);
+            }
+            if ($this->additionalFields && is_array($this->additionalFields)) {
+                $this->fillMessageWithAdditionalFields($targetMessage, $this->additionalFields);
+            }
+
+            $this->pushQueue($targetMessage);
+        }
+    }
+
+
+    /**
+     * @param $yiiLevel
+     * @return mixed
+     * @throws Exception
+     */
+    private function mapLogLevel($yiiLevel)
+    {
+        return ArrayHelper::getValue([
+            Logger::LEVEL_TRACE => LogLevel::DEBUG,
+            Logger::LEVEL_PROFILE => LogLevel::DEBUG,
+            Logger::LEVEL_PROFILE_BEGIN => LogLevel::DEBUG,
+            Logger::LEVEL_PROFILE_END => LogLevel::DEBUG,
+            Logger::LEVEL_INFO => LogLevel::INFO,
+            Logger::LEVEL_WARNING => LogLevel::WARNING,
+            Logger::LEVEL_ERROR => LogLevel::ERROR,
+        ], $yiiLevel, LogLevel::INFO);
+    }
+
+    /**
+     * @param GraylogMessage $message
+     * @param Exception $exception
+     * @return void
+     */
+    private function fillMessageWithExceptionData(GraylogMessage $message, Exception $exception): void
+    {
+        $message->setShortMessage('Exception ' . get_class($exception) . ': ' . $exception->getMessage());
+        $message->setFullMessage((string)$exception);
+        $message->setLine($exception->getLine());
+        $message->setFile($exception->getFile());
+    }
+
+    /**
+     * @param GraylogMessage $message
+     * @param array $array
+     * @return void
+     */
+    private function fillMessageWithArrayData(GraylogMessage $message, array $array): void
+    {
+        $short = ArrayHelper::remove($array, 'short');
+        $full = ArrayHelper::remove($array, 'full');
+        $additional = ArrayHelper::remove($array, 'additional');
+
+        if ($short !== null) {
+            $message->setShortMessage($short);
+            $message->setFullMessage(VarDumper::dumpAsString($array));
+        } else {
+            $message->setShortMessage(VarDumper::dumpAsString($array));
+        }
+
+        if ($full !== null) {
+            $message->setFullMessage(VarDumper::dumpAsString($full));
+        }
+
+        if (is_array($additional)) {
+            foreach ($additional as $key => $val) {
+                if (is_string($key)) {
+                    if (!is_string($val)) {
+                        $val = VarDumper::dumpAsString($val);
+                    }
+                    $message->setAdditional($key, $val);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param GraylogMessage $message
+     * @param array $stacktrace
+     * @return void
+     */
+    private function fillMessageWithStackTrace(GraylogMessage $message, array $stacktrace): void
+    {
+        $traces = [];
+        foreach ($stacktrace as $index => $trace) {
+            $traces[] = "{$trace['file']}:{$trace['line']}";
+            if ($index === 0) {
+                $message->setFile($trace['file']);
+                $message->setLine($trace['line']);
+            }
+        }
+        $message->setAdditional('trace', implode("\n", $traces));
+    }
+
+    /**
+     * Add any additional fields the user specifies
+     * @param GraylogMessage $message
+     * @param array $additionalFields
+     * @return void
+     */
+    private function fillMessageWithAdditionalFields(GraylogMessage $message, array $additionalFields): void
+    {
+        foreach ($additionalFields as $key => $value) {
+            if (is_string($key) && !empty($key)) {
+                if (is_callable($value)) {
+                    $value = call_user_func($value, Yii::$app);
+                }
+                if (!is_string($value) && !empty($value)) {
+                    $value = VarDumper::dumpAsString($value);
+                }
+                if (empty($value)) {
+                    continue;
+                }
+                $message->setAdditional($key, $value);
+            }
+        }
+    }
+
+    /**
+     * @param GraylogMessage $message
+     * @return void
+     */
+    private function pushQueue(GraylogMessage $message): void
+    {
+        Yii::$app->queue->push(new GraylogJob([
+            'host' => $this->host,
+            'level' => $message->level,
+            'category' => $message->category,
+            'timestamp' => $message->timestamp,
+            'shortMessage' => $message->shortMessage,
+            'fullMessage' => $message->fullMessage,
+            'line' => $message->line,
+            'file' => $message->file,
+            'traces' => $message->traces,
+            'additionals' => $message->additionals,
+        ]));
+    }
+
+}
