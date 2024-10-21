@@ -56,5 +56,9 @@ return [
     'receiptFakeIdStart' => '120000',
     'telegram' => [
         'logBotToken' => getenv('TELEGRAM_LOG_BOT_TOKEN'),
+    ],
+    'graylog' => [
+        'host' => getenv('GRAYLOG_HOST'),
+        'port' => getenv('GRAYLOG_PORT')
     ]
 ];

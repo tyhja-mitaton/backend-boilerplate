@@ -1,5 +1,6 @@
 <?php
 
+use app\components\graylog\GraylogTarget;
 use app\components\oauth\MailRu;
 use app\components\oauth\VK;
 use app\components\oauth\Yandex;
@@ -55,10 +56,25 @@ $config = [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
                 [
+                    'class' => GraylogTarget::class,
+                    'levels' => ['error'],
+                ],
+                [
+                    'class' => GraylogTarget::class,
+                    'levels' => ['info'],
+                    'categories' => ['api', 'action'],
+                    'shouldLogContext' => false,
+                    'additionalFields' => [
+                        'user-ip' => function ($yii) {
+                            return ($yii instanceof \yii\console\Application) ? '' : $yii->request->userIP;
+                        },
+                    ],
+                ],
+                [
                     'class' => DbTarget::class,
                     'levels' => ['error', 'warning'],
                     'logTable' => '{{%system_log}}',
-                ],
+                ]
             ],
         ],
         'db' => $db,

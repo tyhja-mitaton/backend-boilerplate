@@ -33,7 +33,9 @@
         "yiisoft/yii2-authclient": "^2.2",
         "yiisoft/yii2-imagine": "^2.3",
         "hflabs/dadata": "^24.4",
-        "ext-fileinfo": "*"
+        "ext-fileinfo": "*",
+        "graylog2/gelf-php": "^2.0",
+        "yiisoft/yii2-redis": "~2.0.0"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
