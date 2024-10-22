@@ -207,9 +207,22 @@ class Report extends Component
             foreach ($geoTop as $geo) {
                 fputcsv($fp, $this->row($geo->city, static function ($start, $finish) use ($geo) {
                     return Receipt::find()
-                        ->where(['status' => Receipt::STATUS_APPROVED, 'city' => $geo->city])
+                        ->where(['status' => Receipt::STATUS_APPROVED])
+                        ->andWhere(['between', 'created_at', $start, $finish])
+                        ->andWhere(['city' => $geo->city])
+                        ->count();
+                }), ';');
+                fputcsv($fp, $this->row($geo->city . ' - %', static function ($start, $finish) use ($geo) {
+                    $countForCity = Receipt::find()
+                        ->where(['status' => Receipt::STATUS_APPROVED])
+                        ->andWhere(['between', 'created_at', $start, $finish])
+                        ->andWhere(['city' => $geo->city])
+                        ->count();
+                    $totalCount = Receipt::find()
+                        ->where(['status' => Receipt::STATUS_APPROVED])
                         ->andWhere(['between', 'created_at', $start, $finish])
                         ->count();
+                    return ($totalCount == 0 ? 0 : round($countForCity / $totalCount * 100)) . '%';
                 }), ';');
             }
 
@@ -226,13 +239,13 @@ class Report extends Component
             }
 
             fputcsv($fp, $this->row('ПРИЧИНА ОТКЛОНЕНИЯ'));
-            $receiptTopes = Receipt::find()->select(['reject_reason', 'count(*)'])
+            $rejectsTop = Receipt::find()->select(['reject_reason', 'count(*)'])
                 ->andWhere(['status' => Receipt::STATUS_REJECTED])
                 ->groupBy('reject_reason')->orderBy('count(*)')->limit(10)->all();
-            foreach ($receiptTopes as $receiptTope) {
-                fputcsv($fp, $this->row($receiptTope->reject_reason, static function ($start, $finish) use ($receiptTope) {
+            foreach ($rejectsTop as $rejectTop) {
+                fputcsv($fp, $this->row($rejectTop->reject_reason, static function ($start, $finish) use ($rejectTop) {
                     return Receipt::find()
-                        ->where(['reject_reason' => $receiptTope->reject_reason, 'status' => Receipt::STATUS_REJECTED])
+                        ->where(['reject_reason' => $rejectTop->reject_reason, 'status' => Receipt::STATUS_REJECTED])
                         ->andWhere(['between', 'created_at', $start, $finish])->count();
                 }), ';');
             }

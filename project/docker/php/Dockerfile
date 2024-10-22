@@ -43,5 +43,8 @@ RUN chown root:root /etc/cron.d/crontab
 RUN chmod 644 /etc/cron.d/crontab
 RUN /usr/bin/crontab /etc/cron.d/crontab
 
+COPY ./supervisor.conf /etc/supervisor/conf.d/project.conf
+RUN chown root:root /etc/supervisor/conf.d/project.conf
+RUN chmod 644 /etc/supervisor/conf.d/project.conf
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
