@@ -1,6 +1,5 @@
 <?php
 
-use app\components\graylog\GraylogTarget;
 use app\components\oauth\MailRu;
 use app\components\oauth\VK;
 use app\components\oauth\Yandex;
@@ -52,17 +51,33 @@ $config = [
             // send all mails to a file by default.
             'useFileTransport' => true,
         ],
+        'db' => $db,
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
                 [
-                    'class' => GraylogTarget::class,
-                    'levels' => ['error'],
+                    'class' => app\components\graylog\GraylogTarget::class,
+                    'levels' => ['error', 'warning', 'info'],
+                    'host' => getenv('GRAYLOG_NAME'),
+                    'shouldLogContext' => false,
+                    'except' => [
+                        'yii\queue\Queue',
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::open',
+                        'yii\filters\*',
+                        'yii\web\HttpException:401',
+                        'yii\web\HttpException:404',
+                        'yii\web\Session:*',
+                        'api',
+                        'action'
+                    ],
                 ],
                 [
-                    'class' => GraylogTarget::class,
+                    'class' => app\components\graylog\GraylogTarget::class,
                     'levels' => ['info'],
                     'categories' => ['api', 'action'],
+                    'host' => getenv('GRAYLOG_NAME'),
                     'shouldLogContext' => false,
                     'additionalFields' => [
                         'user-ip' => function ($yii) {
@@ -71,13 +86,22 @@ $config = [
                     ],
                 ],
                 [
-                    'class' => DbTarget::class,
+                    'class' => app\components\DbTarget::class,
                     'levels' => ['error', 'warning'],
                     'logTable' => '{{%system_log}}',
+                    'except' => [
+                        'yii\queue\Queue',
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::open',
+                        'yii\filters\*',
+                        'yii\web\HttpException:401',
+                        'yii\web\HttpException:404',
+                        'yii\web\Session:*'
+                    ],
                 ]
             ],
         ],
-        'db' => $db,
         'authClientCollection' => [
             'class' => Collection::class,
             'clients' => [
