@@ -3,6 +3,7 @@
 namespace app\modules\bots\controllers;
 
 use app\components\DeveloperTG;
+use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\MainApiController;
 use app\extensions\dicr\helper\ArrayHelper;
@@ -574,6 +575,42 @@ class TelegramController extends MainApiController
             }
         }
         $receipt->save(false);
+        if ($receipt->status == Receipt::STATUS_REJECTED) {
+            GrayLogger::action(
+                'Registration of checks - The check has already been registered',
+                '',
+                [
+                    'profile' => $profile->id,
+                    'receipt' => $receipt->id,
+                    'status_check' => $receipt->status,
+                    'reject_reason' => $receipt->reject_reason,
+                    'telegram_bot' => true
+                ]
+            );
+        } elseif ($receipt->status == Receipt::STATUS_APPROVED) {
+            GrayLogger::action(
+                'Registration of checks - The check has been successfully registered.',
+                '',
+                [
+                    'profile' => $profile->id,
+                    'receipt' => $receipt->id,
+                    'status_check' => $receipt->status,
+                    'telegram_bot' => true
+                ]
+            );
+        } else {
+            GrayLogger::action(
+                'Registration of checks - The check has been accepted for processing.',
+                '',
+                [
+                    'profile' => $profile->id,
+                    'receipt' => $receipt->id,
+                    'status_check' => $receipt->status,
+                    'reject_reason' => $receipt->reject_reason,
+                    'telegram_bot' => true
+                ]
+            );
+        }
         return $receipt;
     }
 

@@ -37,10 +37,50 @@ $config = [
         'log' => [
             'targets' => [
                 [
-                    'class' => DbTarget::class,
-                    'levels' => ['error', 'warning'],
-                    'logTable' => '{{%system_log}}'
+                    'class' => app\components\graylog\GraylogTarget::class,
+                    'levels' => ['error', 'warning', 'info'],
+                    'host' => getenv('GRAYLOG_NAME'),
+                    'shouldLogContext' => false,
+                    'except' => [
+                        'yii\queue\Queue',
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::open',
+                        'yii\filters\*',
+                        'yii\web\HttpException:401',
+                        'yii\web\HttpException:404',
+                        'yii\web\Session:*',
+                        'api',
+                        'action'
+                    ],
                 ],
+                [
+                    'class' => app\components\graylog\GraylogTarget::class,
+                    'levels' => ['info'],
+                    'categories' => ['api', 'action'],
+                    'host' => getenv('GRAYLOG_NAME'),
+                    'shouldLogContext' => false,
+                    'additionalFields' => [
+                        'user-ip' => function ($yii) {
+                            return ($yii instanceof \yii\console\Application) ? '' : $yii->request->userIP;
+                        },
+                    ],
+                ],
+                [
+                    'class' => yii\log\DbTarget::class,
+                    'levels' => ['error', 'warning'],
+                    'logTable' => '{{%system_log}}',
+                    'except' => [
+                        'yii\queue\Queue',
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::open',
+                        'yii\filters\*',
+                        'yii\web\HttpException:401',
+                        'yii\web\HttpException:404',
+                        'yii\web\Session:*'
+                    ],
+                ]
             ],
         ],
         'db' => $db,
