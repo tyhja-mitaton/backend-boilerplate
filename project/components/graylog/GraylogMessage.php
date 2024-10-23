@@ -26,11 +26,26 @@ class GraylogMessage
      * @param $facility
      * @param $timestamp
      */
-    public function __construct($level, $category, $timestamp)
+    public function __construct($config = [])
     {
-        $this->level = $level;
-        $this->category = $category;
-        $this->timestamp = $timestamp;
+        if (!empty($config)) {
+            \Yii::configure($this, $config);
+        }
+    }
+
+    public function toArray()
+    {
+        return [
+            'level' => $this->level,
+            'category' => $this->category,
+            'timestamp' => $this->timestamp,
+            'shortMessage' => $this->shortMessage,
+            'fullMessage' => $this->fullMessage,
+            'line' => $this->line,
+            'file' => $this->file,
+            'traces' => $this->traces,
+            'additionals' => $this->additionals,
+        ];
     }
 
     /**

@@ -37,8 +37,8 @@ class GrayLogger extends Component
             $category = $name;
         }
         if ($name === 'api') {
-            $getData = Yii::$app->request->get();
-            $postData = Yii::$app->request->post();
+            $getData = $_GET;
+            $postData = $_POST;
             $requestData = Yii::$app->request->getHeaders()->toArray();
             $module = Yii::$app->controller->module ? Yii::$app->controller->module->id : 'Нет модуля';
             $controller = Yii::$app->controller->id;
