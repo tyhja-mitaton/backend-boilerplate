@@ -269,7 +269,7 @@ class PrizeDistribution extends Prize
 
         $date = date('Y-m-d');
         foreach (self::STAGES as $stage) {
-            if ($stage['date'] === $date) {
+            if (strtotime($stage['date']) <= strtotime($date)) {
                 $currentStages[] = $stage;
             }
         }
@@ -368,7 +368,9 @@ class PrizeDistribution extends Prize
                         $type,
                         $prizeCode,
                         $data,
-                        $currentStage['date']
+                        $currentStage['date'],
+                        null,
+                        $currentStage['date'] . ' 00:00:00'
                     );
 
                     unset($receipts[$receiptRandomNumber]);
@@ -399,7 +401,7 @@ class PrizeDistribution extends Prize
         return Profile::find()->andWhere(['id' => $subQuery]);
     }
 
-    private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null)
+    private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null, $useTime = null)
     {
         $model = new self();
         $model->profile_id = $profileId;
@@ -410,6 +412,7 @@ class PrizeDistribution extends Prize
         $model->data = $data;
         $model->stage = $stageDate;
         $model->file = $link;
+        $model->use_at = $useTime;
         $model->created_at = MyHelper::now();
         $model->save(false);
 
