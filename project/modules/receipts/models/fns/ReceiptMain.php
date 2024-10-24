@@ -371,6 +371,10 @@ abstract class ReceiptMain extends Receipt
             $city = $dadataData[0]['data']['city_with_type'];
         } elseif (isset($dadataData['data']['city_with_type'])) {
             $city = $dadataData['data']['city_with_type'];
+        } elseif (isset($dadataData[0]['data']['settlement_with_type'])) {
+            $city = $dadataData[0]['data']['settlement_with_type'];
+        } else if ($dadataData['data']['settlement_with_type']) {
+            $city = $dadataData['data']['settlement_with_type'];
         }
 
         // Если не удалось определить город, сохраняем "НЕ ОПРЕДЕЛЁН", в качестве флага для модератора
