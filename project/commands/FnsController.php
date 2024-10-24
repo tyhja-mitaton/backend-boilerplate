@@ -108,6 +108,7 @@ class FnsController extends Controller
             $receipts = ReceiptFns::find()
                 ->andWhere(['not', ['qr' => null]])
                 ->andWhere(['status' => Receipt::STATUS_APPROVED])
+                ->andWhere(['city' => "НЕ ОПРЕДЕЛЁН"])
                 ->all();
             /** @var ReceiptFns $receipt */
             $total = count($receipts);
@@ -116,10 +117,6 @@ class FnsController extends Controller
                 $fnsCheckResult = $receipt->getFnsCheckResult();
                 if (isset($fnsCheckResult->Ticket['content'])) {
                     $receipt->findCity($fnsCheckResult->Ticket['content']);
-                } else {
-                    if (empty($receipt->city)) {
-                        $receipt->updateAttributes(['city' => 'НЕ ОПРЕДЕЛЁН']);
-                    }
                 }
                 $i++;
                 echo "\r{$i}/{$total} city = {$receipt->city}                                                        ";
