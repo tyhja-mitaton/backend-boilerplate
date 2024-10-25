@@ -207,9 +207,22 @@ class Report extends Component
             foreach ($geoTop as $geo) {
                 fputcsv($fp, $this->row($geo->city, static function ($start, $finish) use ($geo) {
                     return Receipt::find()
-                        ->where(['status' => Receipt::STATUS_APPROVED, 'city' => $geo->city])
+                        ->where(['status' => Receipt::STATUS_APPROVED])
+                        ->andWhere(['between', 'created_at', $start, $finish])
+                        ->andWhere(['city' => $geo->city])
+                        ->count();
+                }), ';');
+                fputcsv($fp, $this->row($geo->city . ' - %', static function ($start, $finish) use ($geo) {
+                    $countForCity = Receipt::find()
+                        ->where(['status' => Receipt::STATUS_APPROVED])
+                        ->andWhere(['between', 'created_at', $start, $finish])
+                        ->andWhere(['city' => $geo->city])
+                        ->count();
+                    $totalCount = Receipt::find()
+                        ->where(['status' => Receipt::STATUS_APPROVED])
                         ->andWhere(['between', 'created_at', $start, $finish])
                         ->count();
+                    return ($totalCount == 0 ? 0 : round($countForCity / $totalCount * 100)) . '%';
                 }), ';');
             }
 
