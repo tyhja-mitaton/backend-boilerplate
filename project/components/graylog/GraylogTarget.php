@@ -29,7 +29,12 @@ class GraylogTarget extends Target
     public $shouldLogContext = true;
 
     /** @var null|string */
-    public $host = null;
+    public $source = null;
+
+    public $queue = null;
+
+    /** @var array  */
+    public $transport = [];
 
 
     /**
@@ -52,13 +57,15 @@ class GraylogTarget extends Target
         }
     }
 
-
-
     public function export()
     {
         foreach ($this->messages as $message) {
             list($text, $level, $category, $timestamp) = $message;
-            $targetMessage = new GraylogMessage($this->mapLogLevel($level), $category, $timestamp);
+            $targetMessage = new GraylogMessage([
+                'level' => $this->mapLogLevel($level),
+                'category' => $category,
+                'timestamp' => $timestamp]);
+
             if (is_string($text)) {
                 $targetMessage->setShortMessage($text);
             } elseif ($text instanceof Exception) {
@@ -77,10 +84,13 @@ class GraylogTarget extends Target
                 $this->fillMessageWithAdditionalFields($targetMessage, $this->additionalFields);
             }
 
-            $this->pushQueue($targetMessage);
+            if ($this->queue) {
+                $this->pushQueue($targetMessage);
+            } else {
+                $this->push($targetMessage);
+            }
         }
     }
-
 
     /**
      * @param $yiiLevel
@@ -189,23 +199,25 @@ class GraylogTarget extends Target
         }
     }
 
+    private function push(GraylogMessage $message): void
+    {
+        $service = new GraylogService($message, [
+            'transport' => $this->transport,
+            'source' => $this->source,
+        ]);
+        $service->push();
+    }
+
     /**
      * @param GraylogMessage $message
      * @return void
      */
     private function pushQueue(GraylogMessage $message): void
     {
-        Yii::$app->queue->push(new GraylogJob([
-            'host' => $this->host,
-            'level' => $message->level,
-            'category' => $message->category,
-            'timestamp' => $message->timestamp,
-            'shortMessage' => $message->shortMessage,
-            'fullMessage' => $message->fullMessage,
-            'line' => $message->line,
-            'file' => $message->file,
-            'traces' => $message->traces,
-            'additionals' => $message->additionals,
+        Yii::$app->get($this->queue)->push(new GraylogJob([
+            'source' => $this->source,
+            'transport' => $this->transport,
+            'message' => $message->toArray(),
         ]));
     }
 

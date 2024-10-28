@@ -58,8 +58,14 @@ $config = [
                 [
                     'class' => app\components\graylog\GraylogTarget::class,
                     'levels' => ['error', 'warning', 'info'],
-                    'host' => getenv('GRAYLOG_NAME'),
+                    'source' => getenv('GRAYLOG_SOURCE'),
                     'shouldLogContext' => false,
+                    'queue' => 'queue',
+                    'transport' => [
+                        'class' => app\components\graylog\transport\UdpTransport::class,
+                        'host' => getenv('GRAYLOG_HOST'),
+                        'port' => getenv('GRAYLOG_PORT'),
+                    ],
                     'except' => [
                         'yii\queue\Queue',
                         'yii\db\Command::query',
@@ -77,7 +83,13 @@ $config = [
                     'class' => app\components\graylog\GraylogTarget::class,
                     'levels' => ['info'],
                     'categories' => ['api', 'action'],
-                    'host' => getenv('GRAYLOG_NAME'),
+                    'source' => getenv('GRAYLOG_SOURCE'),
+                    'queue' => 'queue',
+                    'transport' => [
+                        'class' => app\components\graylog\transport\UdpTransport::class,
+                        'host' => getenv('GRAYLOG_HOST'),
+                        'port' => getenv('GRAYLOG_PORT'),
+                    ],
                     'shouldLogContext' => false,
                     'additionalFields' => [
                         'user-ip' => function ($yii) {
