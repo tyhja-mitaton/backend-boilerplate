@@ -90,7 +90,10 @@ class FnsController extends Controller
 
     public function actionCheckReceipts()
     {
-        $receipts = Receipt::find()->andWhere('qr IS NOT NULL')->all();
+        $receipts = Receipt::find()
+            ->andWhere('qr IS NOT NULL')
+            ->andWhere(['status' => [Receipt::STATUS_CHEKING, Receipt::STATUS_REJECTED]])
+            ->all();
         $total = count($receipts);
         $i = 0;
         foreach ($receipts as $receipt) {
