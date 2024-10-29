@@ -90,6 +90,7 @@ class FnsController extends Controller
 
     public function actionCheckReceipts()
     {
+        Yii::$app->urlManager->setBaseUrl('https://api.delicados-promo.ru');
         $receipts = Receipt::find()
             ->andWhere('qr IS NOT NULL')
             ->andWhere(['status' => [Receipt::STATUS_CHEKING, Receipt::STATUS_REJECTED]])
