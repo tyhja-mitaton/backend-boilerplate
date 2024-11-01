@@ -69,6 +69,14 @@
                                                     "user_name": {
                                                         "type": "string",
                                                         "example": "Иван"
+                                                    },
+                                                    "stage": {
+                                                        "type": "string",
+                                                        "example": "2024-10-01"
+                                                    },
+                                                    "receipt_date": {
+                                                        "type": "string",
+                                                        "example": "2024-10-01"
                                                     }
                                                 }
                                             }
