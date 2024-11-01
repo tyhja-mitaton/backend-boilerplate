@@ -42,10 +42,10 @@ class Winners extends PrizeIndex
         $fields['user_name'] = function () {
             return $this->profile->first_name;
         };
-        'stage' => function () {
+        $fields['stage'] => function () {
             return $this->stage ? date('d.m.Y', strtotime($this->stage)) : null;
         },
-        'receipt_date' => function () {
+        $fields['receipt_date'] => function () {
             return $this->receipt->created_at ? date('d.m.Y', strtotime($this->receipt->created_at)) : null;
         },
 
