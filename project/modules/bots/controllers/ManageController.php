@@ -31,6 +31,21 @@ class ManageController extends CRUDController
     public string $editableModel = BotUpdate::class;
     public string $deleteModel = Bot::class;
 
+    public function actions()
+    {
+        //TODO: реализовать классы BotAnswerForm, Bot
+        return [
+            'answer' => [
+                'class' => 'app\actions\AnswerAction',
+                'modelClass' => Bot::class,
+                'answerFormClass' => BotAnswerForm::class,
+                'messageType' => 'bot_answer',
+                'mailTemplate' => 'botAnswer',
+                'notificationEnabled' => false,
+            ],
+        ];
+    }
+
     public function creatable(): bool
     {
         return false;
@@ -44,28 +59,5 @@ class ManageController extends CRUDController
     public function deletable($model): bool
     {
         return false;
-    }
-
-    public function actionAnswer($id)
-    {
-        /* @var $model Bot */
-        $model = $this->findModel($id, BotAnswerForm::class);
-        if ($model->answer_at) {
-            return $this->redirect(['manage/index']);
-        }
-        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post()) && $model->validate()) {
-            $mail = UniSender::sendMail($model->email, 'botAnswer', [
-                'Name' => $model->name,
-                'Response' => $model->answer,
-            ]);
-            $model->answer_at = MyHelper::now();
-            $model->mail_id = $mail['mail_id'];
-            $model->status = Bot::STATUS_ANSWER;
-            $model->user_id = Yii::$app->user->id;
-            $model->save();
-        }
-        return $this->render('answer', [
-            'model' => $model
-        ]);
     }
 }

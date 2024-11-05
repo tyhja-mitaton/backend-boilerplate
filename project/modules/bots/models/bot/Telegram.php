@@ -406,88 +406,6 @@ delicados-promo@tma-draft.com – только для взаимодействи
 
     public const URL = '';
 
-    /**
-     * @throws Exception
-     */
-    public function sendReceiptsMessage(): ServerResponse
-    {
-        $checking = Receipt::find()->where(['status' => Receipt::STATUS_CHEKING, 'profile_id' => $this->profile->id])->count();
-        $approved = Receipt::find()->where(['status' => Receipt::STATUS_APPROVED, 'profile_id' => $this->profile->id])->count();
-        $rejected = Receipt::find()->where(['status' => Receipt::STATUS_REJECTED, 'profile_id' => $this->profile->id])->count();
-
-        $body = [
-            'text' => 'Здесь возможно увидеть все загруженные чеки и узнать их статус 💫
-(на проверке, принят, отклонен).
-
-Помните, что чем больше чеков загружено - тем выше ваши шансы получить приз!
-
-На проверке: ' . $checking . '
-Принято: ' . $approved . '
-Отклонено: ' . $rejected . '
-
-Причина отклонения по кнопке  👉  “Отклоненные чеки”',
-            'buttons' => [
-                [
-                    ['text' => 'Вернуться в меню', 'callback_data' => 'main_menu'],
-                    ['text' => 'Отклоненные чеки', 'callback_data' => 'reject_receipts']
-                ],
-            ],
-        ];
-        return $this->sendMessage('my_receipts', '', $body);
-    }
-
-    /**
-     * @throws Exception
-     */
-    public function sendRejectReceiptsMessage(): ServerResponse
-    {
-        $rejecteds = Receipt::find()->where(['status' => Receipt::STATUS_REJECTED, 'profile_id' => $this->profile->id])->all();
-        $text = '';
-        if (count($rejecteds)) {
-            foreach ($rejecteds as $rejected) {
-                $date = date('d.m.Y', strtotime($rejected->created_at));
-                $text .= "{$date} - {$rejected->reject_reason}\n";
-            }
-        } else {
-            $text = 'Нет отклоненных чеков';
-        }
-        $body = [
-            'text' => $text,
-            'buttons' => [
-                [['text' => 'Вернуться назад', 'callback_data' => 'my_receipts']],
-            ],
-        ];
-
-        return $this->sendMessage('my_reject_receipts', '', $body);
-    }
-
-    /**
-     * @throws Exception
-     * @throws \Exception
-     */
-    public function sendPrizesMessage(): ServerResponse
-    {
-        $prizes = Prize::find()->where(['status' => Receipt::STATUS_APPROVED, 'profile_id' => $this->profile->id])->all();
-        if (!empty($prizes)) {
-            $return = '';
-            $countPrizes = count($prizes);
-            $currentPrizes = 0;
-            foreach ($prizes as $prize) {  /** @var Prize $prize */
-                $currentPrizes++;
-                $this->templates['typePrize'] = Prize::CATEGORY_MAP_TELEGRAM_BOT[$prize->category];
-                $this->templates['prizeName'] = Prize::TYPE_MAP_TELEGRAM_BOT[$prize->type];
-                $buttons = [];
-                if ($currentPrizes !== $countPrizes) {
-                    $buttons = ['buttons' => []];
-                }
-                $return = $this->sendMessage('my_prizes', '', $buttons);
-            }
-            return $return;
-        }
-
-        return $this->sendMessage('my_prizes_empty');
-    }
-
     public function getBodyMessageByType(string $type, string $text = '', $exBody = [])
     {
         if (!isset(self::$types[$type])) {
@@ -594,7 +512,7 @@ delicados-promo@tma-draft.com – только для взаимодействи
      * @return void
      * @throws Exception
      */
-    private function saveRequest(string $type, array $body, bool|ServerResponse $telegramResponse): void
+    public function saveRequest(string $type, array $body, bool|ServerResponse $telegramResponse): void
     {
         $model = new self();
         $model->profile_id = $this->profile->id;

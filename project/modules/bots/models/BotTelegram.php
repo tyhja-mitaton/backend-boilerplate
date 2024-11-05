@@ -224,4 +224,20 @@ class BotTelegram extends ActiveRecord implements YesOrNoInterface
         ];
     }
 
+    public static function create($profileId, $messageText, $messageChatId, $messageId, $type, $channel, $first_name, $username): self
+    {
+        $model = new self();
+        $model->profile_id = $profileId;
+        $model->content = $messageText;
+        $model->chat_id = $messageChatId;
+        $model->message_id = $messageId;
+        $model->type = $type;
+        $model->channel = $channel;
+        $model->first_name = $first_name;
+        $model->username = $username;
+        $model->save();
+
+        return $model;
+    }
+
 }
