@@ -57,6 +57,7 @@ use yii\web\IdentityInterface;
  * @property string $agree_rules [varchar(3)]
  * @property string $agree_pd [varchar(3)]
  * @property string $agree_other [varchar(3)]
+ * @property string $agree_subscribe [varchar(3)]
  * @property string $reg_bot [varchar(3)]
  * @property int $telegram_id [bigint(20)]
  * @property int $x5id [bigint(20)]
@@ -284,6 +285,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             "agree_rules" => 'Согласие с правилами',
             "agree_pd" => 'Согласие на получение рекламной рассылки',
             "agree_other" => 'Мне исполнилось 18-лет',
+            "agree_subscribe" => "Согласие на получение рассылки рекламного характера",
             "reg_bot" => 'Пришел с бота',
             "lang" => 'Язык',
             "telegram_id" => 'Телеграм ID',
@@ -386,6 +388,11 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
                 "type" => "string",
             ],
             "agree_pd" => [
+                "type" => "array",
+                "format" => "select",
+                "items" => self::YESORNO_MAP,
+            ],
+            "agree_subscribe" => [
                 "type" => "array",
                 "format" => "select",
                 "items" => self::YESORNO_MAP,
