@@ -51,11 +51,13 @@ return [
             'digital_prize_3' => [
                 'id' => 'ff44ab6c-7f24-11ef-b05a-ba0b3544cf73',
             ],
-        ]
+        ],
+        'webhook' => 'https://go2.unisender.ru/ru/transactional/api/v1/webhook/set.json',
     ],
     'receiptFakeIdStart' => '120000',
     'telegram' => [
         'logBotToken' => getenv('TELEGRAM_LOG_BOT_TOKEN'),
+        'chatId' => getenv('TELEGRAM_LOG_CHAT_ID'),
     ],
     'graylog' => [
         'host' => getenv('GRAYLOG_HOST'),

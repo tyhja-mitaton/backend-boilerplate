@@ -154,6 +154,9 @@ $config = [
                 ]
             ],
         ],
+        'telegramHandler' => [
+            'class' => 'app\components\telegram\TelegramHandler',
+        ],
     ], require(__DIR__ . '/components.php')),
     'params' => $params,
 ];

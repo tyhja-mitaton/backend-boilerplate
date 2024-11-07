@@ -61,4 +61,17 @@ class ProfileCreate extends Profile
         return parent::beforeSave($insert);
     }
 
+    public static function create($regBot, $email, $telegramId, ): Profile
+    {
+        $model = new self();
+        $model->reg_bot = $regBot;
+        $model->email = $email;
+        $model->telegram_id = $telegramId;
+        $model->save(false);
+
+        return Profile::findOne([
+            'telegram_id' => $telegramId,
+        ]);
+    }
+
 }
