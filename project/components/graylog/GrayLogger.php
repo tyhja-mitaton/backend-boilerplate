@@ -3,6 +3,7 @@ namespace app\components\graylog;
 
 use Psr\Log\LogLevel;
 use Yii;
+use yii\base\ActionEvent;
 use yii\base\Component;
 use yii\helpers\ArrayHelper;
 use yii\log\Logger;
@@ -24,6 +25,20 @@ class GrayLogger extends Component
         static::writeLog($name, $arguments);
     }
 
+    public static function apiActionEvent(ActionEvent $event)
+    {
+        $result = $event->result;
+        if (is_object($result)) {
+            $result = Yii::createObject('yii\rest\Serializer')->serialize($result);
+        }
+        self::api(
+            'API action - ' . Yii::$app->request->url,
+            '',
+            ['response' => $result],
+            $event->action->controller::class . '::' . $event->action->id
+        );
+    }
+
     public static function writeLog(string $name, array $message)
     {
         $argOffset = 0;
@@ -32,14 +47,18 @@ class GrayLogger extends Component
         $message['full'] = ArrayHelper::remove($message, (string)(1 + $argOffset));
         $message['additional'] = ArrayHelper::remove($message, (string)(2 + $argOffset));
 
-        $category = ArrayHelper::remove($message, (string)(3 + $argOffset), 'graylog-' . $name);
+        $category = ArrayHelper::remove($message, (string)(3 + $argOffset), 'graylog');
         if ($name === 'api' || $name === 'action') {
+            if ($category !== 'graylog') {
+                $message['additional']['replace_category'] = $category;
+            }
             $category = $name;
         }
         if ($name === 'api') {
             $getData = $_GET;
             $postData = $_POST;
             $requestData = Yii::$app->request->getHeaders()->toArray();
+            $requestBodyParams = Yii::$app->request->getBodyParams();
             $module = Yii::$app->controller->module ? Yii::$app->controller->module->id : 'Нет модуля';
             $controller = Yii::$app->controller->id;
             $action = Yii::$app->controller->action->id;
@@ -50,9 +69,10 @@ class GrayLogger extends Component
             $message['additional']['action'] = $action;
             $message['additional']['route'] = $route;
             $message['additional']['url'] = $url;
-            $message['additional']['GET'] = json_encode($getData);
-            $message['additional']['POST'] = json_encode($postData);
-            $message['additional']['request'] = json_encode($requestData);
+            $message['additional']['GET'] = $getData;
+            $message['additional']['POST'] = $postData;
+            $message['additional']['request'] = $requestData;
+            //$message['additional']['requestBodyParams'] = $requestBodyParams;
         }
 
         $level = self::mapYiiLevel($name);

@@ -206,6 +206,7 @@ class TelegramController extends MainApiController
                 }
             }
         }
+        Yii::$app->user->identity = $profile;
         $telegram->profile = $profile;
         //удаляем лишные кнопки с сообщений
         $messagesResets = BotTelegram::find()->where([
@@ -585,7 +586,8 @@ class TelegramController extends MainApiController
                     'status_check' => $receipt->status,
                     'reject_reason' => $receipt->reject_reason,
                     'telegram_bot' => true
-                ]
+                ],
+                'RegistrationChecks'
             );
         } elseif ($receipt->status == Receipt::STATUS_APPROVED) {
             GrayLogger::action(
@@ -596,7 +598,8 @@ class TelegramController extends MainApiController
                     'receipt' => $receipt->id,
                     'status_check' => $receipt->status,
                     'telegram_bot' => true
-                ]
+                ],
+                'RegistrationChecks'
             );
         } else {
             GrayLogger::action(
@@ -608,7 +611,8 @@ class TelegramController extends MainApiController
                     'status_check' => $receipt->status,
                     'reject_reason' => $receipt->reject_reason,
                     'telegram_bot' => true
-                ]
+                ],
+                'RegistrationChecks'
             );
         }
         return $receipt;

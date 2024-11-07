@@ -87,14 +87,18 @@ class ApiController extends MainApiController
     {
         $model = new AuthorizationForm();
         $model->load(Yii::$app->request->post(), '');
-        if ($model->login()) {
+        if (!$model->login()) {
             if ($model->_profile->email_confirm === 'no') {
                 $model->_profile->updateAttributes([
                     'email_confirm' => 'yes',
                     'email_confirm_at' => MyHelper::now()
                 ]);
             }
-            GrayLogger::action('User authorization - ' . Yii::$app->request->url, '', ['profile' => $model->_profile->id]);
+            GrayLogger::action(
+                'User authorization - ' . Yii::$app->request->url,
+                '',
+                [],
+                __METHOD__);
             return $model->_profile->auth_key;
         }
         $model->_profile = null;
@@ -130,7 +134,11 @@ class ApiController extends MainApiController
 
         if ($model->validate()) {
             $model->save();
-            GrayLogger::action('User registration - ' . Yii::$app->request->url, '', ['profile' => $model->id]);
+            GrayLogger::action(
+                'User registration - ' . Yii::$app->request->url,
+                '',
+                ['profile' => $model->id],
+                __METHOD__);
             return true;
         }
 
@@ -211,8 +219,12 @@ class ApiController extends MainApiController
             $model->sendResendPasswordEmail();
         }
         if ($model->validate()) {
-            GrayLogger::action('User update profile - ' . Yii::$app->request->url, '', ['profile' => $model->id]);
             $model->save();
+            GrayLogger::action(
+                'User update profile - ' . Yii::$app->request->url,
+                '',
+                ['profile' => $model->id],
+                __METHOD__);
             return true;
         }
 

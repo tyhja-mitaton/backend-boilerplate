@@ -210,7 +210,13 @@ class ApiController extends MainApiController
                 GrayLogger::action(
                     'Registration of checks - The check has already been registered',
                     '',
-                    ['profile' => Yii::$app->user->id, 'receipt' => $model->id, 'status_check' => $model->status, 'reject_reason' => $model->reject_reason]
+                    [
+                        'profile' => Yii::$app->user->id,
+                        'receipt' => $model->id,
+                        'status_check' => $model->status,
+                        'reject_reason' => $model->reject_reason
+                    ],
+                    'RegistrationChecks'
                 );
                 Yii::$app->response->setStatusCode(422);
                 return ['userFacingMessage' => 'Чек уже зарегистрирован.'];
@@ -227,11 +233,6 @@ class ApiController extends MainApiController
                 ])->count();
 
             if ($countReceipts >= $maxReceiptPerDay->value) {
-                GrayLogger::action(
-                    'Registration of checks - The maximum number of checks per day has been reached',
-                    '',
-                    ['profile' => Yii::$app->user->id, 'countReceipts' => $countReceipts]
-                );
                 Yii::$app->response->setStatusCode(422);
                 return ['userFacingMessage' => 'Можно зарегистрировать не более ' . $maxReceiptPerDay->value
                     . ' (' . \Yii::$app->i18n->format("{count, spellout,%spellout-cardinal-neuter-genitive}", ['count' => $maxReceiptPerDay->value], 'ru_RU')
@@ -268,13 +269,15 @@ class ApiController extends MainApiController
             GrayLogger::action(
                 'Registration of checks - The check has already been registered',
                 '',
-                ['profile' => Yii::$app->user->id, 'receipt' => $model->id, 'status_check' => $model->status, 'reject_reason' => $model->reject_reason]
+                ['profile' => Yii::$app->user->id, 'receipt' => $model->id, 'status_check' => $model->status, 'reject_reason' => $model->reject_reason],
+                'RegistrationChecks'
             );
         } else {
             GrayLogger::action(
                 'Registration of checks - The check has been successfully registered.',
                 '',
-                ['profile' => Yii::$app->user->id, 'receipt' => $model->id, 'status_check' => $model->status, 'reject_reason' => $model->reject_reason]
+                ['profile' => Yii::$app->user->id, 'receipt' => $model->id, 'status_check' => $model->status, 'reject_reason' => $model->reject_reason],
+                'RegistrationChecks'
             );
         }
         return [

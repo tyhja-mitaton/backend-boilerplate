@@ -2,6 +2,7 @@
 
 namespace app\modules\bots\models\bot;
 
+use app\components\graylog\GrayLogger;
 use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\bots\models\BotTelegram;
 use app\modules\params\models\Param;
@@ -23,7 +24,7 @@ use yii\helpers\Url;
  */
 class Telegram extends BotTelegram
 {
-    public Profile $profile;
+    public ?Profile $profile = null;
     public string $apiKey;
     public bool $working;
     public \Longman\TelegramBot\Telegram $telegram;
@@ -584,6 +585,11 @@ delicados-promo@tma-draft.com – только для взаимодействи
             //(new DeveloperTG())->sendMessage();
             Yii::error(['TelegramRequest:' . $function . "\n" . Json::encode($data) . "\n" . Json::encode($response->getRawData())]);
         }
+        $grayLoggerParams = ['function' => $function, 'data' => $data, 'response' => $response->getRawData()];
+        if ($this->profile) {
+            $grayLoggerParams['profile'] = $this->profile->id;
+        }
+        GrayLogger::api('Bot request in telegram', '', $grayLoggerParams, __METHOD__);
         return $response;
     }
 

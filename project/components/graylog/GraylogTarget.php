@@ -1,6 +1,7 @@
 <?php
 namespace app\components\graylog;
 
+use app\modules\profiles\models\Profile;
 use Exception;
 use Psr\Log\LogLevel;
 use Yii;
@@ -21,7 +22,7 @@ class GraylogTarget extends Target
     /**
      * @var boolean whether to add authenticated user username to additional fields
      */
-    public $addUsername = false;
+    public $addUsername = true;
 
     /**
      * @var boolean whether to log context/ Add
@@ -63,8 +64,15 @@ class GraylogTarget extends Target
             list($text, $level, $category, $timestamp) = $message;
             $targetMessage = new GraylogMessage([
                 'level' => $this->mapLogLevel($level),
-                'category' => $category,
+                'level_name' => $this->mapLogCustomLevel($level, $category),
                 'timestamp' => $timestamp]);
+
+            if (is_array($text) && isset($text['additional']['replace_category'])) {
+                $targetMessage->category = $text['additional']['replace_category'];
+                unset($text['additional']['replace_category']);
+            } else {
+                $targetMessage->category = $category;
+            }
 
             if (is_string($text)) {
                 $targetMessage->setShortMessage($text);
@@ -78,7 +86,12 @@ class GraylogTarget extends Target
                 $this->fillMessageWithStackTrace($targetMessage, $message[4]);
             }
             if (($this->addUsername) && (Yii::$app->has('user')) && ($user = Yii::$app->get('user')) && ($identity = $user->getIdentity(false))) {
-                $targetMessage->setAdditional('username', $identity->username);
+                if ($identity instanceof Profile) {
+                    $targetMessage->setAdditional('profile', $identity->id);
+                } else {
+                    $targetMessage->setAdditional('user', $identity->id);
+                }
+
             }
             if ($this->additionalFields && is_array($this->additionalFields)) {
                 $this->fillMessageWithAdditionalFields($targetMessage, $this->additionalFields);
@@ -108,6 +121,22 @@ class GraylogTarget extends Target
             Logger::LEVEL_WARNING => LogLevel::WARNING,
             Logger::LEVEL_ERROR => LogLevel::ERROR,
         ], $yiiLevel, LogLevel::INFO);
+    }
+
+    private function mapLogCustomLevel($yiiLevel, $category): string
+    {
+        if ($category === 'api' || $category === 'action') {
+            return $category;
+        }
+        return ArrayHelper::getValue([
+            Logger::LEVEL_TRACE => 'debug',
+            Logger::LEVEL_PROFILE => 'debug',
+            Logger::LEVEL_PROFILE_BEGIN => 'debug',
+            Logger::LEVEL_PROFILE_END => 'debug',
+            Logger::LEVEL_INFO => 'info',
+            Logger::LEVEL_WARNING => 'warning',
+            Logger::LEVEL_ERROR => 'error',
+        ], $yiiLevel, 'info');
     }
 
     /**
