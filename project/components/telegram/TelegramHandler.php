@@ -18,6 +18,7 @@ use app\modules\profiles\models\ProfileCreate;
 use app\modules\receipts\models\Receipt;
 use app\modules\receipts\models\ReceiptHistory;
 use app\modules\receipts\models\ReceiptProduct;
+use Yii;
 use yii\base\Component;
 use yii\helpers\Json;
 
@@ -153,6 +154,7 @@ class TelegramHandler extends Component
             }
         }
         $this->telegram->profile = $profile;
+        Yii::$app->user->identity = $profile;
         //удаляем лишные кнопки с сообщений
         $this->removeRedundantButtons($profile);
         $botMessageIN->updateAttributes([

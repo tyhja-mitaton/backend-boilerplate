@@ -87,7 +87,7 @@ class ApiController extends MainApiController
     {
         $model = new AuthorizationForm();
         $model->load(Yii::$app->request->post(), '');
-        if (!$model->login()) {
+        if ($model->login()) {
             if ($model->_profile->email_confirm === 'no') {
                 $model->_profile->updateAttributes([
                     'email_confirm' => 'yes',
