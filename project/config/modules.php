@@ -30,6 +30,9 @@ return [
         'class' => app\modules\raffles\Module::class,
         'console' => true
     ],
+    'reports' => [
+        'class' => app\modules\reports\Module::class,
+    ],
     'mails' => [
         'class' => app\modules\mails\Module::class,
     ],
