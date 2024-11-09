@@ -94,11 +94,7 @@ class ApiController extends MainApiController
                     'email_confirm_at' => MyHelper::now()
                 ]);
             }
-            GrayLogger::action(
-                'User authorization - ' . Yii::$app->request->url,
-                '',
-                [],
-                __METHOD__);
+            Profile::sendLog('User authorization.', $model->_profile, 'UserAuthorization');
             return $model->_profile->auth_key;
         }
         $model->_profile = null;
@@ -134,11 +130,7 @@ class ApiController extends MainApiController
 
         if ($model->validate()) {
             $model->save();
-            GrayLogger::action(
-                'User registration - ' . Yii::$app->request->url,
-                '',
-                ['profile' => $model->id],
-                __METHOD__);
+            Profile::sendLog('User registration by email.', $model, 'UserRegisterByEmail');
             return true;
         }
 
@@ -220,11 +212,7 @@ class ApiController extends MainApiController
         }
         if ($model->validate()) {
             $model->save();
-            GrayLogger::action(
-                'User update profile - ' . Yii::$app->request->url,
-                '',
-                ['profile' => $model->id],
-                __METHOD__);
+            Profile::sendLog('User update profile.', $model, 'UserUpdateProfile');
             return true;
         }
 

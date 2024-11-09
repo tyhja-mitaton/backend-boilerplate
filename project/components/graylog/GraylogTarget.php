@@ -58,12 +58,16 @@ class GraylogTarget extends Target
         }
     }
 
-    public function export()
+    /**
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    public function export(): void
     {
         foreach ($this->messages as $message) {
             list($text, $level, $category, $timestamp) = $message;
             $targetMessage = new GraylogMessage([
-                'level' => $this->mapLogLevel($level),
+                'level' => GrayLogger::getNameByYiiLevelInt($level),
                 'level_name' => $this->mapLogCustomLevel($level, $category),
                 'timestamp' => $timestamp]);
 
@@ -107,36 +111,16 @@ class GraylogTarget extends Target
 
     /**
      * @param $yiiLevel
-     * @return mixed
+     * @param $category
+     * @return string
      * @throws Exception
      */
-    private function mapLogLevel($yiiLevel)
-    {
-        return ArrayHelper::getValue([
-            Logger::LEVEL_TRACE => LogLevel::DEBUG,
-            Logger::LEVEL_PROFILE => LogLevel::DEBUG,
-            Logger::LEVEL_PROFILE_BEGIN => LogLevel::DEBUG,
-            Logger::LEVEL_PROFILE_END => LogLevel::DEBUG,
-            Logger::LEVEL_INFO => LogLevel::INFO,
-            Logger::LEVEL_WARNING => LogLevel::WARNING,
-            Logger::LEVEL_ERROR => LogLevel::ERROR,
-        ], $yiiLevel, LogLevel::INFO);
-    }
-
     private function mapLogCustomLevel($yiiLevel, $category): string
     {
         if ($category === 'api' || $category === 'action') {
             return $category;
         }
-        return ArrayHelper::getValue([
-            Logger::LEVEL_TRACE => 'debug',
-            Logger::LEVEL_PROFILE => 'debug',
-            Logger::LEVEL_PROFILE_BEGIN => 'debug',
-            Logger::LEVEL_PROFILE_END => 'debug',
-            Logger::LEVEL_INFO => 'info',
-            Logger::LEVEL_WARNING => 'warning',
-            Logger::LEVEL_ERROR => 'error',
-        ], $yiiLevel, 'info');
+        return GrayLogger::getNameByYiiLevelInt($yiiLevel);
     }
 
     /**

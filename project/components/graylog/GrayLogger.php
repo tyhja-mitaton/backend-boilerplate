@@ -20,6 +20,44 @@ use yii\log\Logger;
  */
 class GrayLogger extends Component
 {
+
+    /**
+     * @var array
+     */
+    public static array $MAP_YII_LEVEL_NAME = [
+        Logger::LEVEL_TRACE => LogLevel::DEBUG,
+        Logger::LEVEL_PROFILE => LogLevel::DEBUG,
+        Logger::LEVEL_PROFILE_BEGIN => LogLevel::DEBUG,
+        Logger::LEVEL_PROFILE_END => LogLevel::DEBUG,
+        Logger::LEVEL_INFO => LogLevel::INFO,
+        Logger::LEVEL_WARNING => LogLevel::WARNING,
+        Logger::LEVEL_ERROR => LogLevel::ERROR
+    ];
+
+    /**
+     * @param int $yiiLevel
+     * @param string $default
+     * @return mixed
+     * @throws \Exception
+     */
+    public static function getNameByYiiLevelInt(int $yiiLevel, string $default = LogLevel::INFO): string
+    {
+        return ArrayHelper::getValue(self::$MAP_YII_LEVEL_NAME, $yiiLevel, $default);
+    }
+
+    /**
+     * @param string $nameLevel
+     * @param int $default
+     * @return int
+     */
+    public static function getYiiLevelIntByName(string $nameLevel, int $default = Logger::LEVEL_INFO): int
+    {
+        if (($key = array_search($nameLevel, self::$MAP_YII_LEVEL_NAME)) !== false) {
+            return $key;
+        }
+        return $default;
+    }
+
     public static function __callStatic(string $name, array $arguments)
     {
         static::writeLog($name, $arguments);
@@ -53,41 +91,28 @@ class GrayLogger extends Component
                 $message['additional']['replace_category'] = $category;
             }
             $category = $name;
-        }
-        if ($name === 'api') {
-            $getData = $_GET;
-            $postData = $_POST;
-            $requestData = Yii::$app->request->getHeaders()->toArray();
-            $requestBodyParams = Yii::$app->request->getBodyParams();
+            $url = Yii::$app->request->url;
             $module = Yii::$app->controller->module ? Yii::$app->controller->module->id : 'Нет модуля';
             $controller = Yii::$app->controller->id;
             $action = Yii::$app->controller->action->id;
             $route = Yii::$app->requestedRoute;
-            $url = Yii::$app->request->url;
             $message['additional']['module'] = $module;
             $message['additional']['controller'] = $controller;
             $message['additional']['action'] = $action;
             $message['additional']['route'] = $route;
             $message['additional']['url'] = $url;
+        }
+        if ($name === 'api') {
+            $getData = $_GET;
+            $postData = empty($_POST) ? Yii::$app->request->getBodyParams() : $_POST;
+            $requestData = Yii::$app->request->getHeaders()->toArray();
             $message['additional']['GET'] = $getData;
             $message['additional']['POST'] = $postData;
             $message['additional']['request'] = $requestData;
-            //$message['additional']['requestBodyParams'] = $requestBodyParams;
         }
 
-        $level = self::mapYiiLevel($name);
+        $level = self::getYiiLevelIntByName($name);
 
         \Yii::getLogger()->log($message, $level, $category);
-    }
-
-
-    public static function mapYiiLevel($logLevel)
-    {
-        return ArrayHelper::getValue([
-            LogLevel::DEBUG => Logger::LEVEL_TRACE,
-            LogLevel::INFO => Logger::LEVEL_INFO,
-            LogLevel::WARNING => Logger::LEVEL_WARNING,
-            LogLevel::ERROR => Logger::LEVEL_ERROR,
-        ], $logLevel, Logger::LEVEL_INFO);
     }
 }

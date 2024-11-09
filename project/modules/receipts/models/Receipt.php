@@ -881,43 +881,11 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         }
         $receipt->save(false);
         if ($receipt->status == Receipt::STATUS_REJECTED) {
-            GrayLogger::action(
-                'Registration of checks - The check has already been registered',
-                '',
-                [
-                    'profile' => $profile->id,
-                    'receipt' => $receipt->id,
-                    'status_check' => $receipt->status,
-                    'reject_reason' => $receipt->reject_reason,
-                    'telegram_bot' => true
-                ],
-                'RegistrationChecks'
-            );
+            self::sendLog('Save receipt - The receipt was rejected.', $receipt, true);
         } elseif ($receipt->status == Receipt::STATUS_APPROVED) {
-            GrayLogger::action(
-                'Registration of checks - The check has been successfully registered.',
-                '',
-                [
-                    'profile' => $profile->id,
-                    'receipt' => $receipt->id,
-                    'status_check' => $receipt->status,
-                    'telegram_bot' => true
-                ],
-                'RegistrationChecks'
-            );
+            self::sendLog('Save receipt - The receipt has been successfully registered.', $receipt, true);
         } else {
-            GrayLogger::action(
-                'Registration of checks - The check has been accepted for processing.',
-                '',
-                [
-                    'profile' => $profile->id,
-                    'receipt' => $receipt->id,
-                    'status_check' => $receipt->status,
-                    'reject_reason' => $receipt->reject_reason,
-                    'telegram_bot' => true
-                ],
-                'RegistrationChecks'
-            );
+            self::sendLog('Save receipt - The receipt has been accepted for processing.', $receipt, true);
         }
         return $receipt;
     }
@@ -1049,17 +1017,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 ]);
                 $dubl = true;
                 //Возвращаем ошибку если чек был зареган ранее
-                GrayLogger::action(
-                    'Registration of checks - The check has already been registered',
-                    '',
-                    [
-                        'profile' => Yii::$app->user->id,
-                        'receipt' => $model->id,
-                        'status_check' => $model->status,
-                        'reject_reason' => $model->reject_reason
-                    ],
-                    'RegistrationChecks'
-                );
+                self::sendLog('Save receipt - The receipt was rejected.', $model);
                 Yii::$app->response->setStatusCode(422);
                 return ['userFacingMessage' => 'Чек уже зарегистрирован.'];
             }
@@ -1108,19 +1066,9 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             ];
         }
         if ($model->status == Receipt::STATUS_REJECTED) {
-            GrayLogger::action(
-                'Registration of checks - The check has already been registered',
-                '',
-                ['profile' => Yii::$app->user->id, 'receipt' => $model->id, 'status_check' => $model->status, 'reject_reason' => $model->reject_reason],
-                'RegistrationChecks'
-            );
+            self::sendLog('Save receipt - The receipt was rejected.', $model);
         } else {
-            GrayLogger::action(
-                'Registration of checks - The check has been successfully registered.',
-                '',
-                ['profile' => Yii::$app->user->id, 'receipt' => $model->id, 'status_check' => $model->status, 'reject_reason' => $model->reject_reason],
-                'RegistrationChecks'
-            );
+            self::sendLog('Save receipt - The receipt has been successfully registered.', $model);
         }
         return [
             'uuid' => $model->fakeId,
@@ -1129,6 +1077,32 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 'approved' => NULL,
             ],
         ];
+    }
+
+    /**
+     * @param string $message
+     * @param Receipt $receipt
+     * @param bool $telegramBot
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    public static function sendLog(string $message, Receipt $receipt, bool $telegramBot = false): void
+    {
+        $params = [
+            'profile' => $receipt->profile_id,
+            'receipt' => $receipt->id,
+            'status_check' => $receipt->status,
+            'reject_reason' => $receipt->reject_reason,
+            'telegram_bot' => $telegramBot
+        ];
+
+        if (($user = Yii::$app->get('user', false)) && ($identity = $user->getIdentity(false))) {
+            if ($identity instanceof User) {
+                $params['user'] = $identity->id;
+            }
+        }
+
+        GrayLogger::action($message, '', $params, 'SaveReceipt');
     }
 
     public static function processPhoto(bool $isBot, array $photos = [], $key = null, array &$images = [],

@@ -507,7 +507,7 @@ delicados-promo@tma-draft.com – только для взаимодействи
         if ($this->profile) {
             $grayLoggerParams['profile'] = $this->profile->id;
         }
-        GrayLogger::api('Bot request in telegram', '', $grayLoggerParams, __METHOD__);
+        GrayLogger::api('Bot request in telegram', '', $grayLoggerParams, 'BotTelegramRequest');
         return $response;
     }
 
