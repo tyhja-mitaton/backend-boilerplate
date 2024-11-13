@@ -2,6 +2,7 @@
 
 namespace app\modules\profiles\controllers;
 
+use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\helpers\Password;
 use app\components\MainApiController;
@@ -93,6 +94,7 @@ class ApiController extends MainApiController
                     'email_confirm_at' => MyHelper::now()
                 ]);
             }
+            Profile::sendLog('User authorization.', $model->_profile, 'UserAuthorization');
             return $model->_profile->auth_key;
         }
         $model->_profile = null;
@@ -128,6 +130,7 @@ class ApiController extends MainApiController
 
         if ($model->validate()) {
             $model->save();
+            Profile::sendLog('User registration by email.', $model, 'UserRegisterByEmail');
             return true;
         }
 
@@ -209,6 +212,7 @@ class ApiController extends MainApiController
         }
         if ($model->validate()) {
             $model->save();
+            Profile::sendLog('User update profile.', $model, 'UserUpdateProfile');
             return true;
         }
 

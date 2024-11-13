@@ -239,13 +239,13 @@ class Report extends Component
             }
 
             fputcsv($fp, $this->row('ПРИЧИНА ОТКЛОНЕНИЯ'));
-            $receiptTopes = Receipt::find()->select(['reject_reason', 'count(*)'])
+            $rejectsTop = Receipt::find()->select(['reject_reason', 'count(*)'])
                 ->andWhere(['status' => Receipt::STATUS_REJECTED])
                 ->groupBy('reject_reason')->orderBy('count(*)')->limit(10)->all();
-            foreach ($receiptTopes as $receiptTope) {
-                fputcsv($fp, $this->row($receiptTope->reject_reason, static function ($start, $finish) use ($receiptTope) {
+            foreach ($rejectsTop as $rejectTop) {
+                fputcsv($fp, $this->row($rejectTop->reject_reason, static function ($start, $finish) use ($rejectTop) {
                     return Receipt::find()
-                        ->where(['reject_reason' => $receiptTope->reject_reason, 'status' => Receipt::STATUS_REJECTED])
+                        ->where(['reject_reason' => $rejectTop->reject_reason, 'status' => Receipt::STATUS_REJECTED])
                         ->andWhere(['between', 'created_at', $start, $finish])->count();
                 }), ';');
             }

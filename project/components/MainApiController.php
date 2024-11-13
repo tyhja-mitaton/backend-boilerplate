@@ -2,6 +2,7 @@
 
 namespace app\components;
 
+use app\components\graylog\GrayLogger;
 use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\logs\models\Log;
 use app\modules\profiles\models\Profile;
@@ -39,6 +40,7 @@ class MainApiController extends Controller
     public function beforeAction($action): bool
     {
         $parent = parent::beforeAction($action);
+
         if (!ArrayHelper::isIn($action->id, $this->logExceptActions)) {
             $this->log = new Log();
             $this->log->module = $action->controller->module->id;
@@ -53,19 +55,29 @@ class MainApiController extends Controller
             ]);
             $this->log->save();
         }
+
         return $parent;
     }
 
     public function afterAction($action, $result)
     {
         $res = parent::afterAction($action, $result);
+
+        $result = is_object($res) ? $res->toArray() : $res;
+
         if ($this->log && !ArrayHelper::isIn($action->id, $this->logExceptActions)) {
             $this->log->profile_id = Yii::$app->user->id;
-            $result = is_object($res) ? $res->toArray() : $res;
             $this->log->response = is_array($result) ? Json::encode($result) : $result;
             $this->log->code = Yii::$app->response->statusCode;
             $this->log->save();
         }
+        GrayLogger::api(
+            'API action - ' . Yii::$app->request->url,
+            '',
+            ['response' => $result],
+            $action->controller::class . '::' . $action->id
+        );
+
         return $res;
     }
 

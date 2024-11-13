@@ -1,5 +1,6 @@
 <?php
 
+use app\components\graylog\GrayLogger;
 use app\components\oauth\MailRu;
 use app\components\oauth\VK;
 use app\components\oauth\Yandex;
@@ -26,6 +27,17 @@ $config = [
         '@bower' => '@vendor/bower-asset',
         '@npm' => '@vendor/npm-asset',
     ],
+    'container' => [
+        'definitions' => [
+            \app\modules\mails\controllers\UnisenderController::class => [
+                'on afterAction' => function ($event) {
+                    if ($event->action->id === 'webhook') {
+                        GrayLogger::apiActionEvent($event);
+                    }
+                },
+            ],
+        ],
+    ],
     'modules' => require __DIR__ . '/modules.php',
     'components' => array_merge([
         'request' => [
@@ -51,17 +63,70 @@ $config = [
             // send all mails to a file by default.
             'useFileTransport' => true,
         ],
+        'db' => $db,
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
                 [
-                    'class' => DbTarget::class,
+                    'class' => app\components\graylog\GraylogTarget::class,
+                    'levels' => ['error', 'warning', 'info'],
+                    'source' => getenv('GRAYLOG_SOURCE'),
+                    'shouldLogContext' => false,
+                    'queue' => 'queue',
+                    'transport' => [
+                        'class' => app\components\graylog\transport\UdpTransport::class,
+                        'host' => getenv('GRAYLOG_HOST'),
+                        'port' => getenv('GRAYLOG_PORT'),
+                    ],
+                    'except' => [
+                        'yii\queue\Queue',
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::open',
+                        'yii\filters\*',
+                        'yii\web\HttpException:401',
+                        'yii\web\HttpException:404',
+                        'yii\web\Session:*',
+                        'api',
+                        'action',
+                        'yii\web\User::login'
+                    ],
+                ],
+                [
+                    'class' => app\components\graylog\GraylogTarget::class,
+                    'levels' => ['info'],
+                    'categories' => ['api', 'action'],
+                    'source' => getenv('GRAYLOG_SOURCE'),
+                    'queue' => 'queue',
+                    'transport' => [
+                        'class' => app\components\graylog\transport\UdpTransport::class,
+                        'host' => getenv('GRAYLOG_HOST'),
+                        'port' => getenv('GRAYLOG_PORT'),
+                    ],
+                    'shouldLogContext' => false,
+                    'additionalFields' => [
+                        'user-ip' => function ($yii) {
+                            return ($yii instanceof \yii\console\Application) ? '' : $yii->request->userIP;
+                        },
+                    ],
+                ],
+                [
+                    'class' => app\components\DbTarget::class,
                     'levels' => ['error', 'warning'],
                     'logTable' => '{{%system_log}}',
-                ],
+                    'except' => [
+                        'yii\queue\Queue',
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::open',
+                        'yii\filters\*',
+                        'yii\web\HttpException:401',
+                        'yii\web\HttpException:404',
+                        'yii\web\Session:*'
+                    ],
+                ]
             ],
         ],
-        'db' => $db,
         'authClientCollection' => [
             'class' => Collection::class,
             'clients' => [

@@ -22,7 +22,7 @@ foreach ($modules as $module => $moduleData) {
 $config = [
     'id' => 'promo-backend',
     'basePath' => dirname(__DIR__),
-    'bootstrap' => array_merge(['log'], $bootstrapModules),
+    'bootstrap' => array_merge(['log', 'queue'], $bootstrapModules),
     'controllerNamespace' => 'app\commands',
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
@@ -37,10 +37,62 @@ $config = [
         'log' => [
             'targets' => [
                 [
-                    'class' => DbTarget::class,
-                    'levels' => ['error', 'warning'],
-                    'logTable' => '{{%system_log}}'
+                    'class' => app\components\graylog\GraylogTarget::class,
+                    'levels' => ['error', 'warning', 'info'],
+                    'source' => getenv('GRAYLOG_SOURCE'),
+                    'shouldLogContext' => false,
+                    'queue' => 'queue',
+                    'transport' => [
+                        'class' => app\components\graylog\transport\UdpTransport::class,
+                        'host' => getenv('GRAYLOG_HOST'),
+                        'port' => getenv('GRAYLOG_PORT'),
+                    ],
+                    'except' => [
+                        'yii\queue\Queue',
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::open',
+                        'yii\filters\*',
+                        'yii\web\HttpException:401',
+                        'yii\web\HttpException:404',
+                        'yii\web\Session:*',
+                        'api',
+                        'action'
+                    ],
                 ],
+                [
+                    'class' => app\components\graylog\GraylogTarget::class,
+                    'levels' => ['info'],
+                    'categories' => ['api', 'action'],
+                    'source' => getenv('GRAYLOG_SOURCE'),
+                    'queue' => 'queue',
+                    'transport' => [
+                        'class' => app\components\graylog\transport\UdpTransport::class,
+                        'host' => getenv('GRAYLOG_HOST'),
+                        'port' => getenv('GRAYLOG_PORT'),
+                    ],
+                    'shouldLogContext' => false,
+                    'additionalFields' => [
+                        'user-ip' => function ($yii) {
+                            return ($yii instanceof \yii\console\Application) ? '' : $yii->request->userIP;
+                        },
+                    ],
+                ],
+                [
+                    'class' => yii\log\DbTarget::class,
+                    'levels' => ['error', 'warning'],
+                    'logTable' => '{{%system_log}}',
+                    'except' => [
+                        'yii\queue\Queue',
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::open',
+                        'yii\filters\*',
+                        'yii\web\HttpException:401',
+                        'yii\web\HttpException:404',
+                        'yii\web\Session:*'
+                    ],
+                ]
             ],
         ],
         'db' => $db,

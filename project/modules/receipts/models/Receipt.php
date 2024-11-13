@@ -3,6 +3,7 @@
 namespace app\modules\receipts\models;
 
 use app\components\ActiveRecord;
+use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
@@ -810,5 +811,31 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             return $history->save();
         }
         return false;
+    }
+
+    /**
+     * @param string $message
+     * @param Receipt $receipt
+     * @param bool $telegramBot
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    public static function sendLog(string $message, Receipt $receipt, bool $telegramBot = false): void
+    {
+        $params = [
+            'profile' => $receipt->profile_id,
+            'receipt' => $receipt->id,
+            'status_check' => $receipt->status,
+            'reject_reason' => $receipt->reject_reason,
+            'telegram_bot' => $telegramBot
+        ];
+
+        if (($user = Yii::$app->get('user', false)) && ($identity = $user->getIdentity(false))) {
+            if ($identity instanceof User) {
+                $params['user'] = $identity->id;
+            }
+        }
+
+        GrayLogger::action($message, '', $params, 'SaveReceipt');
     }
 }

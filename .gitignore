@@ -4,3 +4,4 @@ Dockerfile
 entrypoint.sh
 docker-rebuild.sh
 docker-compose-dev.yml
+/project/vendor/

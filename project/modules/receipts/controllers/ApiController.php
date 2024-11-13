@@ -2,6 +2,7 @@
 
 namespace app\modules\receipts\controllers;
 
+use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\MainApiController;
 use app\modules\params\models\Param;
@@ -206,6 +207,7 @@ class ApiController extends MainApiController
                 ]);
                 $dubl = true;
                 //Возвращаем ошибку если чек был зареган ранее
+                Receipt::sendLog('Save receipt - The receipt was rejected.', $model);
                 Yii::$app->response->setStatusCode(422);
                 return ['userFacingMessage' => 'Чек уже зарегистрирован.'];
             }
@@ -252,6 +254,11 @@ class ApiController extends MainApiController
                     'rejectReason' => 'Чек уже зарегистрирован',
                 ],
             ];
+        }
+        if ($model->status == Receipt::STATUS_REJECTED) {
+            Receipt::sendLog('Save receipt - The receipt was rejected.', $model);
+        } else {
+            Receipt::sendLog('Save receipt - The receipt has been successfully registered.', $model);
         }
         return [
             'uuid' => $model->fakeId,

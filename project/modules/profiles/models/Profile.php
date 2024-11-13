@@ -2,8 +2,8 @@
 
 namespace app\modules\profiles\models;
 
-use app\commands\RbacController;
 use app\components\ActiveRecord;
+use app\components\graylog\GrayLogger;
 use app\components\interfaces\GenderInterface;
 use app\components\interfaces\LangInterface;
 use app\components\interfaces\ReceiptRegionInterface;
@@ -702,5 +702,22 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
         $datetime2 = new DateTime();
         $diff = $datetime1->diff($datetime2);
         return $diff->y;
+    }
+
+    /**
+     * @param string $message
+     * @param Profile $profile
+     * @param string $category
+     * @param array $params
+     * @return void
+     */
+    public static function sendLog(string $message, Profile $profile, string $category, array $params = []): void
+    {
+        GrayLogger::action(
+            $message,
+            '',
+            ArrayHelper::merge(['profile' => $profile->id], $params),
+            $category
+        );
     }
 }

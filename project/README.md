@@ -12,3 +12,69 @@
 
 ####Зайти в консоль crm  
 `docker exec -ti jaguar2-php /bin/bash`
+
+
+Usage
+-----
+
+Once the extension is installed, simply use it in your code by  :
+
+### Use `\yiier\graylog\Log::info`
+
+```php
+<?php
+\yiier\graylog\Log::info(
+    'Test short message',
+    'Test full message'
+);
+
+
+\yiier\graylog\Log::info(
+    'Test short message',
+    'Test full message', 
+    [
+        'additional1' => 'abc',
+        'additional2' => 'def',
+    ],
+    'graylog'
+);
+```
+
+### Use `Yii::info`
+
+```php
+<?php
+// short_message will contain string representation of ['test1' => 123, 'test2' => 456],
+// no full_message will be sent
+Yii::info([
+    'test1' => 123,
+    'test2' => 456,
+]);
+
+// short_message will contain 'Test short message',
+// two additional fields will be sent,
+// full_message will contain all other stuff without 'short' and 'additional':
+// string representation of ['test1' => 123, 'test2' => 456]
+Yii::info([
+    'test1' => 123,
+    'test2' => 456,
+    'short' => 'Test short message',
+    'additional' => [
+        'additional1' => 'abc',
+        'additional2' => 'def',
+    ],
+]);
+ 
+// short_message will contain 'Test short message',
+// two additional fields will be sent,
+// full_message will contain 'Test full message', all other stuff will be lost
+Yii::info([
+    'test1' => 123,
+    'test2' => 456,
+    'short' => 'Test short message',
+    'full' => 'Test full message',
+    'additional' => [
+        'additional1' => 'abc',
+        'additional2' => 'def',
+    ],
+]);
