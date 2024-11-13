@@ -45,7 +45,9 @@ class GraylogService extends BaseObject
         $message->setLevel($this->message->level)
             ->setTimestamp($this->message->timestamp)
             ->setShortMessage($this->message->shortMessage)
-            ->setAdditional('category', $this->message->category);
+            ->setAdditional('category', $this->message->category)
+            ->setAdditional('level_name', $this->message->level_name);
+
         if (!empty($this->message->line) && !empty($this->message->file)) {
             $message->setAdditional('file', $this->message->file);
             $message->setAdditional('line', $this->message->line);
