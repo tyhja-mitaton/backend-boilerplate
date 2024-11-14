@@ -34,7 +34,7 @@ return [
     ],
     'queue' => [
         'class' => yii\queue\db\Queue::class,
-        'mutex' => \yii\mutex\MysqlMutex::class,
+        'mutex' => yii\mutex\MysqlMutex::class,
         'as log' => yii\queue\LogBehavior::class,
         'channel' => 'common',
         'ttr' => 120,
