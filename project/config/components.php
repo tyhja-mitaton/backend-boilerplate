@@ -33,8 +33,10 @@ return [
         ],
     ],
     'queue' => [
-        'class' => yii\queue\redis\Queue::class,
+        'class' => yii\queue\db\Queue::class,
+        'mutex' => \yii\mutex\MysqlMutex::class,
         'as log' => yii\queue\LogBehavior::class,
+        'channel' => 'common',
         'ttr' => 120,
         'attempts' => 3,
         'as error' => [
