@@ -37,7 +37,7 @@ create_env: check_dir
 	echo "MARIADB_USER=$(DBS_USER)" >> .env && \
 	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> .env && \
 	echo "MARIADB_SSL=yes" >> .env && \
-	echo "DADATA_TOKEN=$(DADATA_TOKEN)" >> .env
+	echo "DADATA_TOKEN=$(DADATA_TOKEN)" >> .env && \
 	echo "REDIS_DB_HOST=redis" >> .env && \
 	echo "REDIS_DB_PORT=6379" >> .env && \
 	echo "REDIS_DB_DATABASE=0" >> .env && \
