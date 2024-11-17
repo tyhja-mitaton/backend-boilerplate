@@ -11,8 +11,12 @@ use yii\base\BootstrapInterface;
  * @property-read array|string[] $models
  * @property-read string $api
  */
-class Module extends \app\components\Module
+class Module extends \app\components\Module implements BootstrapInterface
 {
+
+    /** @var string  */
+    public $consoleControllerNamespace = 'app\modules\reports\commands';
+
     /**
      * {@inheritdoc}
      */

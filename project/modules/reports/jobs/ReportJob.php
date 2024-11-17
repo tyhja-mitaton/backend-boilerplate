@@ -21,6 +21,9 @@ class ReportJob extends BaseObject implements \yii\queue\JobInterface
 
     public $endPeriod;
 
+    /** @var bool  */
+    public $rewrite = false;
+
 
 
     /**
@@ -29,7 +32,7 @@ class ReportJob extends BaseObject implements \yii\queue\JobInterface
      */
     public function execute($queue): void
     {
-        $service = new ReportService();
+        $service = new ReportService(['rewrite' => $this->rewrite]);
         $service->generateReport($this->templateID, $this->startPeriod, $this->endPeriod);
     }
 

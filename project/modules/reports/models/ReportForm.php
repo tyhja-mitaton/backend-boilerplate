@@ -93,6 +93,8 @@ class ReportForm extends \yii\base\Model
 
     public $reason_rejecting_check = [];
 
+    public $periods = [];
+
 
     public function rules()
     {
@@ -134,10 +136,17 @@ class ReportForm extends \yii\base\Model
             ],
             [['number_products_in_receipts', 'number_participants_registered_receipt'], 'string'],
             [
-                ['number_products_in_receipts', 'number_participants_registered_receipt'],
+                ['number_products_in_receipts'],
                 'match', 'pattern' => '/^\d+(,\d+)*$/',
                 'message' => 'Введите числа, разделенные запятыми (например, 1,3,6)'
             ],
+            [
+                ['number_participants_registered_receipt'],
+                'match', 'pattern' => '/^(>=|<=|>|<)?\d+(,(>=|<=|>|<)?\d+)*$/',
+                'message' => 'Введите числа, разделенные запятыми, с опциональными операторами >, <, >=, <= перед числами (например, >3,<=10,5)'
+            ],
+            [['periods'], 'validatePeriods'],
+            ['periods', 'default', 'value' => []],
             [['prizes_given_award'], 'each', 'rule' => ['in', 'range' => array_keys(Prize::TYPE_MAP)]],
             [['split_by_products'], 'each', 'rule' => ['in', 'range' => array_keys(ReceiptPattern::GROUP_MAP)]],
             [['reason_rejecting_check'], 'each', 'rule' => ['in', 'range' => $this->getRejectsList()]],
@@ -160,12 +169,11 @@ class ReportForm extends \yii\base\Model
             'total_answered_correctly' => 'Количество участников игравшие в игру и ответили на вопрос правильно',
             'prizes_given_award' => 'Количество разыгранных призов',
             'split_by_products' => 'Cплит по продуктам',
-            'split_geo_top_10' => 'Cплит по гео (топ 10) (участники, чеки, продукты)',
+            'split_geo_top_10' => 'Cплит по гео (топ 10) (чеки)',
             'number_products_in_receipts' => 'Количество продукции в чеке',
             'reason_rejecting_check' => 'Причины отклонения чеков',
             'number_participants_registered_receipt' => 'Количество участников, зарегистрировавших N чеков',
-            ];
-
+        ];
     }
 
     /**
@@ -205,6 +213,21 @@ class ReportForm extends \yii\base\Model
             'reason_rejecting_check' => $this->reason_rejecting_check,
         ];
     }
+
+    /**
+     * @return array
+     */
+    public function getNotEmptyAttributes(): array
+    {
+        $attributes = ['periods' => $this->periods];
+        foreach ($this->getArrayAttributes() as $key => $value) {
+            if (!empty($value) && $value != '0') {
+                $attributes[$key] = $value;
+            }
+        }
+        return $attributes;
+    }
+
 
     /**
      * @return string
@@ -262,5 +285,28 @@ class ReportForm extends \yii\base\Model
             'total_answered_correctly',
             'split_geo_top_10',
         ];
+    }
+
+    public function validatePeriods()
+    {
+        if (!empty($this->periods)) {
+            foreach ($this->periods as $period) {
+                if (!isset($period['start']) || !isset($period['end'])) {
+                    $this->addError('periods', 'Период должен содержать начало и конец');
+                } else {
+                    if (empty($period['start']) || empty($period['end'])) {
+                        $this->addError('periods', 'Период должен содержать начало и конец');
+                    } else {
+                        if (strtotime($period['start']) > strtotime($period['end'])) {
+                            $this->addError('periods', 'Начало периода должно быть меньше конца');
+                        }
+                        if (strtotime($period['start']) == strtotime($period['end'])) {
+                            $this->addError('periods', 'Начало периода не может быть равно концу');
+                        }
+                    }
+                }
+                //TODO Добавить проверку на уникальность периодов. чтоб нельзя было добавить одинаковые периоды
+            }
+        }
     }
 }

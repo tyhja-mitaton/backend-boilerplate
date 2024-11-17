@@ -8,9 +8,10 @@ use Yii;
  * This is the model class for table "report_content".
  *
  * @property string $attribute
- * @property string|null $subAttribute
+ * @property string|null $sub_attribute
  * @property int $value
- * @property string $date
+ * @property string $start
+ * @property string $end
  * @property int|boolean $finish
  */
 class ReportContent extends \yii\db\ActiveRecord
@@ -29,11 +30,13 @@ class ReportContent extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['attribute', 'value', 'date', 'finish'], 'required'],
-            [['value', 'finish'], 'integer'],
-            [['date'], 'date', 'format' => 'php:Y-m-d'],
-            [['attribute', 'subAttribute'], 'string', 'max' => 255],
-            [['attribute', 'subAttribute', 'date'], 'unique', 'targetAttribute' => ['attribute', 'subAttribute', 'date']],
+            [['attribute', 'value', 'start', 'end', 'finish'], 'required'],
+            [['value'], 'integer'],
+            [['value', 'finish'], 'default', 'value' => 0],
+            [['finish'], 'boolean'],
+            [['start', 'end'], 'date', 'format' => 'php:Y-m-d H:i:s'],
+            [['attribute', 'sub_attribute'], 'string', 'max' => 255],
+            [['attribute', 'sub_attribute', 'start', 'end'], 'unique', 'targetAttribute' => ['attribute', 'sub_attribute', 'start', 'end']],
         ];
     }
 
@@ -44,9 +47,10 @@ class ReportContent extends \yii\db\ActiveRecord
     {
         return [
             'attribute' => 'Attribute',
-            'subAttribute' => 'Sub Attribute',
+            'sub_attribute' => 'Sub Attribute',
             'value' => 'Value',
-            'date' => 'Date',
+            'start' => 'Start',
+            'end' => 'End',
             'finish' => 'Finish',
         ];
     }

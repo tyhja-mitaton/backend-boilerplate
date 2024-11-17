@@ -2,6 +2,9 @@
 
 namespace app\modules\reports\controllers;
 
+use app\modules\game\models\Game;
+use app\modules\prizes\models\Prize;
+use app\modules\profiles\models\Profile;
 use app\modules\reports\models\ReportForm;
 use app\modules\reports\models\ReportService;
 use Yii;
@@ -74,7 +77,7 @@ class ReportsTemplateController extends Controller
         Yii::$app->session->setFlash('error', 'Ошибка сохранения');
         $post = Yii::$app->request->post();
         if ($model->load($post) && $reportForm->load($post) && $model->validate() && $reportForm->validate()) {
-            $model->setParamsReport($reportForm->getArrayAttributes());
+            $model->setParamsReport($reportForm->getNotEmptyAttributes());
             if ($model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
@@ -102,7 +105,7 @@ class ReportsTemplateController extends Controller
 
         $post = Yii::$app->request->post();
         if ($model->load($post) && $reportForm->load($post) && $model->validate() && $reportForm->validate()) {
-            $model->setParamsReport($reportForm->getArrayAttributes());
+            $model->setParamsReport($reportForm->getNotEmptyAttributes());
             if ($model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
@@ -116,13 +119,16 @@ class ReportsTemplateController extends Controller
         ]);
     }
 
-    public function actionGenerate($id)
+    public function actionGenerate($id, $rewrite = false)
     {
         $model = $this->findModel($id);
         $service = new ReportService([
-            'queue' => $this->module->queue
+            'queue' => $this->module->queue,
+            'rewrite' => $rewrite
         ]);
         $service->pushJob($model->id);
+
+        $dataProvider = $model->getDataProviderReport();
 
         return $this->render('generate', ['model' => $model]);
     }

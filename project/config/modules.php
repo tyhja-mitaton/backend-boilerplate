@@ -32,6 +32,7 @@ return [
     ],
     'reports' => [
         'class' => app\modules\reports\Module::class,
+        'console' => true
     ],
     'mails' => [
         'class' => app\modules\mails\Module::class,
