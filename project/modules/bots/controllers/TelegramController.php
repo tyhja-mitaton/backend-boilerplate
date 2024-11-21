@@ -206,6 +206,7 @@ class TelegramController extends MainApiController
                 }
             }
         }
+        Yii::$app->user->identity = $profile;
         $telegram->profile = $profile;
         //удаляем лишные кнопки с сообщений
         $messagesResets = BotTelegram::find()->where([
@@ -576,40 +577,11 @@ class TelegramController extends MainApiController
         }
         $receipt->save(false);
         if ($receipt->status == Receipt::STATUS_REJECTED) {
-            GrayLogger::action(
-                'Registration of checks - The check has already been registered',
-                '',
-                [
-                    'profile' => $profile->id,
-                    'receipt' => $receipt->id,
-                    'status_check' => $receipt->status,
-                    'reject_reason' => $receipt->reject_reason,
-                    'telegram_bot' => true
-                ]
-            );
+            Receipt::sendLog('Save receipt - The receipt was rejected.', $receipt, true);
         } elseif ($receipt->status == Receipt::STATUS_APPROVED) {
-            GrayLogger::action(
-                'Registration of checks - The check has been successfully registered.',
-                '',
-                [
-                    'profile' => $profile->id,
-                    'receipt' => $receipt->id,
-                    'status_check' => $receipt->status,
-                    'telegram_bot' => true
-                ]
-            );
+            Receipt::sendLog('Save receipt - The receipt has been successfully registered.', $receipt, true);
         } else {
-            GrayLogger::action(
-                'Registration of checks - The check has been accepted for processing.',
-                '',
-                [
-                    'profile' => $profile->id,
-                    'receipt' => $receipt->id,
-                    'status_check' => $receipt->status,
-                    'reject_reason' => $receipt->reject_reason,
-                    'telegram_bot' => true
-                ]
-            );
+            Receipt::sendLog('Save receipt - The receipt has been accepted for processing.', $receipt, true);
         }
         return $receipt;
     }

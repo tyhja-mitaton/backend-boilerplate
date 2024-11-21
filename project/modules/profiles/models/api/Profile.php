@@ -65,7 +65,10 @@ class Profile extends \app\modules\profiles\models\Profile
         };
 
         $fields['prizes'] = function () {
-            return ProfilePrizes::find()->where(['profile_id' => $this->id])->all();
+            return ProfilePrizes::find()
+                ->where(['profile_id' => $this->id])
+                ->andWhere(['status' => Prize::STATUS_APPROVED])
+                ->all();
         };
         return $fields;
     }
