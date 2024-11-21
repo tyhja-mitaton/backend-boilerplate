@@ -2,19 +2,18 @@
 
 namespace app\modules\reports\controllers;
 
-use app\modules\game\models\Game;
-use app\modules\prizes\models\Prize;
-use app\modules\profiles\models\Profile;
 use app\modules\reports\models\ReportForm;
 use app\modules\reports\models\ReportService;
+use app\modules\reports\models\ReportsFile;
 use Yii;
 use app\modules\reports\models\ReportsTemplate;
 use app\modules\reports\models\ReportsTemplateSearch;
-use yii\helpers\Json;
+use yii\filters\AccessControl;
 use yii\helpers\VarDumper;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\Response;
 use yii\web\ServerErrorHttpException;
 
 /**
@@ -29,11 +28,24 @@ class ReportsTemplateController extends Controller
     {
         return [
             'verbs' => [
-                'class' => VerbFilter::className(),
+                'class' => VerbFilter::class,
                 'actions' => [
                     'delete' => ['POST'],
                 ],
             ],
+            'access' => [
+                'class' => AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'actions' => [
+                            'index', 'create', 'update', 'delete', 'view', 'generate', 'check',
+                            'download-file', 'generate-file', 'check-file'
+                        ],
+                        'roles' => ['@'],
+                    ],
+                ]
+            ]
         ];
     }
 
@@ -60,9 +72,9 @@ class ReportsTemplateController extends Controller
      */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
-        ]);
+        $model = $this->findModel($id);
+        $check = !$model->isStatusComplete();
+        return $this->render('view', ['model' => $model, 'check' => (int)$check]);
     }
 
     /**
@@ -79,6 +91,7 @@ class ReportsTemplateController extends Controller
         if ($model->load($post) && $reportForm->load($post) && $model->validate() && $reportForm->validate()) {
             $model->setParamsReport($reportForm->getNotEmptyAttributes());
             if ($model->save()) {
+                $this->pushJob($model);
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 throw new ServerErrorHttpException('Error saving model. ' . VarDumper::dumpAsString($model->getErrors()));
@@ -89,6 +102,13 @@ class ReportsTemplateController extends Controller
             'model' => $model,
             'reportForm' => $reportForm
         ]);
+    }
+
+    public function actionCheck($id)
+    {
+        $model = $this->findModel($id);
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        return ['status' => $model->status];
     }
 
     /**
@@ -107,6 +127,7 @@ class ReportsTemplateController extends Controller
         if ($model->load($post) && $reportForm->load($post) && $model->validate() && $reportForm->validate()) {
             $model->setParamsReport($reportForm->getNotEmptyAttributes());
             if ($model->save()) {
+                $this->pushJob($model);
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 throw new ServerErrorHttpException('Error saving model. ' . VarDumper::dumpAsString($model->getErrors()));
@@ -119,18 +140,77 @@ class ReportsTemplateController extends Controller
         ]);
     }
 
+    /**
+     * @param $id
+     * @param $rewrite
+     * @return \yii\web\Response
+     * @throws NotFoundHttpException
+     * @throws ServerErrorHttpException
+     * @throws \DateMalformedStringException
+     * @throws \yii\base\InvalidConfigException
+     * @throws \yii\db\Exception
+     */
     public function actionGenerate($id, $rewrite = false)
     {
         $model = $this->findModel($id);
-        $service = new ReportService([
-            'queue' => $this->module->queue,
-            'rewrite' => $rewrite
-        ]);
-        $service->pushJob($model->id);
+        $model->setWaitingStatus();
+        $model->save(false);
+        $this->pushJob($model, $rewrite);
 
-        $dataProvider = $model->getDataProviderReport();
+        return $this->redirect(['view', 'id' => $model->id]);
+    }
 
-        return $this->render('generate', ['model' => $model]);
+    /**
+     * @param $id
+     * @return array
+     * @throws NotFoundHttpException
+     * @throws ServerErrorHttpException
+     * @throws \yii\base\InvalidConfigException
+     * @throws \yii\db\Exception
+     */
+    public function actionGenerateFile($id)
+    {
+        $model = $this->findModel($id);
+        $service = new ReportService();
+        $reportFile = $service->pushFileJob($model->id);
+
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        return ['fileId' => $reportFile->id];
+    }
+
+    /**
+     * @param $id
+     * @return void|\yii\console\Response|Response
+     * @throws NotFoundHttpException
+     */
+    public function actionDownloadFile($id)
+    {
+        $model = ReportsFile::findOne($id);
+        if (!$model) {
+            throw new NotFoundHttpException('Report file not found');
+        }
+        if ($model->isStatusDone() && !empty($model->file_name)) {
+            $filePath = Yii::getAlias('@app') . '/html/uploads/temp/' . $model->file_name . '.csv';
+            if (file_exists($filePath)) {
+                return Yii::$app->response->sendFile(Yii::getAlias('@app') . '/html/uploads/temp/' . $model->file_name . '.csv');
+            }
+            throw new NotFoundHttpException('File not found');
+        }
+    }
+
+    /**
+     * @param $id
+     * @return array
+     * @throws NotFoundHttpException
+     */
+    public function actionCheckFile($id)
+    {
+        $reportFile = ReportsFile::findOne($id);
+        if (!$reportFile) {
+            throw new NotFoundHttpException('Report file not found');
+        }
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        return ['status' => $reportFile->status];
     }
 
     /**
@@ -154,12 +234,29 @@ class ReportsTemplateController extends Controller
      * @return ReportsTemplate the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id)
+    private function findModel($id)
     {
         if (($model = ReportsTemplate::findOne($id)) !== null) {
             return $model;
         }
 
         throw new NotFoundHttpException('The requested page does not exist.');
+    }
+
+
+    /**
+     * @param ReportsTemplate $model
+     * @return void
+     * @throws ServerErrorHttpException
+     * @throws \DateMalformedStringException
+     * @throws \yii\base\InvalidConfigException
+     */
+    private function pushJob(ReportsTemplate $model, bool $rewrite = false): void
+    {
+        $service = new ReportService([
+            'queue' => $this->module->queue,
+            'rewrite' => $rewrite
+        ]);
+        $service->pushJob($model->id);
     }
 }

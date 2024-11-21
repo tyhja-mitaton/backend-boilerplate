@@ -1,5 +1,6 @@
 <?php
 
+use app\modules\reports\models\ReportsTemplate;
 use yii\helpers\Html;
 use yii\grid\GridView;
 
@@ -29,6 +30,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
                             'id',
                             'name',
+                            [
+                                'attribute' => 'status',
+                                'value' => 'statusName',
+                                'filter' => ReportsTemplate::$STATUS_MAP,
+                            ],
+                            'generated_at:datetime',
                             'created_at:datetime',
                             'updated_at:datetime',
 

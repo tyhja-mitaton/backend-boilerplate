@@ -2,7 +2,6 @@
 
 namespace app\modules\reports\models;
 
-use Yii;
 use yii\helpers\Json;
 
 /**
@@ -13,9 +12,35 @@ use yii\helpers\Json;
  * @property array|string $content
  * @property int $created_at Дата создания
  * @property int $updated_at Дата обновления
+ * @property bool $auto_updated Автоматическая обновление
+ * @property string $status Статус
+ * @property string $generated_at Дата генерации
+ * @property-read string $statusName Имя статуса
  */
 class ReportsTemplate extends \yii\db\ActiveRecord
 {
+
+    /** @var string  */
+    const STATUS_WAITING = 'waiting';
+
+    /** @var string  */
+    const STATUS_PROCESSING = 'processing';
+
+    /** @var string  */
+    const STATUS_COMPLETED = 'completed';
+
+    /** @var string  */
+    const STATUS_ERROR = 'error';
+
+    /** @var string[]  */
+    public static array $STATUS_MAP = [
+        self::STATUS_WAITING => 'Ожидает обработки',
+        self::STATUS_PROCESSING => 'Обрабатывается',
+        self::STATUS_COMPLETED => 'Обработан',
+        self::STATUS_ERROR => 'Ошибка'
+    ];
+
+
     /**
      * {@inheritdoc}
      */
@@ -33,6 +58,8 @@ class ReportsTemplate extends \yii\db\ActiveRecord
         $this->on(self::EVENT_AFTER_FIND, [$this, 'decodeContent']);
         $this->on(self::EVENT_BEFORE_INSERT, [$this, 'encodeContent']);
         $this->on(self::EVENT_BEFORE_UPDATE, [$this, 'encodeContent']);
+        $this->on(self::EVENT_AFTER_INSERT, [$this, 'decodeContent']);
+        $this->on(self::EVENT_AFTER_UPDATE, [$this, 'decodeContent']);
     }
 
     /**
@@ -56,7 +83,12 @@ class ReportsTemplate extends \yii\db\ActiveRecord
             [['name'], 'required'],
             [['content'], 'safe'],
             [['created_at', 'updated_at'], 'integer'],
-            [['name'], 'string', 'max' => 255],
+            ['generated_at', 'date', 'format' => 'php:Y-m-d H:i:s'],
+            [['auto_updated'], 'boolean'],
+            [['auto_updated'], 'default', 'value' => false],
+            [['name', 'status'], 'string', 'max' => 255],
+            ['status', 'in', 'range' => array_keys(self::$STATUS_MAP)],
+            ['status', 'default', 'value' => self::STATUS_WAITING],
         ];
     }
 
@@ -71,7 +103,21 @@ class ReportsTemplate extends \yii\db\ActiveRecord
             'content' => 'Content',
             'created_at' => 'Дата создания',
             'updated_at' => 'Дата обновления',
+            'auto_updated' => 'Автоматическое обновление',
+            'status' => 'Статус',
+            'generated_at' => 'Дата генерации',
         ];
+    }
+
+    /**
+     * @return string
+     */
+    public function getStatusName(): string
+    {
+        if (!isset(self::$STATUS_MAP[$this->status])) {
+            throw new \Exception('Unknown status: ' . $this->status);
+        }
+        return self::$STATUS_MAP[$this->status];
     }
 
     /**
@@ -81,6 +127,42 @@ class ReportsTemplate extends \yii\db\ActiveRecord
     public function setParamsReport(array $toArray): void
     {
         $this->content = $toArray;
+    }
+
+    public function setWaitingStatus(): void
+    {
+        $this->status = self::STATUS_WAITING;
+    }
+
+    public function setProcessingStatus(): void
+    {
+        $this->status = self::STATUS_PROCESSING;
+    }
+
+    public function setCompletedStatus(): void
+    {
+        $this->status = self::STATUS_COMPLETED;
+    }
+
+    public function setErrorStatus(): void
+    {
+        $this->status = self::STATUS_ERROR;
+    }
+
+    /**
+     * @return void
+     */
+    public function setDateTimeGenerated(): void
+    {
+        $this->generated_at = date('Y-m-d H:i:s');
+    }
+
+    /**
+     * @return bool
+     */
+    public function isStatusComplete(): bool
+    {
+        return $this->status === self::STATUS_COMPLETED;
     }
 
     /**

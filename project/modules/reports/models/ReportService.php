@@ -10,19 +10,27 @@ use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use app\modules\receipts\models\ReceiptPattern;
 use app\modules\receipts\models\ReceiptProduct;
+use app\modules\reports\jobs\FileJob;
 use app\modules\reports\jobs\ReportJob;
 use DateInterval;
 use DatePeriod;
 use DateTime;
 use InvalidArgumentException;
+use Yii;
 use yii\base\Model;
-use yii\helpers\Json;
+use yii\helpers\ArrayHelper;
 use yii\helpers\VarDumper;
 use yii\web\ServerErrorHttpException;
 
 class ReportService extends Model
 {
-    const SUB_TYPES = ['receipts', 'products', 'participants'];
+
+    /** @var string[]  */
+    const SUB_TYPES = [
+        'receipts' => 'Чеки',
+        'products' => 'Продукты',
+        'participants' => 'Участники',
+    ];
     /**
      * @var string
      */
@@ -84,15 +92,81 @@ class ReportService extends Model
      * @throws \DateMalformedStringException
      * @throws \yii\base\InvalidConfigException
      */
-    public function pushJob($templateReportId)
+    public function pushJob($templateReportId): void
     {
-        list($dateTimeStartPeriod, $dateTimeEndPeriod) = $this->getAccountPeriod();
+        \Yii::$app->get($this->queue)
+            ->push(new ReportJob(['templateID' => $templateReportId, 'rewrite' => $this->rewrite]));
+    }
 
-        \Yii::$app->get($this->queue)->push(new ReportJob([
-            'templateID' => $templateReportId,
-            'startPeriod' => $dateTimeStartPeriod,
-            'endPeriod' => $dateTimeEndPeriod
-        ]));
+    /**
+     * @param $templateReportId
+     * @return ReportsFile
+     * @throws ServerErrorHttpException
+     * @throws \yii\base\InvalidConfigException
+     * @throws \yii\db\Exception
+     */
+    public function pushFileJob($templateReportId): ReportsFile
+    {
+        $file = new ReportsFile([
+            'template_id' => $templateReportId,
+            'user_id' => \Yii::$app->user->id,
+            'created_at' => date('Y-m-d H:i:s')
+        ]);
+        if (!$file->save()) {
+            throw new ServerErrorHttpException('Error saving file. Error: ' . VarDumper::dumpAsString($file->getErrors()));
+        }
+        $queueID = \Yii::$app->get($this->queue)
+            ->push(new FileJob(['fileId' => $file->id]));
+        $file->updateAttributes(['queue_id' => $queueID]);
+
+        return $file;
+    }
+
+    /**
+     * @param $templateID
+     * @return string|null
+     * @throws ServerErrorHttpException
+     * @throws \DateMalformedPeriodStringException
+     * @throws \DateMalformedStringException
+     * @throws \yii\base\Exception
+     */
+    public function generateFile(ReportsFile $reportFile): ?string
+    {
+        try {
+            $model = self::getReportsTemplate($reportFile->template_id);
+            $rows = $this->getArrayRows($reportFile->template_id);
+            $columns = $this->getColumns($reportFile->template_id);
+
+            $reportFile->setStatusProcessing();
+            $reportFile->save(false);
+            if (!empty($rows)) {
+                $filename = preg_replace('/[^a-z\d]/ui', '', 'report_' . $model->id) . '_' . date('YmdHis') . '_' . Yii::$app->security->generateRandomString(10);
+                $reportFile->updateAttributes(['file_name' => $filename]);
+                $fp = fopen(Yii::getAlias('@app') . '/html/uploads/temp/' . $filename . '.csv', 'wb');
+                fwrite($fp, chr(0xEF) . chr(0xBB) . chr(0xBF));
+                fputcsv($fp, ArrayHelper::getColumn($columns, 'label'), ';');
+
+                foreach ($rows as $row) {
+                    $fileRows = [];
+                    foreach ($row as $value) {
+                        $fileRows[] = $value;
+                    }
+                    fputcsv($fp, $fileRows, ';');
+                }
+                fclose($fp);
+                $reportFile->setStatusDone();
+                $reportFile->save(false);
+                return $filename;
+            }
+            $reportFile->setStatusError();
+            $reportFile->save(false);
+            return null;
+        } catch (\Exception $e) {
+            $reportFile->setStatusError();
+            $reportFile->save(false);
+            throw $e;
+        }
+
     }
 
     /**
@@ -103,65 +177,83 @@ class ReportService extends Model
      * @throws ServerErrorHttpException
      * @throws \DateMalformedStringException
      */
-    public function generateReport($templateID, $startPeriod, $endPeriod): void
+    public function generateReport($templateID): void
     {
-        $template = $this->getReportsTemplate($templateID);
-        $dates = $this->getDatesInRange(new DateTime($startPeriod), new DateTime($endPeriod));
-        $periods = $template->content['periods'];
-        foreach ($template->content as $attribute => $value) {
-            if ($attribute === 'periods') {
-                continue;
+        list($startPeriod, $endPeriod) = $this->getAccountPeriod();
+        $template = self::getReportsTemplate($templateID);
+        $template->setProcessingStatus();
+        $template->save();
+        try {
+            $dates = [];
+            $periods = $template->content['periods'];
+            if (empty($periods)) {
+                $dates = $this->getDatesInRange(new DateTime($startPeriod), new DateTime($endPeriod), true);
             }
-            foreach ($dates as $date) {
-                $this->processAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
+            foreach ($template->content as $attribute => $value) {
+                if ($attribute === 'periods') {
+                    continue;
+                }
+                foreach ($dates as $date) {
+                    $this->processAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
+                }
+                foreach ($periods as $period) {
+                    if ($this->isDateComeOrPassed($period['start'])) {
+                        $dates = $this->getDatesInRange(new DateTime($period['start']), new DateTime($period['end']), true);
+                        foreach ($dates as $date) {
+                            $this->processAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
+                        }
+                        $this->processAttribute($attribute, $value, $period['start'] . ' 00:00:00', $period['end'] . ' 23:59:59');
+                    }
+                }
             }
-            //TODO Убрать из массива периодов те что еще не прошли. Оставить только те что прошли либо крайняя дата равна текущей дате
-            foreach ($periods as $period) {
-                $this->processAttribute($attribute, $value, $period['start'] . ' 00:00:00', $period['end'] . ' 23:59:59');
-            }
+            $template->setCompletedStatus();
+            $template->setDateTimeGenerated();
+            $template->save(false);
+        } catch (\Exception $e) {
+            $template->setErrorStatus();
+            $template->save(false);
+            \Yii::error($e);
         }
     }
 
 
+    /**
+     * @param $templateID
+     * @return array[]
+     * @throws ServerErrorHttpException
+     * @throws \DateMalformedPeriodStringException
+     * @throws \DateMalformedStringException
+     */
     public function getColumns($templateID): array
     {
-        $template = $this->getReportsTemplate($templateID);
+        $template = self::getReportsTemplate($templateID);
         list($dateTimeStartPeriod, $dateTimeEndPeriod) = $this->getAccountPeriod();
-        $dates = $this->getDatesInRange(new DateTime($dateTimeStartPeriod), new DateTime($dateTimeEndPeriod));
+        $dates = [];
         $periods = $template->content['periods'];
-        $periodsGroupDates = [];
-        foreach ($periods as $period) {
-            if (isset($periodsGroupDates[$period['end']])) {
-                $periodsGroupDates[$period['end']][] = $period;
-            } else {
-                $periodsGroupDates[$period['end']] = [$period];
-            }
+        if (empty($periods)) {
+            $dates = $this->getDatesInRange(new DateTime($dateTimeStartPeriod), new DateTime($dateTimeEndPeriod), true);
         }
         $columns = [['label' => '', 'value' => 'name'],];
         foreach ($dates as $date) {
             $columns[] = [
-                'label' => $date,
+                'label' => date('d.m.Y', strtotime($date)),
                 'value' => $date
             ];
-            if (isset($periodsGroupDates[$date])) {
-                foreach ($periodsGroupDates[$date] as $period) {
-                    $columns[] = [
-                        'label' => $period['name'] . ' ' . $period['start'] . ' - ' . $period['end'],
-                        'value' => $period['start'] . ':' . $period['end']
-                    ];
-                }
-                unset($periodsGroupDates[$date]);
-            }
-        }
-        foreach ($periodsGroupDates as $periods) {
-            foreach ($periods as $period) {
-                $columns[] = [
-                    'label' => $period['name'] . ' ' . $period['start'] . ' - ' . $period['end'],
-                    'value' => $period['start'] . ':' . $period['end']
-                ];
-            }
         }
 
+        foreach ($periods as $period) {
+            $datesPeriod = $this->getDatesInRange(new DateTime($period['start']), new DateTime($period['end']));
+            foreach ($datesPeriod as $date) {
+                $columns[] = [
+                    'label' => date('d.m.Y', strtotime($date)),
+                    'value' => $date
+                ];
+            }
+            $columns[] = [
+                'label' => !empty($period['name']) ? $period['name'] : $period['start'] . ' - ' . $period['end'],
+                'value' => $period['start'] . ':' . $period['end']
+            ];
+        }
 
         return $columns;
     }
@@ -175,8 +267,13 @@ class ReportService extends Model
     private function getArrayContent(ReportsTemplate $template): array
     {
         list($dateTimeStartPeriod, $dateTimeEndPeriod) = $this->getAccountPeriod();
-        $dates = $this->getDatesInRange(new DateTime($dateTimeStartPeriod), new DateTime($dateTimeEndPeriod));
+
+        $dates = [];
         $periods = $template->content['periods'];
+        if (empty($periods)) {
+            $dates = $this->getDatesInRange(new DateTime($dateTimeStartPeriod), new DateTime($dateTimeEndPeriod), true);
+        }
+
         $content = [];
         foreach ($template->content as $attribute => $value) {
             if ($attribute === 'periods') {
@@ -184,31 +281,44 @@ class ReportService extends Model
             }
 
             $dataAttr = [];
-
             foreach ($dates as $date) {
                 $dataAttr[$date] = $this->getContentAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
             }
 
             foreach ($periods as $period) {
+                $periodDates = $this->getDatesInRange(new DateTime($period['start']), new DateTime($period['end']));
+                foreach ($periodDates as $date) {
+                    $dataAttr[$date] = $this->getContentAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
+                }
                 $periodAttr = $this->getContentAttribute($attribute, $value, $period['start'] . ' 00:00:00', $period['end'] . ' 23:59:59');
                 $periodKey = $period['start'] . ':' . $period['end'];
                 $dataAttr[$periodKey] = $periodAttr;
             }
 
-            $content[$attribute] = $dataAttr;
+            if (!empty($dataAttr)) {
+                $content[$attribute] = $dataAttr;
+            }
         }
 
         return $content;
     }
 
-    public function getArrayRows($templateID)
+    /**
+     * @param $templateID
+     * @return array
+     * @throws ServerErrorHttpException
+     * @throws \DateMalformedPeriodStringException
+     * @throws \DateMalformedStringException
+     */
+    public function getArrayRows($templateID): array
     {
-        $template = $this->getReportsTemplate($templateID);
+        $template = self::getReportsTemplate($templateID);
         $data = $this->getArrayContent($template);
         $columns = $this->getColumns($templateID);
         $groupsByAttribute = [];
         $rows = [];
         $property = [];
+        $groupsSubAttribute = [];
         foreach ($data as $attribute => $item) {
             if (isset(self::$ATTRIBUTE_BY_GROUPS[$attribute])) {
                 $groupsByAttribute[self::$ATTRIBUTE_BY_GROUPS[$attribute]][] = $attribute;
@@ -216,12 +326,19 @@ class ReportService extends Model
             foreach ($item as $date => $value) {
                 if (is_array($value)) {
                     foreach ($value as $subAttribute => $subValue) {
-                        if (!isset($property[$subAttribute])) {
-                            $property[$subAttribute]['name'] = $this->getLabelSubAttribute($attribute, $subAttribute);
+                        $subKey = $attribute . $subAttribute;
+                        if (!isset($groupsSubAttribute[$attribute]) || !in_array($subKey, $groupsSubAttribute[$attribute])) {
+                            $groupsSubAttribute[$attribute][] = $subKey;
                         }
-                        $property[$subAttribute][$date] = $subValue;
+                        if (!isset($property[$subKey])) {
+                            $property[$subKey]['name'] = $this->getLabelSubAttribute($attribute, $subAttribute);
+                        }
+                        $property[$subKey][$date] = $subValue;
                     }
                 } else {
+                    if (!isset($groupsSubAttribute[$attribute])) {
+                        $groupsSubAttribute[$attribute] = $attribute;
+                    }
                     if (!isset($property[$attribute])) {
                         $property[$attribute]['name'] = self::$ATTRIBUTES_NAME[$attribute];
                     }
@@ -230,18 +347,38 @@ class ReportService extends Model
             }
         }
 
-        print_r($groupsByAttribute); exit;
         foreach ($groupsByAttribute as $group => $attributes) {
             $rows[] = $this->getEmptyRowGroup(self::$NAME_GROUPS[$group], $columns);
-            foreach ($attributes as $date => $item) {
-                if (is_array($item)) {
-                    foreach ($item as $subAttribute => $value) {
-
+            foreach ($attributes as $attribute) {
+                if (isset($groupsSubAttribute[$attribute])) {
+                    $valueSubAttribute = $groupsSubAttribute[$attribute];
+                    unset($groupsSubAttribute[$attribute]);
+                    if (is_array($valueSubAttribute)) {
+                        $rows[] = $this->getEmptyRowGroup(self::$ATTRIBUTES_NAME[$attribute], $columns);
+                        foreach ($valueSubAttribute as $subAttribute) {
+                            $rows[] = $property[$subAttribute];
+                        }
+                    } else {
+                        $rows[] = $property[$attribute];
                     }
+                } else {
+                    $rows[] = $property[$attribute];
                 }
             }
         }
-        print_r($data);
+
+        foreach ($groupsSubAttribute as $key => $value) {
+            if (is_array($value)) {
+                $rows[] = $this->getEmptyRowGroup(self::$ATTRIBUTES_NAME[$key], $columns);
+                foreach ($value as $subAttribute) {
+                    $rows[] = $property[$subAttribute];
+                }
+            } else {
+                $rows[] = $property[$key];
+            }
+        }
+
+        return $rows;
     }
 
 
@@ -264,7 +401,11 @@ class ReportService extends Model
         return $row;
     }
 
-
+    /**
+     * @param $attribute
+     * @param $subAttribute
+     * @return string|null
+     */
     private function getLabelSubAttribute($attribute, $subAttribute): string|null
     {
         return match ($attribute) {
@@ -273,13 +414,23 @@ class ReportService extends Model
             'prizes_given_award' => $this->getLabelPrizesGivenAward($subAttribute),
             'split_by_products' => $this->getLabelSplitByProducts($subAttribute),
             'split_geo_top_10' => $subAttribute,
-            'number_products_in_receipts' => $this->getLabelNumberProductsInReceipts($attribute, $subAttribute),
-            'number_participants_registered_receipt' => $this->getLabelNumberParticipantsRegisteredReceipt($attribute, $subAttribute),
-            'reason_rejecting_check' => $this->getLabelReasonRejectingCheck($attribute, $subAttribute),
+            'number_products_in_receipts' => $subAttribute . 'шт.',
+            'number_participants_registered_receipt' => 'Кол-во участников зарегистрировавших ' . $subAttribute . ' чек',
+            'reason_rejecting_check' => $subAttribute,
             default => throw new InvalidArgumentException("Unknown attribute: $attribute"),
         };
     }
 
+    /**
+     * @param $attribute
+     * @param $value
+     * @param $startDateTime
+     * @param $endDateTime
+     * @return array|int|null
+     * @throws ServerErrorHttpException
+     * @throws \DateMalformedStringException
+     * @throws \yii\db\Exception
+     */
     private function getContentAttribute($attribute, $value, $startDateTime, $endDateTime): array|int|null
     {
         return match ($attribute) {
@@ -358,7 +509,7 @@ class ReportService extends Model
      * @return ReportsTemplate
      * @throws ServerErrorHttpException
      */
-    public function getReportsTemplate($templateID): ReportsTemplate
+    public static function getReportsTemplate($templateID): ReportsTemplate
     {
         $template = ReportsTemplate::findOne($templateID);
         if ($template === null) {
@@ -406,25 +557,8 @@ class ReportService extends Model
             }
             $endPeriod = $dateTimeEndPeriod->format('Y-m-d H:i:s');
         }
+
         return [$dateTimeStartPeriod->format('Y-m-d H:i:s'), $endPeriod];
-    }
-
-    /**
-     * @param $value
-     * @return bool
-     */
-    private function checkBooleanValue($value): bool
-    {
-        return !empty($value) && $value !== '0';
-    }
-
-    /**
-     * @param $value
-     * @return bool
-     */
-    private function checkArrayValue($value): bool
-    {
-        return is_array($value) && !empty($value);
     }
 
     /**
@@ -444,9 +578,9 @@ class ReportService extends Model
             } else {
                 return null;
             }
-        } else {
-            return $this->createReportContent($attribute, $startDateTime, $endDateTime, $subAttribute);
         }
+
+        return $this->createReportContent($attribute, $startDateTime, $endDateTime, $subAttribute);
     }
 
     /**
@@ -504,18 +638,6 @@ class ReportService extends Model
     }
 
     /**
-     * @param string $date
-     * @return bool
-     * @throws \DateMalformedStringException
-     */
-    private function datePassed(string $date): bool
-    {
-        $now = new DateTime();
-        $dateTime = date('Y-m-d 23:59:59', strtotime($date));
-        return $now > new DateTime($dateTime);
-    }
-
-    /**
      * @param $startDateTime
      * @param $endDateTime
      * @return void
@@ -528,6 +650,14 @@ class ReportService extends Model
         $this->receiptParticipantByRegion($startDateTime, $endDateTime, 'participants_by_region');
     }
 
+    /**
+     * @param $startDateTime
+     * @param $endDateTime
+     * @return array
+     * @throws ServerErrorHttpException
+     * @throws \DateMalformedStringException
+     * @throws \yii\db\Exception
+     */
     private function getDataParticipantsByRegion($startDateTime, $endDateTime): array
     {
         return $this->getRowReceiptParticipantByRegion($startDateTime, $endDateTime, 'participants_by_region');
@@ -636,6 +766,14 @@ class ReportService extends Model
         $this->receiptParticipantByRegion($startDateTime, $endDateTime, 'receipt_by_region');
     }
 
+    /**
+     * @param $startDateTime
+     * @param $endDateTime
+     * @return array
+     * @throws ServerErrorHttpException
+     * @throws \DateMalformedStringException
+     * @throws \yii\db\Exception
+     */
     private function getDataReceiptByRegion($startDateTime, $endDateTime): array
     {
         return $this->getRowReceiptParticipantByRegion($startDateTime, $endDateTime, 'receipt_by_region');
@@ -993,7 +1131,7 @@ class ReportService extends Model
     {
         if (!empty($value)) {
             foreach ($value as $item) {
-                foreach (self::SUB_TYPES as $type) {
+                foreach (self::SUB_TYPES as $type => $name) {
                     $subAttribute = $type . '_' . $item;
                     $model = $this->getReportContent('split_by_products', $startDateTime, $endDateTime, $subAttribute);
                     if ($model) {
@@ -1029,9 +1167,12 @@ class ReportService extends Model
      */
     private function getLabelSplitByProducts($subAttribute): string
     {
-        $key = str_replace(self::SUB_TYPES, '', (string)$subAttribute, $type);
-        $key = str_replace('_', '', $key);
-        return ReceiptPattern::GROUP_MAP[$key] ?? 'Не определенная группа';
+        $part = str_replace(array_keys(self::SUB_TYPES), '', (string)$subAttribute);
+        $type = str_replace($part, '', $subAttribute);
+        $key = str_replace('_', '', $part);
+
+        $name = isset(self::SUB_TYPES[$type]) ? '-' . self::SUB_TYPES[$type] : '';
+        return (ReceiptPattern::GROUP_MAP[$key] ?? 'Не определенная группа') . $name;
     }
 
     /**
@@ -1046,7 +1187,7 @@ class ReportService extends Model
         $result = [];
         if (!empty($value)) {
             foreach ($value as $item) {
-                foreach (self::SUB_TYPES as $type) {
+                foreach (self::SUB_TYPES as $type => $name) {
                     $subAttribute = $type . '_' . $item;
                     $model = $this->findReportContent('split_by_products', $startDateTime, $endDateTime, $subAttribute);
                     $result[$subAttribute] = $model?->value;
@@ -1255,16 +1396,48 @@ class ReportService extends Model
         return $result;
     }
 
-
-
-    private function getDatesInRange(DateTime $startDate, DateTime $endDate): array
+    /**
+     * @param DateTime $startDate
+     * @param DateTime $endDate
+     * @return array
+     * @throws \DateMalformedPeriodStringException
+     */
+    private function getDatesInRange(DateTime $startDate, DateTime $endDate, bool $limitToday = false): array
     {
         $dates = [];
         $interval = new DateInterval('P1D');
         $period = new DatePeriod($startDate, $interval, $endDate, DatePeriod::INCLUDE_END_DATE);
         foreach ($period as $date) {
-            $dates[] = $date->format('Y-m-d');
+            $dateFormat = $date->format('Y-m-d');
+            if ($limitToday && !$this->isDateComeOrPassed($dateFormat)) {
+                continue;
+            }
+            $dates[] = $dateFormat;
         }
         return $dates;
+    }
+
+    /**
+     * @param string $date
+     * @return bool
+     * @throws \DateMalformedStringException
+     */
+    private function datePassed(string $date): bool
+    {
+        $now = new DateTime();
+        $dateTime = date('Y-m-d 23:59:59', strtotime($date));
+        return $now > new DateTime($dateTime);
+    }
+
+    /**
+     * @param string $date
+     * @return bool
+     * @throws \DateMalformedStringException
+     */
+    private function isDateComeOrPassed(string $date): bool
+    {
+        $now = new DateTime();
+        $dateTime = date('Y-m-d 00:00:00', strtotime($date));
+        return $now >= new DateTime($dateTime);
     }
 }

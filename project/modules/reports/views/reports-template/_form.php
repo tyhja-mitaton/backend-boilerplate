@@ -2,7 +2,6 @@
 
 use app\modules\prizes\models\Prize;
 use app\modules\receipts\models\ReceiptPattern;
-use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\bootstrap4\ActiveForm;
 
@@ -19,6 +18,7 @@ use yii\bootstrap4\ActiveForm;
     <?= $form->errorSummary($reportForm) ?>
 
     <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
+    <?= $form->field($model, 'auto_updated')->checkbox()->hint('Автоматически обновлять данные отчета после завершения дня') ?>
 
     <h3>УЧАСТНИКИ</h3>
     <?= $form->field($reportForm, 'total_unique_participants_1_receipt')->checkbox() ?>
@@ -37,7 +37,7 @@ use yii\bootstrap4\ActiveForm;
     <?= $form->field($reportForm, 'number_products_in_receipts')->textInput(['placeholder' => '1,3,6'])
         ->hint('Введите числа, разделенные запятыми (например, 1,3,6)') ?>
     <?= $form->field($reportForm, 'reason_rejecting_check')->checkboxList(
-        $reportForm->getRejectsList(),
+        $reportForm->getRejectsList(),//TODO заменить на константы из модели Receipt
         ['multiple' => true]
     ) ?>
     <?= $form->field($reportForm, 'split_by_products')->checkboxList(

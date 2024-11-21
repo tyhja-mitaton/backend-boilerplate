@@ -3,16 +3,23 @@
 namespace app\modules\reports\commands;
 
 use app\modules\reports\models\ReportService;
+use app\modules\reports\models\ReportsTemplate;
+use yii\console\ExitCode;
 
 class ReportController extends \yii\console\Controller
 {
 
-    public function actionIndex()
+
+    /**
+     *  Auto update reports
+     */
+    public function actionUpdate()
     {
-        $service = new ReportService();
-        //$service->generateReport(1, '2024-10-01 00:00:00', '2024-10-31 23:59:59');
-        $result = $service->getArrayRows(1);
-        print_r($result); exit;
-        return \yii\console\ExitCode::OK;
+        foreach (ReportsTemplate::findAll(['auto_updated' => true]) as $template) {
+            $service = new ReportService();
+            $service->generateReport($template->id);
+        }
+
+        return ExitCode::OK;
     }
 }
