@@ -3,7 +3,6 @@ namespace app\components\graylog;
 
 use app\modules\profiles\models\Profile;
 use Exception;
-use Psr\Log\LogLevel;
 use Yii;
 use yii\helpers\ArrayHelper;
 use yii\helpers\VarDumper;
@@ -20,9 +19,9 @@ class GraylogTarget extends Target
     public $additionalFields = [];
 
     /**
-     * @var boolean whether to add authenticated user username to additional fields
+     * @var boolean whether to add authenticated user|profile ID
      */
-    public $addUsername = true;
+    public $addIdentityID = true;
 
     /**
      * @var boolean whether to log context/ Add
@@ -41,7 +40,7 @@ class GraylogTarget extends Target
     /**
      * @inheritdoc
      */
-    public function collect($messages, $final)
+    public function collect($messages, $final): void
     {
         $this->messages = array_merge($this->messages, static::filterMessages($messages, $this->getLevels(), $this->categories, $this->except));
         $count = count($this->messages);
@@ -89,13 +88,8 @@ class GraylogTarget extends Target
             if (isset($message[4]) && is_array($message[4])) {
                 $this->fillMessageWithStackTrace($targetMessage, $message[4]);
             }
-            if (($this->addUsername) && (Yii::$app->has('user')) && ($user = Yii::$app->get('user')) && ($identity = $user->getIdentity(false))) {
-                if ($identity instanceof Profile) {
-                    $targetMessage->setAdditional('profile', $identity->id);
-                } else {
-                    $targetMessage->setAdditional('user', $identity->id);
-                }
-
+            if ($this->addIdentityID) {
+                $this->addUserProfileID($targetMessage);
             }
             if ($this->additionalFields && is_array($this->additionalFields)) {
                 $this->fillMessageWithAdditionalFields($targetMessage, $this->additionalFields);
@@ -232,6 +226,41 @@ class GraylogTarget extends Target
             'transport' => $this->transport,
             'message' => $message->toArray(),
         ]));
+    }
+
+    /**
+     * @param GraylogMessage $targetMessage
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    private function addUserProfileID(GraylogMessage $targetMessage): void
+    {
+        if ((Yii::$app->has('user')) && ($user = Yii::$app->get('user')) && ($identity = $user->getIdentity(false))) {
+            $this->setIdentityId($targetMessage, $identity);
+        } elseif ($targetMessage->level_name === 'api') {
+            $token = Yii::$app->request->headers->get('Authorization');
+            if (!empty($token) && strlen($token) > 7) {
+                $token = substr($token, 7);
+                $profile = Profile::findIdentityByAccessToken($token);
+                if ($profile) {
+                    $this->setIdentityId($targetMessage, $profile);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param GraylogMessage $targetMessage
+     * @param \yii\web\IdentityInterface $identity
+     * @return void
+     */
+    private function setIdentityId(GraylogMessage $targetMessage, \yii\web\IdentityInterface $identity): void
+    {
+        if ($identity instanceof Profile) {
+            $targetMessage->setAdditional('profile', $identity->id);
+        } else {
+            $targetMessage->setAdditional('user', $identity->id);
+        }
     }
 
 }

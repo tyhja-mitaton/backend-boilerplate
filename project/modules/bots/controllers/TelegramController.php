@@ -3,7 +3,6 @@
 namespace app\modules\bots\controllers;
 
 use app\components\DeveloperTG;
-use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\MainApiController;
 use app\extensions\dicr\helper\ArrayHelper;

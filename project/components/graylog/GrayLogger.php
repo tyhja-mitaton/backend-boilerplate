@@ -58,12 +58,27 @@ class GrayLogger extends Component
         return $default;
     }
 
+    /**
+     * @param string $name
+     * @param array $arguments
+     * @return void
+     */
     public static function __callStatic(string $name, array $arguments)
     {
         static::writeLog($name, $arguments);
     }
 
-    public static function apiActionEvent(ActionEvent $event)
+    /**
+     * @param ActionEvent $event
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    /**
+     * @param ActionEvent $event
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    public static function apiActionEvent(ActionEvent $event): void
     {
         $result = $event->result;
         if (is_object($result)) {
@@ -77,7 +92,13 @@ class GrayLogger extends Component
         );
     }
 
-    public static function writeLog(string $name, array $message)
+    /**
+     * @param string $name
+     * @param array $message
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    public static function writeLog(string $name, array $message): void
     {
         $argOffset = 0;
 

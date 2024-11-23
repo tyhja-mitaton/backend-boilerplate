@@ -2,7 +2,6 @@
 
 namespace app\modules\profiles\controllers;
 
-use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\helpers\Password;
 use app\components\MainApiController;
