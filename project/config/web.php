@@ -10,7 +10,6 @@ use app\modules\users\models\User;
 use yii\caching\DbCache;
 use yii\gii\generators\crud\Generator;
 use yii\debug\Module;
-use app\components\DbTarget;
 use yii\symfonymailer\Mailer;
 
 $params = require __DIR__ . '/params.php';
