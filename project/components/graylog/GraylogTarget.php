@@ -36,6 +36,9 @@ class GraylogTarget extends Target
     /** @var array  */
     public $transport = [];
 
+    /** @var string  */
+    public $authType = 'Bearer';
+
 
     /**
      * @inheritdoc
@@ -79,7 +82,7 @@ class GraylogTarget extends Target
 
             if (is_string($text)) {
                 $targetMessage->setShortMessage($text);
-            } elseif ($text instanceof Exception) {
+            } elseif ($text instanceof \Throwable) {
                 $this->fillMessageWithExceptionData($targetMessage, $text);
             } else {
                 $this->fillMessageWithArrayData($targetMessage, $text);
@@ -119,10 +122,10 @@ class GraylogTarget extends Target
 
     /**
      * @param GraylogMessage $message
-     * @param Exception $exception
+     * @param \Throwable $exception
      * @return void
      */
-    private function fillMessageWithExceptionData(GraylogMessage $message, Exception $exception): void
+    private function fillMessageWithExceptionData(GraylogMessage $message, \Throwable $exception): void
     {
         $message->setShortMessage('Exception ' . get_class($exception) . ': ' . $exception->getMessage());
         $message->setFullMessage((string)$exception);
@@ -235,18 +238,16 @@ class GraylogTarget extends Target
      */
     private function addUserProfileID(GraylogMessage $targetMessage): void
     {
+        $token = $this->getAuthToken();
         if ((Yii::$app->has('user')) && ($user = Yii::$app->get('user')) && ($identity = $user->getIdentity(false))) {
             $this->setIdentityId($targetMessage, $identity);
-        } elseif ($targetMessage->level_name === 'api') {
-            $token = Yii::$app->request->headers->get('Authorization');
-            if (!empty($token) && strlen($token) > 7) {
-                $token = substr($token, 7);
-                $profile = Profile::findIdentityByAccessToken($token);
-                if ($profile) {
-                    $this->setIdentityId($targetMessage, $profile);
-                }
+        } elseif (!empty($token)) {
+            $profile = Profile::findIdentityByAccessToken($token);
+            if ($profile) {
+                $this->setIdentityId($targetMessage, $profile);
             }
         }
+        $this->setAuthToken($targetMessage, $token);
     }
 
     /**
@@ -260,6 +261,36 @@ class GraylogTarget extends Target
             $targetMessage->setAdditional('profile', $identity->id);
         } else {
             $targetMessage->setAdditional('user', $identity->id);
+        }
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getAuthToken(): string|null
+    {
+        $authToken = Yii::$app->request->headers->get('Authorization');
+        $token = null;
+        if (!empty($authToken)) {
+            $token = match ($this->authType) {
+                'Bearer' => substr($authToken, 7),
+                'Basic' => substr($authToken, 6),
+                default => $authToken,
+            };
+        }
+        return $token;
+    }
+
+    /**
+     * @param GraylogMessage $targetMessage
+     * @param string|null $token
+     * @return void
+     */
+    private function setAuthToken(GraylogMessage $targetMessage, ?string $token): void
+    {
+        if (!empty($token)) {
+            $targetMessage->setAdditional('auth_type', $this->authType);
+            $targetMessage->setAdditional('auth_token', $token);
         }
     }
 
