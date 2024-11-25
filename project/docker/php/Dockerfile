@@ -29,7 +29,9 @@ RUN apt-get update && \
 WORKDIR /app
 COPY . /app
 COPY ./docker/nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY /docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY ./docker/nginx/.htpasswd /usr/share/nginx/.htpasswd
+COPY ./docker/php/www.conf /usr/local/etc/php-fpm.d/www.conf
+COPY ./docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 RUN composer install

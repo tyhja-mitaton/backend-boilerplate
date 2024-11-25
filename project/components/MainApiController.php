@@ -54,8 +54,6 @@ class MainApiController extends Controller
                 'get' => Yii::$app->request->get(),
             ]);
             $this->log->save();
-
-            GrayLogger::api('API before action - ' .  Yii::$app->request->url);
         }
 
         return $parent;
@@ -66,21 +64,19 @@ class MainApiController extends Controller
         $res = parent::afterAction($action, $result);
 
         $result = is_object($res) ? $res->toArray() : $res;
-        $responseResult = is_array($result) ? Json::encode($result) : $result;
 
         if ($this->log && !ArrayHelper::isIn($action->id, $this->logExceptActions)) {
             $this->log->profile_id = Yii::$app->user->id;
-            $this->log->response = $responseResult;
+            $this->log->response = is_array($result) ? Json::encode($result) : $result;
             $this->log->code = Yii::$app->response->statusCode;
             $this->log->save();
-
-            GrayLogger::api(
-                'API after action - ' . Yii::$app->request->url,
-                '',
-                ['response' => $responseResult, 'profile' => Yii::$app->user->id]
-            );
         }
-
+        GrayLogger::api(
+            'API action - ' . Yii::$app->request->url,
+            '',
+            ['response' => $result],
+            $action->controller::class . '::' . $action->id
+        );
 
         return $res;
     }

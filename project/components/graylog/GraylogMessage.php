@@ -8,6 +8,7 @@ class GraylogMessage
 {
 
     public $level;
+    public $level_name;
     public $category;
     public $timestamp;
 
@@ -22,6 +23,7 @@ class GraylogMessage
 
     /**
      * @param $level
+     * @param $level_name
      * @param $category
      * @param $facility
      * @param $timestamp
@@ -37,6 +39,7 @@ class GraylogMessage
     {
         return [
             'level' => $this->level,
+            'level_name' => $this->level_name,
             'category' => $this->category,
             'timestamp' => $this->timestamp,
             'shortMessage' => $this->shortMessage,

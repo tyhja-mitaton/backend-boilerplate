@@ -152,6 +152,7 @@ class TelegramHandler extends Component
                 }
             }
         }
+        \Yii::$app->user->identity = $profile;
         $this->telegram->profile = $profile;
         //удаляем лишные кнопки с сообщений
         $this->removeRedundantButtons($profile);

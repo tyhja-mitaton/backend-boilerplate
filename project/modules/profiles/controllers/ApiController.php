@@ -2,7 +2,6 @@
 
 namespace app\modules\profiles\controllers;
 
-use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\helpers\Password;
 use app\components\MainApiController;
@@ -94,7 +93,7 @@ class ApiController extends MainApiController
                     'email_confirm_at' => MyHelper::now()
                 ]);
             }
-            GrayLogger::action('User authorization - ' . Yii::$app->request->url, '', ['profile' => $model->_profile->id]);
+            Profile::sendLog('User authorization.', $model->_profile, 'UserAuthorization');
             return $model->_profile->auth_key;
         }
         $model->_profile = null;
@@ -130,7 +129,7 @@ class ApiController extends MainApiController
 
         if ($model->validate()) {
             $model->save();
-            GrayLogger::action('User registration - ' . Yii::$app->request->url, '', ['profile' => $model->id]);
+            Profile::sendLog('User registration by email.', $model, 'UserRegisterByEmail');
             return true;
         }
 
@@ -211,8 +210,8 @@ class ApiController extends MainApiController
             $model->sendResendPasswordEmail();
         }
         if ($model->validate()) {
-            GrayLogger::action('User update profile - ' . Yii::$app->request->url, '', ['profile' => $model->id]);
             $model->save();
+            Profile::sendLog('User update profile.', $model, 'UserUpdateProfile');
             return true;
         }
 

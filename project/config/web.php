@@ -1,5 +1,6 @@
 <?php
 
+use app\components\graylog\GrayLogger;
 use app\components\oauth\MailRu;
 use app\components\oauth\VK;
 use app\components\oauth\Yandex;
@@ -9,7 +10,6 @@ use app\modules\users\models\User;
 use yii\caching\DbCache;
 use yii\gii\generators\crud\Generator;
 use yii\debug\Module;
-use app\components\DbTarget;
 use yii\symfonymailer\Mailer;
 
 $params = require __DIR__ . '/params.php';
@@ -25,6 +25,17 @@ $config = [
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
         '@npm' => '@vendor/npm-asset',
+    ],
+    'container' => [
+        'definitions' => [
+            \app\modules\mails\controllers\UnisenderController::class => [
+                'on afterAction' => function ($event) {
+                    if ($event->action->id === 'webhook') {
+                        GrayLogger::apiActionEvent($event);
+                    }
+                },
+            ],
+        ],
     ],
     'modules' => require __DIR__ . '/modules.php',
     'components' => array_merge([
@@ -76,7 +87,8 @@ $config = [
                         'yii\web\HttpException:404',
                         'yii\web\Session:*',
                         'api',
-                        'action'
+                        'action',
+                        'yii\web\User::login'
                     ],
                 ],
                 [

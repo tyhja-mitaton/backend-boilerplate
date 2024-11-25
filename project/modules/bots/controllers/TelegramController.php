@@ -2,6 +2,8 @@
 
 namespace app\modules\bots\controllers;
 
+use app\components\DeveloperTG;
+use app\components\helpers\MyHelper;
 use app\components\MainApiController;
 use Longman\TelegramBot\Exception\TelegramException;
 use Throwable;
