@@ -39,6 +39,15 @@ class ReportsTemplate extends \yii\db\ActiveRecord
         self::STATUS_COMPLETED => 'Обработан',
         self::STATUS_ERROR => 'Ошибка'
     ];
+    /**
+     * @var mixed|null
+     */
+    public static array $STATUS_MESSAGE = [
+        self::STATUS_WAITING => 'Отчёт добавлен в очередь. Ожидается начало обработки.',
+        self::STATUS_PROCESSING => 'Отчёт обрабатывается. Это может занять некоторое время.',
+        self::STATUS_COMPLETED => 'Отчёт обработан. Необходимо обновить страницу.',
+        self::STATUS_ERROR => 'Произошла ошибка при обработке отчёта.'
+    ];
 
 
     /**
@@ -163,6 +172,14 @@ class ReportsTemplate extends \yii\db\ActiveRecord
     public function isStatusComplete(): bool
     {
         return $this->status === self::STATUS_COMPLETED;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getMessageByStatus(): string
+    {
+        return self::$STATUS_MESSAGE[$this->status];
     }
 
     /**

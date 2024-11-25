@@ -2,6 +2,7 @@
 
 namespace app\modules\reports\controllers;
 
+use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\reports\models\ReportForm;
 use app\modules\reports\models\ReportService;
 use app\modules\reports\models\ReportsFile;
@@ -108,7 +109,7 @@ class ReportsTemplateController extends Controller
     {
         $model = $this->findModel($id);
         Yii::$app->response->format = Response::FORMAT_JSON;
-        return ['status' => $model->status];
+        return ['status' => $model->status, 'message' => $model->getMessageByStatus()];
     }
 
     /**
@@ -175,7 +176,7 @@ class ReportsTemplateController extends Controller
         $reportFile = $service->pushFileJob($model->id);
 
         Yii::$app->response->format = Response::FORMAT_JSON;
-        return ['fileId' => $reportFile->id];
+        return ['fileId' => $reportFile->id, 'message' => $reportFile->getMessageByStatus(), 'fileName' => $model->name . '_' . date('Y-m-d_H-i') . '.csv'];
     }
 
     /**
@@ -192,7 +193,7 @@ class ReportsTemplateController extends Controller
         if ($model->isStatusDone() && !empty($model->file_name)) {
             $filePath = Yii::getAlias('@app') . '/html/uploads/temp/' . $model->file_name . '.csv';
             if (file_exists($filePath)) {
-                return Yii::$app->response->sendFile(Yii::getAlias('@app') . '/html/uploads/temp/' . $model->file_name . '.csv');
+                return Yii::$app->response->sendFile($filePath, $model->template->name . '.csv', ['inline' => false]);
             }
             throw new NotFoundHttpException('File not found');
         }
@@ -210,7 +211,7 @@ class ReportsTemplateController extends Controller
             throw new NotFoundHttpException('Report file not found');
         }
         Yii::$app->response->format = Response::FORMAT_JSON;
-        return ['status' => $reportFile->status];
+        return ['status' => $reportFile->status, 'message' => $reportFile->getMessageByStatus()];
     }
 
     /**

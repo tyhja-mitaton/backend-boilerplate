@@ -17,6 +17,7 @@ use app\modules\users\models\User;
  *
  * @property ReportsTemplate $template
  * @property User $user
+ * @property-read string $messageByStatus
  */
 class ReportsFile extends \yii\db\ActiveRecord
 {
@@ -38,6 +39,15 @@ class ReportsFile extends \yii\db\ActiveRecord
         self::STATUS_DONE => 'done',
         self::STATUS_ERROR => 'error',
     ];
+
+    /** @var array|string[]  */
+    public static array $STATUS_MESSAGE = [
+        self::STATUS_WAIT => 'Запрос на создание файла принят. Ожидается начало обработки.',
+        self::STATUS_PROCESSING => 'Файл обрабатывается. Пожалуйста, подождите завершения.',
+        self::STATUS_DONE => 'Файл успешно создан и доступен для скачивания.',
+        self::STATUS_ERROR => 'К сожалению, возникла ошибка при создании файла. Попробуйте ещё раз позже.',
+    ];
+
 
     /**
      * {@inheritdoc}
@@ -75,6 +85,14 @@ class ReportsFile extends \yii\db\ActiveRecord
                 'targetAttribute' => ['user_id' => 'id']
             ],
         ];
+    }
+
+    /**
+     * @return string
+     */
+    public function getMessageByStatus(): string
+    {
+        return self::$STATUS_MESSAGE[$this->status];
     }
 
     /**

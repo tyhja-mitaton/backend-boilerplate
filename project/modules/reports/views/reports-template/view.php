@@ -20,6 +20,7 @@ $js = <<<JS
     let autoCheck = {$check};
     let fileId = false;
     let generateFile = false;
+    let fileName = '{$model->name}.csv';
     
     function ajaxProcess() {
         $.ajax({
@@ -27,15 +28,13 @@ $js = <<<JS
             method: 'get',
             data: { id: {$model->id} },
             success: function (data) {
+                let message = document.getElementById('process');
+                message.innerHTML = data.message;
                 if (data.status === 'completed') {
-                    let message = document.getElementById('process');
-                    message.innerHTML = 'Данные успешно обновлены. Обновите страницу';
                     let reload = $('#reload')
                     reload.show();
                     autoCheck = 0; 
                 } else if (data.status === 'error') {
-                    let message = document.getElementById('process');
-                    message.innerHTML = 'Произошла ошибка при обновлении данных.';
                     autoCheck = 0; 
                 } else {
                     if (autoCheck > 0) {
@@ -61,9 +60,11 @@ $js = <<<JS
                 data: { id: temlateID },
                 success: function (data) {
                     fileId = data.fileId;
+                    let message = data.message;
                     if (fileId !== false) {
                         generateFile = true;
-                        $('#file-process').html('Идет процесс генерации файла...');
+                        fileName = data.fileName;
+                        $('#file-process').html(message);
                         $('#file-process').show();
                         startDownload();
                     }
@@ -76,6 +77,28 @@ $js = <<<JS
             startDownload();
         }
     }
+    function downloadFile() {
+        if (fileId === false) {
+            return false;
+        }
+        $.ajax({
+            url: '/reports/reports-template/download-file',
+            method: 'get',
+            data: { id: fileId },
+            xhrFields: {
+                responseType: 'blob'
+            },
+            success: function (data) {
+                let link = document.createElement('a');
+                link.href = URL.createObjectURL(data);
+                link.download = fileName;
+                link.click();
+            },
+            error: function (xhr, status, error) {
+                console.error('Ошибка при выполнении скачивании файла:', error);
+            }
+        });
+    }
         
     function startDownload() {
         $.ajax({
@@ -84,12 +107,12 @@ $js = <<<JS
             data: { id: fileId },
             success: function (data) {
                 let message = $('#file-process');
+                message.html(data.message);
                 if (data.status === 'done') {
                     generateFile = false;
-                    let downloadUrl = '/reports/reports-template/download-file?id=' + fileId;
-                    fileId = false;
                     message.hide();
-                    window.open(downloadUrl);
+                    downloadFile();
+                    fileId = false;
                 } else if (data.status === 'error') {
                     let message = document.getElementById('process');
                     message.innerHTML = 'Произошла ошибка при создании файла.';
@@ -171,7 +194,6 @@ $this->registerCss($css);
 <?php endif; ?>
 <div class="row">
     <p id="file-process" class="message" style="display: none;">
-        Идет процесс генерации файла...
     </p>
 </div>
 
