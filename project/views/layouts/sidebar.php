@@ -46,6 +46,7 @@
                     ['label' => 'Чеки ', 'icon' => 'receipt', 'url' => ['/receipts/manage']],
                     ['label' => 'Призы', 'icon' => 'gift', 'url' => ['/prizes/manage']],
                     ['label' => 'Отчёты', 'icon' => 'table', 'items' => [
+                        ['label' => 'Шаблоны', 'icon' => 'download', 'url' => ['/reports/reports-template/index']],
                         ['label' => 'Сгенерировать Главный', 'icon' => 'download', 'url' => ['/users/manage/main-report']],
                         ['label' => 'Сгенерировать Регионы', 'icon' => 'download', 'url' => ['/users/manage/region-report']],
                         ['label' => 'Скачать Главный', 'icon' => 'download', 'url' => ['/users/manage/download-report']],
