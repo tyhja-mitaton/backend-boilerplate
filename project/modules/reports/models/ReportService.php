@@ -123,12 +123,16 @@ class ReportService extends Model
     }
 
     /**
-     * @param $templateID
+     * @param ReportsFile $reportFile
      * @return string|null
      * @throws ServerErrorHttpException
      * @throws \DateMalformedPeriodStringException
      * @throws \DateMalformedStringException
+     * @throws \Throwable
      * @throws \yii\base\Exception
+     * @throws \yii\base\InvalidConfigException
+     * @throws \yii\db\Exception
+     * @throws \yii\db\StaleObjectException
      */
     public function generateFile(ReportsFile $reportFile): ?string
     {
@@ -136,6 +140,7 @@ class ReportService extends Model
             $model = self::getReportsTemplate($reportFile->template_id);
             $rows = $this->getArrayRows($reportFile->template_id);
             $columns = $this->getColumns($reportFile->template_id);
+            $model->deleteOutdatedFiles();
 
             $reportFile->setStatusProcessing();
             $reportFile->save(false);

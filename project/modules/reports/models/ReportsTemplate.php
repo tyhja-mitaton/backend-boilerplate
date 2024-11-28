@@ -16,6 +16,10 @@ use yii\helpers\Json;
  * @property string $status Статус
  * @property string $generated_at Дата генерации
  * @property-read string $statusName Имя статуса
+ * @property-read ReportsFile[] $reportsFiles Файлы
+ * @property-read ReportsFile|null $readyFile Готовый файл
+ * @property-read ReportsFile[] $readyFiles Готовые файлы
+ * @property-read ReportsFile[] $outdatedFiles Устаревшие файлы
  */
 class ReportsTemplate extends \yii\db\ActiveRecord
 {
@@ -130,6 +134,14 @@ class ReportsTemplate extends \yii\db\ActiveRecord
     }
 
     /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getReportsFiles(): \yii\db\ActiveQuery
+    {
+        return $this->hasMany(ReportsFile::class, ['template_id' => 'id']);
+    }
+
+    /**
      * @param array $toArray
      * @return void
      */
@@ -180,6 +192,63 @@ class ReportsTemplate extends \yii\db\ActiveRecord
     public function getMessageByStatus(): string
     {
         return self::$STATUS_MESSAGE[$this->status];
+    }
+
+    /**
+     * @return bool
+     */
+    public function isReadyFileFound(): bool
+    {
+        return $this->getQueryReadyFiles()->exists();
+    }
+
+    /**
+     * @return ReportsFile[]|null
+     * @throws \yii\base\InvalidConfigException
+     */
+    public function getReadyFiles(): array
+    {
+        return $this->getQueryReadyFiles()->all();
+    }
+
+    /**
+     * @return ReportsFile|null
+     */
+    public function getReadyFile(): ?ReportsFile
+    {
+        /** @var ReportsFile|null $file */
+        $file = $this->getQueryReadyFiles()->orderBy(['created_at' => SORT_DESC])->limit(1)->one();
+        return $file;
+    }
+
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getQueryReadyFiles(): \yii\db\ActiveQuery
+    {
+        return $this->getReportsFiles()->andWhere(['>=', 'created_at', $this->generated_at]);
+    }
+
+    /**
+     * @return ReportsFile[]|null
+     * @throws \yii\base\InvalidConfigException
+     */
+    public function getOutdatedFiles(): array
+    {
+        return $this->getReportsFiles()->andWhere(['<', 'created_at', $this->generated_at])->all();
+    }
+
+    /**
+     * @return void
+     * @throws \Throwable
+     * @throws \yii\base\InvalidConfigException
+     * @throws \yii\db\StaleObjectException
+     */
+    public function deleteOutdatedFiles(): void
+    {
+        foreach ($this->getOutdatedFiles() as $file) { /** @var ReportsFile $file */
+            $file->delete();
+        }
     }
 
     /**

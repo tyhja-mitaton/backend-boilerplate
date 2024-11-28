@@ -18,6 +18,7 @@ use app\modules\users\models\User;
  * @property ReportsTemplate $template
  * @property User $user
  * @property-read string $messageByStatus
+ * @property-read string $fullPathFile
  */
 class ReportsFile extends \yii\db\ActiveRecord
 {
@@ -48,6 +49,8 @@ class ReportsFile extends \yii\db\ActiveRecord
         self::STATUS_ERROR => 'К сожалению, возникла ошибка при создании файла. Попробуйте ещё раз позже.',
     ];
 
+    /** @var string  */
+    public static string $PATH_FILE = '@app/html/uploads/temp/';
 
     /**
      * {@inheritdoc}
@@ -55,6 +58,12 @@ class ReportsFile extends \yii\db\ActiveRecord
     public static function tableName()
     {
         return 'reports_file';
+    }
+
+    public function init(): void
+    {
+        parent::init();
+        $this->on(self::EVENT_BEFORE_DELETE, [$this, 'deleteFile']);
     }
 
     /**
@@ -109,6 +118,22 @@ class ReportsFile extends \yii\db\ActiveRecord
             'status' => 'Status',
             'created_at' => 'Created At',
         ];
+    }
+
+    /**
+     * @return string
+     */
+    public static function getFullPath(): string
+    {
+        return \Yii::getAlias(self::$PATH_FILE);
+    }
+
+    /**
+     * @return string
+     */
+    public function getFullPathFile(): string
+    {
+        return self::getFullPath() . $this->file_name . '.csv';
     }
 
     public function isStatusDone(): bool
@@ -169,5 +194,15 @@ class ReportsFile extends \yii\db\ActiveRecord
     public function getUser(): \yii\db\ActiveQuery
     {
         return $this->hasOne(User::class, ['id' => 'user_id']);
+    }
+
+    /**
+     * @return void
+     */
+    public function deleteFile(): void
+    {
+        if (!empty($this->file_name) && file_exists($this->getFullPathFile())) {
+            @unlink($this->getFullPathFile());
+        }
     }
 }

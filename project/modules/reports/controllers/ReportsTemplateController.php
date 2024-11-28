@@ -173,7 +173,17 @@ class ReportsTemplateController extends Controller
     {
         $model = $this->findModel($id);
         $service = new ReportService();
-        $reportFile = $service->pushFileJob($model->id);
+        if (!$model->isReadyFileFound()) {
+            $reportFile = $service->pushFileJob($model->id);
+        } else {
+            $readyFile = $model->readyFile;
+            if (file_exists($readyFile->getFullPathFile()) === false) {
+                $readyFile->deleteFile();
+                $reportFile = $service->pushFileJob($model->id);
+            } else {
+                $reportFile = $readyFile;
+            }
+        }
 
         Yii::$app->response->format = Response::FORMAT_JSON;
         return ['fileId' => $reportFile->id, 'message' => $reportFile->getMessageByStatus(), 'fileName' => $model->name . '_' . date('Y-m-d_H-i') . '.csv'];
