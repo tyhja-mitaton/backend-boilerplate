@@ -17,8 +17,8 @@ class ReportsTemplateSearch extends ReportsTemplate
     public function rules(): array
     {
         return [
-            [['id', 'created_at', 'updated_at'], 'integer'],
-            [['name', 'content'], 'safe'],
+            [['id'], 'integer'],
+            [['name'], 'string'],
         ];
     }
 
@@ -59,8 +59,6 @@ class ReportsTemplateSearch extends ReportsTemplate
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
         ]);
 
         $query->andFilterWhere(['like', 'name', $this->name])

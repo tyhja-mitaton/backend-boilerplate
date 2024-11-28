@@ -35,9 +35,13 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'value' => 'statusName',
                                 'filter' => ReportsTemplate::$STATUS_MAP,
                             ],
-                            'generated_at:datetime',
-                            'created_at:datetime',
-                            'updated_at:datetime',
+                            [
+                                'attribute' => 'generated_at',
+                                'value' => function (ReportsTemplate $model) {
+                                    $format = Yii::$app->params['date-time-format-view'];
+                                    return date($format, strtotime($model->generated_at));
+                                }
+                            ],
 
                             ['class' => 'hail812\adminlte3\yii\grid\ActionColumn'],
                         ],

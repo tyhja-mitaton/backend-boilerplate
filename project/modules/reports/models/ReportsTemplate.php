@@ -118,7 +118,7 @@ class ReportsTemplate extends \yii\db\ActiveRecord
             'updated_at' => 'Дата обновления',
             'auto_updated' => 'Автоматическое обновление',
             'status' => 'Статус',
-            'generated_at' => 'Дата генерации',
+            'generated_at' => 'Дата обновления',
         ];
     }
 
