@@ -336,24 +336,8 @@ class PrizeDistribution extends Prize
                         unset($receipts[$receiptRandomNumber]);
                         continue;
                     }
-                    $profileExistQuery = self::find()
-                        ->where(['profile_id' => $receipt->profile_id])
-                        ->andWhere(['!=', 'status', self::STATUS_REJECTED]);
-                    $profileExist = match ($prizeCode) {
-                        self::CODE_CERTIFICATE_MAGNIT_1000,
-                        self::CODE_CERTIFICATE_MAGNIT_2000,
-                        self::CODE_CERTIFICATE_MVIDEO_3500,
-                        self::CODE_CERTIFICATE_MVIDEO_15000,
-                        self::CODE_CERTIFICATE_MVIDEO_250000 => $profileExistQuery->andWhere(['in', 'code', [
-                            self::CODE_CERTIFICATE_MAGNIT_1000,
-                            self::CODE_CERTIFICATE_MAGNIT_2000,
-                            self::CODE_CERTIFICATE_MVIDEO_3500,
-                            self::CODE_CERTIFICATE_MVIDEO_15000,
-                            self::CODE_CERTIFICATE_MVIDEO_250000
-                        ]])->exists(),
-                        self::CODE_SPECIAL_PRIZE => $profileExistQuery->andWhere(['code' => self::CODE_SPECIAL_PRIZE])->exists(),
-                    };
-                    if ($profileExist) {
+
+                    if (self::getQueryProfileWinner($receipt->profile_id)->exists()) {
                         unset($receipts[$receiptRandomNumber]);
                         continue;
                     }
@@ -389,16 +373,50 @@ class PrizeDistribution extends Prize
      */
     public static function getReceiptForMainRaffleQuery(): ?\yii\db\ActiveQuery
     {
-        return self::getQueryReceiptForRaffle(self::MAIN_STAGE, Prize::CATEGORY_MAIN);
+        $query = self::getQueryReceiptForRaffle(self::MAIN_STAGE, Prize::CATEGORY_MAIN);
+        $query->andWhere(['not', ['t.profile_id' => self::getQueryProfileWinner()]]);
+
+        return $query;
     }
 
-    public static function gamePrizeRaffle()
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public static function gamePrizeRaffle(): \yii\db\ActiveQuery
     {
         $subQuery = Game::find()
-            ->select(['profile_id'])
-            ->having(['>=', 'SUM(is_correct_answer)', 30])
-            ->groupBy(['profile_id']);
+            ->alias('g')
+            ->select(['g.profile_id'])
+            ->having(['>=', 'SUM(g.is_correct_answer)', 30])
+            ->andWhere(['not', ['g.profile_id' => self::getQueryProfileWinner()]])
+            ->groupBy(['g.profile_id']);
+
         return Profile::find()->andWhere(['id' => $subQuery]);
+    }
+
+    /**
+     * @param $profileId
+     * @return \yii\db\ActiveQuery
+     */
+    private static function getQueryProfileWinner($profileId = null): \yii\db\ActiveQuery
+    {
+        $query = self::find()->select('p.profile_id')->alias('p');
+
+        if (!empty($profileId)) {
+            $query->andWhere(['p.profile_id' => $profileId]);
+        } else {
+            $query->where(['not', ['p.profile_id' => null]]);
+        }
+
+        return $query->andWhere(['!=', 'p.status', self::STATUS_REJECTED])
+            ->andWhere(['in', 'p.code', [
+                self::CODE_CERTIFICATE_MAGNIT_1000,
+                self::CODE_CERTIFICATE_MAGNIT_2000,
+                self::CODE_CERTIFICATE_MVIDEO_3500,
+                self::CODE_CERTIFICATE_MVIDEO_15000,
+                self::CODE_CERTIFICATE_MVIDEO_250000,
+                self::CODE_SPECIAL_PRIZE
+            ]]);
     }
 
     private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null, $useTime = null)
