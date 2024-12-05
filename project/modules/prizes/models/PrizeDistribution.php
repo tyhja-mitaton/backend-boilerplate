@@ -181,6 +181,7 @@ class PrizeDistribution extends Prize
 
     public const CODE_GAME_PRIZE = 'game_prize_20000';
     public const GAME_PRIZE = ['name' => 'Годовой запас «Delicados».', 'amount' => 20971.25];
+    public const LIMIT_DATE_CREATE_PROFILE = '2024-11-24 23:59:59';
 
     /**
      * 1 => "Delicados Чипсы кукурузные «начос» со вкусом сыра",
@@ -389,19 +390,56 @@ class PrizeDistribution extends Prize
      */
     public static function getReceiptForMainRaffleQuery(): ?\yii\db\ActiveQuery
     {
-        return self::getQueryReceiptForRaffle(self::MAIN_STAGE, Prize::CATEGORY_MAIN);
+        return self::getQueryReceiptForRaffle(self::MAIN_STAGE);
     }
 
-    public static function gamePrizeRaffle()
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public static function getLimitCreatedProfileByDate(): \yii\db\ActiveQuery
+    {
+        return Profile::find()->select(['id'])
+            ->andWhere(['>', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE]);
+    }
+    /**
+     * @return bool
+     */
+    public static function isNeedAddLimitCreateProfile(): bool
+    {
+        return !empty(PrizeDistribution::LIMIT_DATE_CREATE_PROFILE);
+    }
+
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public static function gamePrizeRaffle(): \yii\db\ActiveQuery
     {
         $subQuery = Game::find()
-            ->select(['profile_id'])
-            ->having(['>=', 'SUM(is_correct_answer)', 30])
-            ->groupBy(['profile_id']);
-        return Profile::find()->andWhere(['id' => $subQuery]);
+            ->alias('g')
+            ->select(['g.profile_id'])
+            ->having(['>=', 'SUM(g.is_correct_answer)', 30])
+            ->groupBy(['g.profile_id']);
+        $query = Profile::find()->andWhere(['id' => $subQuery]);
+        if (self::isNeedAddLimitCreateProfile()) {
+            $query->andWhere(['not in', 'id', self::getLimitCreatedProfileByDate()]);
+        }
+        return $query;
     }
 
-    private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null, $useTime = null)
+    /**
+     * @param $profileId
+     * @param $receiptId
+     * @param $category
+     * @param $type
+     * @param $code
+     * @param $data
+     * @param $stageDate
+     * @param $link
+     * @param $useTime
+     * @return self
+     * @throws \yii\db\Exception
+     */
+    private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null, $useTime = null): PrizeDistribution
     {
         $model = new self();
         $model->profile_id = $profileId;
@@ -425,9 +463,9 @@ class PrizeDistribution extends Prize
      * @param string $alias
      * @return \yii\db\ActiveQuery
      */
-    private static function getReceiptsForMonthWeekRaffleQuery(array $stage, string $categoryPrize, string $alias = 't')
+    private static function getReceiptsForMonthWeekRaffleQuery(array $stage, string $categoryPrize, string $alias = 't'): \yii\db\ActiveQuery
     {
-        $query = self::getQueryReceiptForRaffle($stage, $categoryPrize, $alias);
+        $query = self::getQueryReceiptForRaffle($stage, $alias);
         $weeklyMonthly = [self::CATEGORY_WEEK, self::CATEGORY_MONTH];
         if (in_array($categoryPrize, $weeklyMonthly) || $categoryPrize == self::CATEGORY_SPEC) {
             if (in_array($categoryPrize, $weeklyMonthly)) {
@@ -456,11 +494,15 @@ class PrizeDistribution extends Prize
      * @param string $alias
      * @return \yii\db\ActiveQuery
      */
-    private static function getQueryReceiptForRaffle(array $stage, string $categoryPrize, string $alias = 't')
+    private static function getQueryReceiptForRaffle(array $stage, string $alias = 't'): \yii\db\ActiveQuery
     {
-        return Receipt::find()->alias($alias)
+        $query = Receipt::find()->alias($alias)
             ->andWhere(['between', $alias . '.buy_at', $stage['buy']['start'], $stage['buy']['end']])
             ->andWhere(['between', $alias . '.created_at', $stage['registration']['start'], $stage['registration']['end']])
             ->andWhere([$alias . '.status' => Receipt::STATUS_APPROVED]);
+        if (self::isNeedAddLimitCreateProfile()) {
+            $query->andWhere(['not in', $alias . '.profile_id', self::getLimitCreatedProfileByDate()]);
+        }
+        return $query;
     }
 }
