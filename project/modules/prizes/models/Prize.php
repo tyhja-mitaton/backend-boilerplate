@@ -311,7 +311,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
                 "customValue" => true,
                 "show" => function ($model, $export = false) {
                     /* @var $model self */
-                    return $model->receipt ? date('d.m.Y H:i:s', strtotime($model->receipt->buy_at)) : null;
+                    return ($model->receipt && $model->receipt->buy_at) ? date('d.m.Y H:i:s', strtotime($model->receipt->buy_at)) : null;
                 },
                 "table" => false,
                 "creatable" => false,
