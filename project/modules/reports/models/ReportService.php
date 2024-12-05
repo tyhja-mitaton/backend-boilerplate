@@ -6,6 +6,7 @@ use app\components\interfaces\ReceiptRegionInterface;
 use app\modules\game\models\Game;
 use app\modules\params\models\Param;
 use app\modules\prizes\models\Prize;
+use app\modules\prizes\models\PrizeDistribution;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use app\modules\receipts\models\ReceiptPattern;
@@ -716,15 +717,21 @@ class ReportService extends Model
             $model = $this->getReportContent($attribute, $startDateTime, $endDateTime, $subAttribute);
             if ($model) {
                 if ($attribute == 'participants_by_region') {
-                    $value = Profile::find()
+                    $query = Profile::find()
                         ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])
-                        ->andWhere(['in', 'receipt_region', $ids])->count();
+                        ->andWhere(['in', 'receipt_region', $ids]);
+                    if ($this->isNeedAddLimitCreateProfile()) {
+                        $query->andWhere(['not in', 'profile.id', $this->getLimitCreatedProfileByDate()]);
+                    }
                 } else {
-                    $value = Receipt::find()
+                    $query = Receipt::find()
                         ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])
-                        ->andWhere(['in', 'region', $ids])->count();
+                        ->andWhere(['in', 'region', $ids]);
+                    if ($this->isNeedAddLimitCreateProfile()) {
+                        $query->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+                    }
                 }
-                $this->saveValue($model, $value);
+                $this->saveValue($model, $query->count());
             }
         }
     }
@@ -796,13 +803,16 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('total_unique_participants_1_receipt', $startDateTime, $endDateTime);
         if ($model) {
-            $value = Profile::find()
+            $query = Profile::find()
                 ->joinWith('receipts receipt')
                 ->where('receipt.id IS NOT NULL')
                 ->andWhere(['between', 'profile.created_at', $startDateTime, $endDateTime])
                 ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED])
-                ->groupBy('profile.id')->count();
-            $this->saveValue($model, $value);
+                ->groupBy('profile.id');
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $query->andWhere(['not in', 'profile.id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $this->saveValue($model, $query->count());
         }
     }
 
@@ -829,10 +839,13 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('total_unique_participants', $startDateTime, $endDateTime);
         if ($model) {
-            $value = Profile::find()
+            $query = Profile::find()
                 ->where(['between', 'profile.created_at', $startDateTime, $endDateTime])
-                ->groupBy('profile.id')->count();
-            $this->saveValue($model, $value);
+                ->groupBy('profile.id');
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $query->andWhere(['not in', 'profile.id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $this->saveValue($model, $query->count());
         }
     }
 
@@ -859,11 +872,14 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('registered_via_website', $startDateTime, $endDateTime);
         if ($model) {
-            $value = Profile::find()
+            $query = Profile::find()
                 ->andWhere(['between', 'profile.created_at', $startDateTime, $endDateTime])
                 ->andWhere(['reg_bot' => 'no'])
-                ->groupBy('profile.id')->count();
-            $this->saveValue($model, $value);
+                ->groupBy('profile.id');
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $query->andWhere(['not in', 'profile.id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $this->saveValue($model, $query->count());
         }
     }
 
@@ -890,11 +906,14 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('registered_via_bot', $startDateTime, $endDateTime);
         if ($model) {
-            $value = Profile::find()
+            $query = Profile::find()
                 ->andWhere(['between', 'profile.created_at', $startDateTime, $endDateTime])
                 ->andWhere(['reg_bot' => 'yes'])
-                ->groupBy('profile.id')->count();
-            $this->saveValue($model, $value);
+                ->groupBy('profile.id');
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $query->andWhere(['not in', 'profile.id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $this->saveValue($model, $query->count());
         }
     }
 
@@ -921,9 +940,12 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('total_receipts', $startDateTime, $endDateTime);
         if ($model) {
-            $value = Receipt::find()
-                ->where(['between', 'created_at', $startDateTime, $endDateTime])->count();
-            $this->saveValue($model, $value);
+            $query = Receipt::find()
+                ->where(['between', 'created_at', $startDateTime, $endDateTime]);
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $query->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $this->saveValue($model, $query->count());
         }
     }
 
@@ -950,10 +972,13 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('total_receipts_approved', $startDateTime, $endDateTime);
         if ($model) {
-            $value = Receipt::find()
+            $query = Receipt::find()
                 ->where(['in', 'status', [Receipt::STATUS_APPROVED]])
-                ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])->count();
-            $this->saveValue($model, $value);
+                ->andWhere(['between', 'created_at', $startDateTime, $endDateTime]);
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $query->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $this->saveValue($model, $query->count());
         }
     }
 
@@ -980,10 +1005,13 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('total_receipts_rejected', $startDateTime, $endDateTime);
         if ($model) {
-            $value = Receipt::find()
+            $query = Receipt::find()
                 ->where(['in', 'status', [Receipt::STATUS_REJECTED]])
-                ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])->count();
-            $this->saveValue($model, $value);
+                ->andWhere(['between', 'created_at', $startDateTime, $endDateTime]);
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $query->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $this->saveValue($model, $query->count());
         }
     }
 
@@ -1010,11 +1038,14 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('total_played_game', $startDateTime, $endDateTime);
         if ($model) {
-            $allProfiles = Game::find()
+            $query = Game::find()
                 ->select(['profile_id'])
                 ->where(['between', 'created_at', $startDateTime, $endDateTime])
-                ->groupBy('profile_id')
-                ->column();
+                ->groupBy('profile_id');
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $query->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $allProfiles = $query->column();
             $this->saveValue($model, count($allProfiles));
         }
     }
@@ -1042,17 +1073,21 @@ class ReportService extends Model
     {
         $model = $this->getReportContent('total_answered_correctly', $startDateTime, $endDateTime);
         if ($model) {
-            $allProfiles = Game::find()
+            $queryAll = Game::find()
                 ->select(['profile_id'])
                 ->where(['between', 'created_at', $startDateTime, $endDateTime])
-                ->groupBy(['profile_id'])
-                ->column();
-            $incorrectAnswerProfiles = Game::find()
+                ->groupBy(['profile_id']);
+            $queryAnswer = Game::find()
                 ->select(['profile_id'])
                 ->where(['between', 'created_at', $startDateTime, $endDateTime])
                 ->andWhere(['is_correct_answer' => 0])
-                ->groupBy(['profile_id'])
-                ->column();
+                ->groupBy(['profile_id']);
+            if ($this->isNeedAddLimitCreateProfile()) {
+                $queryAll->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+                $queryAnswer->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+            }
+            $allProfiles = $queryAll->column();
+            $incorrectAnswerProfiles = $queryAnswer->column();
             $value = count($allProfiles) - count($incorrectAnswerProfiles);
             $this->saveValue($model, $value);
         }
@@ -1140,25 +1175,38 @@ class ReportService extends Model
                     $subAttribute = $type . '_' . $item;
                     $model = $this->getReportContent('split_by_products', $startDateTime, $endDateTime, $subAttribute);
                     if ($model) {
-                        $value = match ($type) {
-                            'receipts' => Receipt::find()
+                        if ($type === 'receipts') {
+                            $query = Receipt::find()
                                 ->andWhere(['between', 'receipt.created_at', $startDateTime, $endDateTime])
-                                ->andWhere('(SELECT COUNT(*) FROM receipt_product p LEFT JOIN receipt_pattern pr ON pr.id = p.pattern_id WHERE p.receipt_id = receipt.id AND pr.group=:id) > 0', [':id' => $item])
-                                ->count(),
-                            'products' => ReceiptProduct::find()
+                                ->andWhere('(SELECT COUNT(*) FROM receipt_product p LEFT JOIN receipt_pattern pr ON pr.id = p.pattern_id WHERE p.receipt_id = receipt.id AND pr.group=:id) > 0', [':id' => $item]);
+                            if ($this->isNeedAddLimitCreateProfile()) {
+                                $query->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+                            }
+                            $value = $query->count();
+                        } elseif ($type === 'products') {
+                            $query = ReceiptProduct::find()
                                 ->alias('product')
                                 ->leftJoin('receipt_pattern pattern', 'pattern.id = product.pattern_id')
                                 ->leftJoin('receipt receipt', 'receipt.id = product.receipt_id')
                                 ->andWhere(['between', 'receipt.created_at', $startDateTime, $endDateTime])
-                                ->andWhere(['pattern.group' => $item])
-                                ->sum('product.quantity'),
-                            'participants' => Receipt::find()
+                                ->andWhere(['pattern.group' => $item]);
+                            if ($this->isNeedAddLimitCreateProfile()) {
+                                $query->andWhere(['not in', 'receipt.profile_id', $this->getLimitCreatedProfileByDate()]);
+                            }
+                            $value = $query->sum('product.quantity');
+                        } elseif ($type === 'participants') {
+                            $query = Receipt::find()
                                 ->select(['receipt.profile_id'])
                                 ->andWhere(['between', 'receipt.created_at', $startDateTime, $endDateTime])
                                 ->andWhere('(SELECT COUNT(*) FROM receipt_product p LEFT JOIN receipt_pattern pr ON pr.id = p.pattern_id WHERE p.receipt_id = receipt.id AND pr.group=:id) > 0', [':id' => $item])
-                                ->groupBy('receipt.profile_id')->count()
-                        };
-
+                                ->groupBy('receipt.profile_id');
+                            if ($this->isNeedAddLimitCreateProfile()) {
+                                $query->andWhere(['not in', 'receipt.profile_id', $this->getLimitCreatedProfileByDate()]);
+                            }
+                            $value = $query->count();
+                        } else {
+                            throw new ServerErrorHttpException('Unknown type - ' . $type);
+                        }
                         $this->saveValue($model, $value);
                     }
                 }
@@ -1217,19 +1265,23 @@ class ReportService extends Model
             $modelAmount = $this->getReportContent('split_geo_top_10', $startDateTime, $endDateTime, 'amt-' . $city);
             $modelPercent = $this->getReportContent('split_geo_top_10', $startDateTime, $endDateTime, 'pct-' . $city);
             if ($modelAmount || $modelPercent) {
-                $countForCity = Receipt::find()
+                $queryCity = Receipt::find()
                     ->where(['status' => Receipt::STATUS_APPROVED])
                     ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])
-                    ->andWhere(['city' => $city])
-                    ->count();
+                    ->andWhere(['city' => $city]);
+                $queryTotal = Receipt::find()
+                    ->where(['status' => Receipt::STATUS_APPROVED])
+                    ->andWhere(['between', 'created_at', $startDateTime, $endDateTime]);
+                if ($this->isNeedAddLimitCreateProfile()) {
+                    $queryCity->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+                    $queryTotal->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+                }
+                $countForCity = $queryCity->count();
                 if ($modelAmount) {
                     $this->saveValue($modelAmount, $countForCity);
                 }
                 if ($modelPercent) {
-                    $totalCount = Receipt::find()
-                        ->where(['status' => Receipt::STATUS_APPROVED])
-                        ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])
-                        ->count();
+                    $totalCount = $queryTotal->count();
                     $percentValue = $totalCount == 0 ? 0 : round($countForCity / $totalCount * 100);
                     $this->saveValue($modelPercent, $percentValue);
                 }
@@ -1274,13 +1326,15 @@ class ReportService extends Model
             foreach ($numbers as $number) {
                 $model = $this->getReportContent('number_products_in_receipts', $startDateTime, $endDateTime, $number);
                 if ($model) {
-                    $value = Receipt::find()
+                    $query = Receipt::find()
                         ->alias('r')
                         ->andWhere(['between', 'r.created_at', $startDateTime, $endDateTime])
                         ->andWhere(['r.status' => Receipt::STATUS_APPROVED])
-                        ->andWhere('(SELECT SUM(product.quantity) FROM receipt_product product WHERE product.receipt_id = r.id AND product.pattern_id IS NOT NULL GROUP BY product.receipt_id) = ' . $number)
-                        ->count();
-                    $this->saveValue($model, $value);
+                        ->andWhere('(SELECT SUM(product.quantity) FROM receipt_product product WHERE product.receipt_id = r.id AND product.pattern_id IS NOT NULL GROUP BY product.receipt_id) = ' . $number);
+                    if ($this->isNeedAddLimitCreateProfile()) {
+                        $query->andWhere(['not in', 'r.profile_id', $this->getLimitCreatedProfileByDate()]);
+                    }
+                    $this->saveValue($model, $query->count());
                 }
             }
         }
@@ -1330,11 +1384,14 @@ class ReportService extends Model
                 }
                 $model = $this->getReportContent('number_participants_registered_receipt', $startDateTime, $endDateTime, $part);
                 if ($model) {
-                    $value = Receipt::find()
+                    $query = Receipt::find()
                         ->select('profile_id')
                         ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])
-                        ->groupBy('profile_id')->having('count(*)  ' . $operator . $number)->count();
-                    $this->saveValue($model, $value);
+                        ->groupBy('profile_id')->having('count(*)  ' . $operator . $number);
+                    if ($this->isNeedAddLimitCreateProfile()) {
+                        $query->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+                    }
+                    $this->saveValue($model, $query->count());
                 }
             }
         }
@@ -1374,10 +1431,13 @@ class ReportService extends Model
             foreach ($value as $item) {
                 $model = $this->getReportContent('reason_rejecting_check', $startDateTime, $endDateTime, $item);
                 if ($model) {
-                    $value = Receipt::find()
+                    $query = Receipt::find()
                         ->where(['reject_reason' => $item, 'status' => Receipt::STATUS_REJECTED])
-                        ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])->count();
-                    $this->saveValue($model, $value);
+                        ->andWhere(['between', 'created_at', $startDateTime, $endDateTime]);
+                    if ($this->isNeedAddLimitCreateProfile()) {
+                        $query->andWhere(['not in', 'profile_id', $this->getLimitCreatedProfileByDate()]);
+                    }
+                    $this->saveValue($model, $query->count());
                 }
             }
         }
@@ -1444,5 +1504,31 @@ class ReportService extends Model
         $now = new DateTime();
         $dateTime = date('Y-m-d 00:00:00', strtotime($date));
         return $now >= new DateTime($dateTime);
+    }
+
+    /**
+     * @param string|null $alias
+     * @return \yii\db\ActiveQuery
+     */
+    private function getLimitCreatedProfileByDate(string $alias = null): \yii\db\ActiveQuery
+    {
+        $query = Profile::find()->select([!empty($alias) ? $alias . '.id' : 'id']);
+        if (!empty($alias)) {
+            $query->alias($alias);
+        }
+        $query->andWhere([
+            '>',
+            !empty ($alias) ? $alias . '.created_at' : 'created_at',
+            PrizeDistribution::LIMIT_DATE_CREATE_PROFILE]);
+
+        return $query;
+    }
+
+    /**
+     * @return bool
+     */
+    private function isNeedAddLimitCreateProfile(): bool
+    {
+        return !empty(PrizeDistribution::LIMIT_DATE_CREATE_PROFILE);
     }
 }

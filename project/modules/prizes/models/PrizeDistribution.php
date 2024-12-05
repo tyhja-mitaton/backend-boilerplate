@@ -181,6 +181,7 @@ class PrizeDistribution extends Prize
 
     public const CODE_GAME_PRIZE = 'game_prize_20000';
     public const GAME_PRIZE = ['name' => 'Годовой запас «Delicados».', 'amount' => 20971.25];
+    public const LIMIT_DATE_CREATE_PROFILE = '2024-11-24 23:59:59';
 
     /**
      * 1 => "Delicados Чипсы кукурузные «начос» со вкусом сыра",
