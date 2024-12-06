@@ -8,6 +8,7 @@ use app\components\interfaces\GenderInterface;
 use app\components\interfaces\LangInterface;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
+use app\components\telegram\SendMessage;
 use app\components\traits\FirstOrCreate;
 use app\components\helpers\Password;
 use app\components\UniSender;
@@ -647,7 +648,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
         if ($this->telegram_id) {
             $telegram = new Telegram();
             $telegram->profile = $this;
-            return $telegram->sendMessage($type, $text, $body);
+            return (new SendMessage($telegram))->execute($type, $text, $body);
         }
         return false;
     }

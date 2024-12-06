@@ -982,32 +982,6 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             if(is_array($photos['name'])) {
                 foreach ($photos['name'] as $key => $file) {
                     self::processPhoto(false, $photos, $key, $images);
-                    /*$fileExtention = pathinfo($photos['name'][$key], PATHINFO_EXTENSION);
-                    if (in_array(mb_strtolower($fileExtention), [
-                        'jpg',
-                        'jpeg',
-                        'png',
-                        'gif',
-                    ])) {
-
-                        $imageName = substr(md5($photos['name'][$key] . microtime()), 0, 27) . '.' . $fileExtention;
-                        if (!$photos['tmp_name'][$key]) {
-                            Yii::$app->response->setStatusCode(422);
-                            return ['userFacingMessage' => 'Не удалось загрузить изображение, попробуйте снова или загрузите другое изображение.', 'error_code' => '101'];
-                        }
-                        try {
-                            $image = fopen($photos['tmp_name'][$key], 'rb');
-                            Image::resize($image, 1920, 1920)
-                                ->save(Yii::getAlias('@app') . '/html/uploads/receipt/' . $imageName);
-                        } catch (\Throwable $e) {
-                            Yii::$app->response->setStatusCode(201);
-                            Yii::error([$e->getCode(), $e->getMessage(), $e->getFile(), $e->getTraceAsString()]);
-                            Yii::$app->response->setStatusCode(422);
-                            return ['userFacingMessage' => 'Не удалось загрузить изображение, попробуйте снова или загрузите другое изображение.', 'error_code' => '102'];
-                        }
-
-                        $images[] = $imageName;
-                    }*/
                 }
             }
 
@@ -1120,12 +1094,10 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 if ($condition) {
                     if (!$profile->isAgreeOtherAndRulesYes()) {
                         (new SendMessage($telegram))->execute('agree_other_welcome');
-                        //$telegram->sendMessage('agree_other_welcome');
                         return true;
                     }
                     if (!$newReceipt && self::isMaxReceiptPerDay($profile)) {
                         (new SendMessage($telegram))->execute('max_receipts_per_day');
-                        //$telegram->sendMessage('max_receipts_per_day');
                         return true;
                     }
                     @copy($tg_file, $filePath);
@@ -1145,16 +1117,13 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                         $devTg->sendMessage($saveReceipt->status);
                         if (!in_array($saveReceipt->status, [Receipt::STATUS_APPROVED, Receipt::STATUS_REJECTED])) {
                             return (new SendMessage($telegram))->execute('receipt_finish');
-                            //return $telegram->sendMessage('receipt_finish');
                         }
                         return true;
                     } else {
                         return (new SendMessage($telegram))->execute('receipt_photo_bad');
-                        //return $telegram->sendMessage('receipt_photo_bad');
                     }
                 } else {
                     return (new SendMessage($telegram))->execute('receipt_photo_bad');
-                    //return $telegram->sendMessage('receipt_photo_bad');
                 }
         } else {
             if ($condition) {

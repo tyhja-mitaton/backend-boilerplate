@@ -42,7 +42,6 @@ class TelegramHandler extends Component
             return true;
         }
         $messagePhoto = false;
-        $photoSize = false;
         $messageDocument = false;
         $callback_query_text = false;
         if (ArrayHelper::keyExists('message', $data)) {
@@ -55,7 +54,6 @@ class TelegramHandler extends Component
                     if ($s['width'] > $width) {
                         $width = $s['width'];
                         $messagePhoto = $s['file_id'];
-                        $photoSize = $s['file_size'];
                     }
                 }
             }
@@ -313,7 +311,7 @@ class TelegramHandler extends Component
         }
     }
 
-    private function checkWelcomeBadMessage(Profile &$profile, &$messageText, &$lastType, $pattern, $lastTypeKey, $messageType)
+    private function checkWelcomeBadMessage(Profile &$profile, &$messageText, $lastType, $pattern, $lastTypeKey, $messageType)
     {
         if ($lastType === "receipt_{$lastTypeKey}_welcome" || $lastType === "receipt_{$lastTypeKey}_bad") {
             if (!preg_match($pattern, $messageText)) {
@@ -340,6 +338,7 @@ class TelegramHandler extends Component
                 return (new SendMessage($this->telegram))->execute($messageType);
             }
         }
+        return false;
     }
 
     private function removeRedundantButtons(Profile $profile)

@@ -34,11 +34,11 @@ class SendPrizes extends Command
                 if ($currentPrizes !== $countPrizes) {
                     $buttons = ['buttons' => []];
                 }
-                $return = $this->telegram->sendMessage('my_prizes', '', $buttons);
+                $return = (new SendMessage($this->telegram))->execute('my_prizes', '', $buttons);
             }
             return $return;
         }
 
-        return $this->telegram->sendMessage('my_prizes_empty');
+        return (new SendMessage($this->telegram))->execute('my_prizes_empty');
     }
 }

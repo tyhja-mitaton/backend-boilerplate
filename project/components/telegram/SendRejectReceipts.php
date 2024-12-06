@@ -36,6 +36,6 @@ class SendRejectReceipts extends Command
             ],
         ];
 
-        return $this->telegram->sendMessage('my_reject_receipts', '', $body);
+        return (new SendMessage($this->telegram))->execute('my_reject_receipts', '', $body);
     }
 }

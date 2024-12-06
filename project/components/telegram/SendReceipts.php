@@ -41,6 +41,6 @@ class SendReceipts extends Command
                 ],
             ],
         ];
-        return $this->telegram->sendMessage('my_receipts', '', $body);
+        return (new SendMessage($this->telegram))->execute('my_receipts', '', $body);
     }
 }

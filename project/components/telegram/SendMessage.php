@@ -12,6 +12,8 @@ class SendMessage extends Command
 {
     const MESSAGE_IMAGE_PATH = '/images/message.jpg';
 
+    private $chatId;
+
     public function execute(...$params)
     {
         return $this->send($params[0], $params[1] ?? '', $params[2] ?? []);
@@ -22,56 +24,50 @@ class SendMessage extends Command
      */
     private function send($type, $text = '', $exBody = []): ServerResponse|bool
     {
-        $chat_id = $this->telegram->profile->telegram_id;
-        if (!$chat_id) {
+        $this->chatId = $this->telegram->profile->telegram_id;
+        if (!$this->chatId) {
             return false;
         }
 
         $body = $this->telegram->getBodyMessageByType($type, $text, $exBody);
 
         if (ArrayHelper::keyExists('type', $body) && $body['type'] === 'photo') {
-            $telegramResponse = $this->telegram->request('sendPhoto', [
-                'chat_id' => $chat_id,
-                "caption" => $body['text'],
-                'photo' => 'images/' . $body['photo'] . "?t=" . time(),
-                'parse_mode' => "html",
-                'reply_markup' => Json::encode(array(
-                    'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
-                )),
-            ]);
+            $telegramResponse = $this->sendPhoto($body, 'images/' . $body['photo'] . "?t=" . time());
 
         } elseif ($type === 'agree_other_welcome') {
-            $telegramResponse = $this->telegram->request('sendPhoto', [
-                'chat_id' => $chat_id,
-                "caption" => $body['text'],
-                'photo' => Url::to([self::MESSAGE_IMAGE_PATH, 't' => time()], 'https'),
-                'parse_mode' => "html",
-                'reply_markup' => Json::encode(array(
-                    'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
-                )),
-            ]);
-            $body2 = $this->telegram->getBodyMessageByType('agree_rules_welcome');
-            $telegramResponse = $this->telegram->request('sendMessage', [
-                'chat_id' => $chat_id,
-                'text' => $body2['text'],
-                'parse_mode' => "html",
-                'reply_markup' => Json::encode(array(
-                    'inline_keyboard' => ArrayHelper::keyExists('buttons', $body2) ? $body2['buttons'] : []
-                )),
-            ]);
+            $this->sendPhoto($body, Url::to([self::MESSAGE_IMAGE_PATH, 't' => time()], 'https'));
+            $bodyAgreeRules = $this->telegram->getBodyMessageByType('agree_rules_welcome');
+            $telegramResponse = $this->sendMessage($bodyAgreeRules);
         } else {
-            $telegramResponse = $this->telegram->request('sendMessage', [
-                'chat_id' => $chat_id,
-                "text" => $body['text'],
-                'parse_mode' => "html",
-                'reply_markup' => Json::encode(array(
-                    'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
-                )),
-            ]);
+            $telegramResponse = $this->sendMessage($body);
         }
 
         $this->telegram->saveRequest($type, $body, $telegramResponse);
 
         return $telegramResponse;
+    }
+
+    private function sendPhoto($body, $url)
+    {
+        return $this->telegram->request('sendPhoto', [
+            'chat_id' => $this->chatId,
+            "caption" => $body['text'],
+            'photo' => $url,
+            'parse_mode' => "html",
+            'reply_markup' => Json::encode(array(
+                'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
+            )),
+        ]);
+    }
+    private function sendMessage($body)
+    {
+        return $this->telegram->request('sendMessage', [
+            'chat_id' => $this->chatId,
+            'text' => $body['text'],
+            'parse_mode' => "html",
+            'reply_markup' => Json::encode(array(
+                'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
+            )),
+        ]);
     }
 }

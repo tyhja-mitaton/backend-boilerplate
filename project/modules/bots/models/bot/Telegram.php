@@ -433,65 +433,6 @@ delicados-promo@tma-draft.com – только для взаимодействи
         return $this->contentProcessing($body);
     }
 
-    /**
-     * @throws Exception
-     * @throws \Exception
-     */
-    public function sendMessage($type, $text = '', $exBody = []): ServerResponse
-    {
-        $chat_id = $this->profile->telegram_id;
-        if (!$chat_id) {
-            return false;
-        }
-
-        $body = $this->getBodyMessageByType($type, $text, $exBody);
-
-        if (ArrayHelper::keyExists('type', $body) && $body['type'] === 'photo') {
-            $telegramResponse = $this->request('sendPhoto', [
-                'chat_id' => $chat_id,
-                "caption" => $body['text'],
-                'photo' => 'images/' . $body['photo'] . "?t=" . time(),
-                'parse_mode' => "html",
-                'reply_markup' => Json::encode(array(
-                    'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
-                )),
-            ]);
-
-        } elseif ($type === 'agree_other_welcome') {
-            $telegramResponse = $this->request('sendPhoto', [
-                'chat_id' => $chat_id,
-                "caption" => $body['text'],
-                'photo' => Url::to(['/images/message.jpg', 't' => time()], 'https'),
-                'parse_mode' => "html",
-                'reply_markup' => Json::encode(array(
-                    'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
-                )),
-            ]);
-            $body2 = $this->getBodyMessageByType('agree_rules_welcome');
-            $telegramResponse = $this->request('sendMessage', [
-                'chat_id' => $chat_id,
-                'text' => $body2['text'],
-                'parse_mode' => "html",
-                'reply_markup' => Json::encode(array(
-                    'inline_keyboard' => ArrayHelper::keyExists('buttons', $body2) ? $body2['buttons'] : []
-                )),
-            ]);
-        } else {
-            $telegramResponse = $this->request('sendMessage', [
-                'chat_id' => $chat_id,
-                "text" => $body['text'],
-                'parse_mode' => "html",
-                'reply_markup' => Json::encode(array(
-                    'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
-                )),
-            ]);
-        }
-
-        $this->saveRequest($type, $body, $telegramResponse);
-
-        return $telegramResponse;
-    }
-
     public function request($function, $data): ServerResponse|bool
     {
         if (!$this->working) {
