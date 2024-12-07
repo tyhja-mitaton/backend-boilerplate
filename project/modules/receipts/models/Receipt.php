@@ -8,6 +8,10 @@ use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
+use app\components\telegram\AgreeOtherWelcome;
+use app\components\telegram\MaxReceiptsPerDay;
+use app\components\telegram\ReceiptFinish;
+use app\components\telegram\ReceiptPhotoBad;
 use app\components\telegram\SendMessage;
 use app\components\traits\FirstOrCreate;
 use app\components\UniSender;
@@ -721,7 +725,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         $this->updateAttributes($fields);
         $this->saveHistory(ReceiptHistory::ACTION_STATUS, array_keys($fields));
         if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
-            $this->profile->sendTelegramMessage('receipt_' . $status);
+            $this->profile->sendTelegramMessage('app\components\telegram\Receipt' . ucfirst($status));
             $this->sendReceiptStatusEmail($status);
         }
 
@@ -1085,7 +1089,8 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     {
         $tg_file = $isBot ? 'https://api.telegram.org/file/bot' . $telegram->apiKey . '/' . $result['file_path'] :
             $photos['name'][$key];
-        $infoExtention = pathinfo($tg_file, PATHINFO_EXTENSION);//$fileExtention
+        $infoExtention = pathinfo($tg_file, PATHINFO_EXTENSION);
+        $photoSize = $result['file_size'] ?? null;
         $isInArray = \app\extensions\dicr\helper\ArrayHelper::isIn(mb_strtolower($infoExtention), ['jpg', 'jpeg', 'png', 'gif']);
         $condition = $isBot ? $isInArray && !empty($photoSize) && $photoSize <= 10 * 1024 * 1024 : $isInArray;
         $filename = substr(md5((!$isBot ? $tg_file : '') . microtime()), 0, 28) . '.' . $infoExtention; //27
@@ -1093,11 +1098,11 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         if($isBot) {
                 if ($condition) {
                     if (!$profile->isAgreeOtherAndRulesYes()) {
-                        (new SendMessage($telegram))->execute('agree_other_welcome');
+                        (new AgreeOtherWelcome($telegram))->execute();
                         return true;
                     }
                     if (!$newReceipt && self::isMaxReceiptPerDay($profile)) {
-                        (new SendMessage($telegram))->execute('max_receipts_per_day');
+                        (new MaxReceiptsPerDay($telegram))->execute();
                         return true;
                     }
                     @copy($tg_file, $filePath);
@@ -1116,14 +1121,14 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                         $saveReceipt = Receipt::saveModel(true, $qrFile, $profile,  Receipt::SOURCE_MANUAL, $filename, $newReceipt);
                         $devTg->sendMessage($saveReceipt->status);
                         if (!in_array($saveReceipt->status, [Receipt::STATUS_APPROVED, Receipt::STATUS_REJECTED])) {
-                            return (new SendMessage($telegram))->execute('receipt_finish');
+                            return (new ReceiptFinish($telegram))->execute();
                         }
                         return true;
                     } else {
-                        return (new SendMessage($telegram))->execute('receipt_photo_bad');
+                        return (new ReceiptPhotoBad($telegram))->execute();
                     }
                 } else {
-                    return (new SendMessage($telegram))->execute('receipt_photo_bad');
+                    return (new ReceiptPhotoBad($telegram))->execute();
                 }
         } else {
             if ($condition) {

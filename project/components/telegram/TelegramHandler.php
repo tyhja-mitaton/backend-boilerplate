@@ -80,18 +80,12 @@ class TelegramHandler extends Component
         }
         $paramPromoStartDateTime = Param::findOne(['param' => 'promoStartDateTime']);
         if ($paramPromoStartDateTime && time() < strtotime($paramPromoStartDateTime->value)) {
-            $this->telegram->request('sendMessage', [
-                'chat_id' => $messageChatId,
-                'text' => Telegram::$types['promo_not_start']['text'],
-            ]);
+            (new PromoNotStart($this->telegram))->execute();
             return true;
         }
         $paramPromoFinishDateTime = Param::findOne(['param' => 'promoFinishDateTime']);
         if ($paramPromoFinishDateTime && time() > strtotime($paramPromoFinishDateTime->value)) {
-            $this->telegram->request('sendMessage', [
-                'chat_id' => $messageChatId,
-                'text' => Telegram::$types['promo_finish']['text'],
-            ]);
+            (new PromoFinish($this->telegram))->execute();
             return true;
         }
 
@@ -125,8 +119,7 @@ class TelegramHandler extends Component
             ]);
             $profile = $profileByPromocode;
             $this->telegram->profile = $profile;
-            return (new SendMessage($this->telegram))->execute('success_connect');
-            //return $this->telegram->sendMessage('success_connect');
+            return (new SuccessConnect($this->telegram))->execute();
         } else {
             $profile = Profile::findOne([
                 'telegram_id' => $messageChatId,
@@ -164,21 +157,21 @@ class TelegramHandler extends Component
             $newReceipt = false;
         }
         if ($messageText === 'agree_rules_welcome') {
-            return (new SendMessage($this->telegram))->execute('agree_rules_welcome');
+            return (new AgreeRulesWelcome($this->telegram))->execute();
         }
 
         if (($lastType === 'agree_other_welcome' || $lastType === 'agree_rules_welcome') && $messageText === 'agreement') {
             if ($profile->agree_other !== 'yes' || $profile->agree_rules !== 'yes') {
                 $profile->updateAttributes(['agree_rules' => 'yes', 'agree_other' => 'yes']);
             }
-            return (new SendMessage($this->telegram))->execute('main_menu');
+            return (new MainMenu($this->telegram))->execute();
         }
 
         if (ArrayHelper::isIn($messageText, ['main_menu', '/start'])) {
             if (!$profile->isAgreeOtherAndRulesYes()) {
-                return (new SendMessage($this->telegram))->execute('agree_other_welcome');
+                return (new AgreeOtherWelcome($this->telegram))->execute();
             } else {
-                return (new SendMessage($this->telegram))->execute('main_menu');
+                return (new MainMenu($this->telegram))->execute();
             }
         }
 
@@ -194,13 +187,29 @@ class TelegramHandler extends Component
             return (new SendPrizes($this->telegram))->execute();
         }
 
+        if($messageText === 'receipt_requirement') {
+            return (new ReceiptRequirement($this->telegram))->execute();
+        }
+
+        if($messageText === 'faq_welcome') {
+            return (new FAQWelcome($this->telegram))->execute();
+        }
+
+        if($messageText === 'feedback_welcome') {
+            return (new FeedbackWelcome($this->telegram))->execute();
+        }
+
+        if($messageText === 'register_receipt_photo') {
+            return (new ReceiptPhotoWelcome($this->telegram))->execute();
+        }
+
         $textTypes = [
-            'receipt_requirement' => null,
-            'faq_welcome' => null,
+            //'receipt_requirement' => null,//???
+            //'faq_welcome' => null,
             'req_receipt' => null,
-            'feedback_welcome' => null,
-            'agree_rules_welcome' => null,
-            'register_receipt_photo' => 'receipt_photo_welcome',
+            //'feedback_welcome' => null,
+            //'agree_rules_welcome' => null,//???
+            //'register_receipt_photo' => 'receipt_photo_welcome',
         ];
         foreach($textTypes as $textType => $messageType) {
             $returnData = $this->checkSendMessage($messageText, $textType, $messageType);
@@ -210,9 +219,9 @@ class TelegramHandler extends Component
         }
 
         $i = 1;
-        foreach (Telegram::$questions as $question) {
+        foreach (FAQWelcome::$questions as $question) {
             if ($messageText === 'faq_question' . $i) {
-                return (new SendMessage($this->telegram))->execute('faq_question', $question[1]);
+                return (new FAQQuestion($this->telegram))->execute($i);
             }
             $i++;
         }
@@ -231,7 +240,7 @@ class TelegramHandler extends Component
                     Receipt::processPhoto(true, [], null, $images, $this->telegram, $result, $profile, $newReceipt, $this->devTg);
                 }
             }
-            return (new SendMessage($this->telegram))->execute('receipt_photo_bad');
+            return true;//(new ReceiptPhotoBad($this->telegram))->execute();
         }
 
         $patterns = [
@@ -251,7 +260,7 @@ class TelegramHandler extends Component
             }
         }
 
-        return (new SendMessage($this->telegram))->execute('not_found');
+        return (new NotFound($this->telegram))->execute();
     }
 
     public function processMiniApp($posts)
@@ -268,22 +277,22 @@ class TelegramHandler extends Component
             $this->removeRedundantButtons($profile);
 
             if (Receipt::isMaxReceiptPerDay($profile)) {
-                (new SendMessage($this->telegram))->execute('max_receipts_per_day');
+                (new MaxReceiptsPerDay($this->telegram))->execute();
                 return true;
             }
 
             if ($posts['data'] === 'image') {
-                (new SendMessage($this->telegram))->execute('receipt_photo_welcome');
+                (new ReceiptPhotoWelcome($this->telegram))->execute();
             } elseif ($posts['data'] === 'manual') {
                 (new SendMessage($this->telegram))->execute('receipt_fn_welcome');
             } elseif (strlen($posts['data']) > 60 && strlen($posts['data']) < 80) {
                 $qr = $posts['data'];
                 $receipt = Receipt::saveModel(true, $qr, $profile, Receipt::SOURCE_MANUAL);
                 if (!in_array($receipt->status, [Receipt::STATUS_APPROVED, Receipt::STATUS_REJECTED])) {
-                    (new SendMessage($this->telegram))->execute('receipt_finish');
+                    (new ReceiptFinish($this->telegram))->execute();
                 }
             } else {
-                (new SendMessage($this->telegram))->execute('not_found');
+                (new NotFound($this->telegram))->execute();
             }
 
             return true;
@@ -300,7 +309,7 @@ class TelegramHandler extends Component
         $model->email = $profile->email;
         $model->text = $messageText;
         $model->save(false);
-        return (new SendMessage($this->telegram))->execute('feedback_finish');
+        return (new FeedbackFinish($this->telegram))->execute();
     }
 
     private function checkSendMessage(&$messageText, $textType, $messageType = null)
@@ -334,6 +343,7 @@ class TelegramHandler extends Component
                         'receipt_time' => NULL,
                         'receipt_sum' => NULL,
                     ]);
+                    return (new ReceiptFinish($this->telegram))->execute();
                 }
                 return (new SendMessage($this->telegram))->execute($messageType);
             }

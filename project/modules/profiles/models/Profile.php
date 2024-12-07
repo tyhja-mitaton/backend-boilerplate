@@ -643,12 +643,12 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     /**
      * @throws \yii\db\Exception
      */
-    public function sendTelegramMessage($type, $text = '', $body = []): ServerResponse|bool
+    public function sendTelegramMessage($class, $text = '', $body = []): ServerResponse|bool
     {
         if ($this->telegram_id) {
             $telegram = new Telegram();
             $telegram->profile = $this;
-            return (new SendMessage($telegram))->execute($type, $text, $body);
+            return (new $class($telegram))->execute();
         }
         return false;
     }

@@ -42,7 +42,7 @@ class ManageController extends CRUDController
                 'class' => 'app\actions\AnswerAction',
                 'modelClass' => Congratulation::class,
                 'answerFormClass' => CongratulationAnswerForm::class,
-                'messageType' => 'congratulation_answer',
+                'messageType' => 'app\components\telegram\CongratulationAnswer',
                 'mailTemplate' => 'congratulationAnswer',
             ],
         ];

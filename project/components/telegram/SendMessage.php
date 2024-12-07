@@ -12,7 +12,8 @@ class SendMessage extends Command
 {
     const MESSAGE_IMAGE_PATH = '/images/message.jpg';
 
-    private $chatId;
+    protected string $text = '';
+    protected array $buttons = [];
 
     public function execute(...$params)
     {
@@ -28,18 +29,21 @@ class SendMessage extends Command
         if (!$this->chatId) {
             return false;
         }
+        $this->text = $text;
 
         $body = $this->telegram->getBodyMessageByType($type, $text, $exBody);
+        $this->buttons = $body['buttons'];
 
         if (ArrayHelper::keyExists('type', $body) && $body['type'] === 'photo') {
             $telegramResponse = $this->sendPhoto($body, 'images/' . $body['photo'] . "?t=" . time());
 
         } elseif ($type === 'agree_other_welcome') {
             $this->sendPhoto($body, Url::to([self::MESSAGE_IMAGE_PATH, 't' => time()], 'https'));
-            $bodyAgreeRules = $this->telegram->getBodyMessageByType('agree_rules_welcome');
-            $telegramResponse = $this->sendMessage($bodyAgreeRules);
+            //$bodyAgreeRules = $this->telegram->getBodyMessageByType('agree_rules_welcome');
+            //$telegramResponse = $this->sendMessage($bodyAgreeRules);
+            $telegramResponse = (new AgreeOtherWelcome($this->telegram))->execute();
         } else {
-            $telegramResponse = $this->sendMessage($body);
+            $telegramResponse = $this->sendMessage();
         }
 
         $this->telegram->saveRequest($type, $body, $telegramResponse);
@@ -51,22 +55,11 @@ class SendMessage extends Command
     {
         return $this->telegram->request('sendPhoto', [
             'chat_id' => $this->chatId,
-            "caption" => $body['text'],
+            "caption" => $this->text,
             'photo' => $url,
             'parse_mode' => "html",
             'reply_markup' => Json::encode(array(
-                'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
-            )),
-        ]);
-    }
-    private function sendMessage($body)
-    {
-        return $this->telegram->request('sendMessage', [
-            'chat_id' => $this->chatId,
-            'text' => $body['text'],
-            'parse_mode' => "html",
-            'reply_markup' => Json::encode(array(
-                'inline_keyboard' => ArrayHelper::keyExists('buttons', $body) ? $body['buttons'] : []
+                'inline_keyboard' => $this->buttons
             )),
         ]);
     }
