@@ -6,6 +6,7 @@ use app\components\interfaces\ReceiptRegionInterface;
 use app\models\SystemParametr;
 use app\modules\game\models\Game;
 use app\modules\prizes\models\Prize;
+use app\modules\prizes\models\PrizeDistribution;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use app\modules\receipts\models\ReceiptPattern;
@@ -48,45 +49,63 @@ class Report extends Component
             fputcsv($fp, $this->row('УЧАСТНИКИ'), ';');
             fputcsv($fp, $this->row('ВСЕГО Уникальные участники всей акции (один раз зарегистрировал валидный чек)', static function ($start, $finish) {
                 return Profile::find()
+                    ->select('profile.id')
                     ->joinWith('receipts receipt')
                     ->where('receipt.id IS NOT NULL')
                     ->andWhere(['between', 'profile.created_at', $start, $finish])
                     ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED])
-                    ->groupBy('profile.id')->count();
+                    ->andWhere(['<=', 'profile.created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->groupBy('profile.id')
+                    ->count();
             }), ';');
             fputcsv($fp, $this->row('ВСЕГО Уникальные участники всей акции', static function ($start, $finish) {
                 return Profile::find()
-                    ->where(['between', 'profile.created_at', $start, $finish])
-                    ->groupBy('profile.id')->count();
+                    ->select('id')
+                    ->where(['between', 'created_at', $start, $finish])
+                    ->andWhere(['<=', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->groupBy('id')
+                    ->count();
             }), ';');
             fputcsv($fp, $this->row('Зарегистрированных участников через сайт', static function ($start, $finish) {
                 return Profile::find()
-                    ->andWhere(['between', 'profile.created_at', $start, $finish])
+                    ->select('id')
+                    ->andWhere(['between', 'created_at', $start, $finish])
                     ->andWhere(['reg_bot' => 'no'])
-                    ->groupBy('profile.id')->count();
+                    ->andWhere(['<=', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->groupBy('id')
+                    ->count();
             }), ';');
             fputcsv($fp, $this->row('Зарегистрированных участников через бот', static function ($start, $finish) {
                 return Profile::find()
-                    ->andWhere(['between', 'profile.created_at', $start, $finish])
+                    ->select('id')
+                    ->andWhere(['between', 'created_at', $start, $finish])
                     ->andWhere(['reg_bot' => 'yes'])
-                    ->groupBy('profile.id')->count();
+                    ->andWhere(['<=', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->groupBy('id')
+                    ->count();
             }), ';');
 
 
             fputcsv($fp, $this->row('РЕГИСТРАЦИЯ ЧЕКОВ'));
             fputcsv($fp, $this->row('Всего чеков (принятые+отклонённые)', static function ($start, $finish) {
                 return Receipt::find()
-                    ->where(['between', 'created_at', $start, $finish])->count();
+                    ->where(['between', 'created_at', $start, $finish])
+                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
+                    ->count();
             }), ';');
             fputcsv($fp, $this->row('Всего чеков (принятые)', static function ($start, $finish) {
                 return Receipt::find()
                     ->where(['in', 'status', [Receipt::STATUS_APPROVED]])
-                    ->andWhere(['between', 'created_at', $start, $finish])->count();
+                    ->andWhere(['between', 'created_at', $start, $finish])
+                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
+                    ->count();
             }), ';');
             fputcsv($fp, $this->row('Всего чеков (отклоненные)', static function ($start, $finish) {
                 return Receipt::find()
                     ->where(['in', 'status', [Receipt::STATUS_REJECTED]])
-                    ->andWhere(['between', 'created_at', $start, $finish])->count();
+                    ->andWhere(['between', 'created_at', $start, $finish])
+                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
+                    ->count();
             }), ';');
 
             /*fputcsv($fp, $this->row('Зарегистрированные валидные чеки доставки', static function ($start, $finish) {
@@ -114,6 +133,7 @@ class Report extends Component
                 $allProfiles = Game::find()
                     ->select(['profile_id'])
                     ->where(['between', 'created_at', $start, $finish])
+                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
                     ->groupBy('profile_id')
                     ->column();
                 return count($allProfiles);
@@ -122,12 +142,14 @@ class Report extends Component
                 $allProfiles = Game::find()
                     ->select(['profile_id'])
                     ->where(['between', 'created_at', $start, $finish])
+                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
                     ->groupBy(['profile_id'])
                     ->column();
                 $incorrectAnswerProfiles = Game::find()
                     ->select(['profile_id'])
                     ->where(['between', 'created_at', $start, $finish])
                     ->andWhere(['is_correct_answer' => 0])
+                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
                     ->groupBy(['profile_id'])
                     ->column();
                 return count($allProfiles) - count($incorrectAnswerProfiles);
@@ -143,8 +165,12 @@ class Report extends Component
                 }
                 fputcsv($fp, $this->row('Кол-во участников зарегистрировавших ' . $i . $operatorTitle . ' чек', static function ($start, $finish) use ($i, $operator) {
                     return Receipt::find()
+                        ->select('profile_id')
                         ->andWhere(['between', 'created_at', $start, $finish])
-                        ->groupBy('profile_id')->having('count(*)  ' . $operator . $i)->count();
+                        ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
+                        ->groupBy('profile_id')
+                        ->having('count(*)  ' . $operator . $i)
+                        ->count();
                 }), ';');
             }
 
@@ -175,14 +201,18 @@ class Report extends Component
                 if ($groupId > 0) {
                     fputcsv($fp, $this->row($groupName . ' - Участники', static function ($start, $finish) use ($groupId) {
                         return Receipt::find()
+                            ->select('receipt.profile_id')
                             ->andWhere(['between', 'receipt.created_at', $start, $finish])
                             ->andWhere('(SELECT COUNT(*) FROM receipt_product p LEFT JOIN receipt_pattern pr ON pr.id = p.pattern_id WHERE p.receipt_id = receipt.id AND pr.group=:id) > 0', [':id' => $groupId])
-                            ->groupBy('receipt.profile_id')->count();
+                            ->andWhere(['not in', 'receipt.profile_id', Report::getLimitCreatedProfileByDate()])
+                            ->groupBy('receipt.profile_id')
+                            ->count();
                     }), ';');
                     fputcsv($fp, $this->row($groupName . ' - Чеки', static function ($start, $finish) use ($groupId) {
                         return Receipt::find()
                             ->andWhere(['between', 'receipt.created_at', $start, $finish])
                             ->andWhere('(SELECT COUNT(*) FROM receipt_product p LEFT JOIN receipt_pattern pr ON pr.id = p.pattern_id WHERE p.receipt_id = receipt.id AND pr.group=:id) > 0', [':id' => $groupId])
+                            ->andWhere(['not in', 'receipt.profile_id', Report::getLimitCreatedProfileByDate()])
                             ->count();
                     }), ';');
                     fputcsv($fp, $this->row($groupName . ' - Продукты', static function ($start, $finish) use ($groupId) {
@@ -192,14 +222,17 @@ class Report extends Component
                             ->leftJoin('receipt receipt', 'receipt.id = product.receipt_id')
                             ->andWhere(['between', 'receipt.created_at', $start, $finish])
                             ->andWhere(['pattern.group' => $groupId])
+                            ->andWhere(['not in', 'receipt.profile_id', Report::getLimitCreatedProfileByDate()])
                             ->sum('product.quantity');
                     }), ';');
                 }
             }
 
             fputcsv($fp, $this->row('СПЛИТ ПО ГЕО (топ 10)'));
-            $geoTop = Receipt::find()->select(['city', 'count(id) as count'])
+            $geoTop = Receipt::find()
+                ->select(['city', 'count(id) as count'])
                 ->andWhere(['status' => Receipt::STATUS_APPROVED])
+                ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
                 ->groupBy('city')
                 ->orderBy('count desc')
                 ->limit(10)
@@ -210,6 +243,7 @@ class Report extends Component
                         ->where(['status' => Receipt::STATUS_APPROVED])
                         ->andWhere(['between', 'created_at', $start, $finish])
                         ->andWhere(['city' => $geo->city])
+                        ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
                         ->count();
                 }), ';');
                 fputcsv($fp, $this->row($geo->city . ' - %', static function ($start, $finish) use ($geo) {
@@ -217,10 +251,12 @@ class Report extends Component
                         ->where(['status' => Receipt::STATUS_APPROVED])
                         ->andWhere(['between', 'created_at', $start, $finish])
                         ->andWhere(['city' => $geo->city])
+                        ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
                         ->count();
                     $totalCount = Receipt::find()
                         ->where(['status' => Receipt::STATUS_APPROVED])
                         ->andWhere(['between', 'created_at', $start, $finish])
+                        ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
                         ->count();
                     return ($totalCount == 0 ? 0 : round($countForCity / $totalCount * 100)) . '%';
                 }), ';');
@@ -234,19 +270,27 @@ class Report extends Component
                         ->andWhere(['between', 'r.created_at', $start, $finish])
                         ->andWhere(['r.status' => Receipt::STATUS_APPROVED])
                         ->andWhere('(SELECT SUM(product.quantity) FROM receipt_product product WHERE product.receipt_id = r.id AND product.pattern_id IS NOT NULL GROUP BY product.receipt_id) = ' . $count)
+                        ->andWhere(['not in', 'r.profile_id', Report::getLimitCreatedProfileByDate()])
                         ->count();
                 }), ';');
             }
 
             fputcsv($fp, $this->row('ПРИЧИНА ОТКЛОНЕНИЯ'));
-            $rejectsTop = Receipt::find()->select(['reject_reason', 'count(*)'])
+            $rejectsTop = Receipt::find()
+                ->select(['reject_reason', 'count(*)'])
                 ->andWhere(['status' => Receipt::STATUS_REJECTED])
-                ->groupBy('reject_reason')->orderBy('count(*)')->limit(10)->all();
+                ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
+                ->groupBy('reject_reason')
+                ->orderBy('count(*)')
+                ->limit(10)
+                ->all();
             foreach ($rejectsTop as $rejectTop) {
                 fputcsv($fp, $this->row($rejectTop->reject_reason, static function ($start, $finish) use ($rejectTop) {
                     return Receipt::find()
                         ->where(['reject_reason' => $rejectTop->reject_reason, 'status' => Receipt::STATUS_REJECTED])
-                        ->andWhere(['between', 'created_at', $start, $finish])->count();
+                        ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
+                        ->andWhere(['between', 'created_at', $start, $finish])
+                        ->count();
                 }), ';');
             }
 
@@ -277,7 +321,9 @@ class Report extends Component
             fputcsv($fp, $this->row($name, static function ($start, $finish) use ($ids) {
                 return Profile::find()
                     ->andWhere(['between', 'created_at', $start, $finish])
-                    ->andWhere(['in', 'receipt_region', $ids])->count();
+                    ->andWhere(['<=', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->andWhere(['in', 'receipt_region', $ids])
+                    ->count();
             }), ';');
         }
         fputcsv($fp, $this->row('ЧЕКИ'), ';');
@@ -285,7 +331,9 @@ class Report extends Component
             fputcsv($fp, $this->row($name, static function ($start, $finish) use ($ids) {
                 return Receipt::find()
                     ->andWhere(['between', 'created_at', $start, $finish])
-                    ->andWhere(['in', 'region', $ids])->count();
+                    ->andWhere(['in', 'region', $ids])
+                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
+                    ->count();
             }), ';');
         }
         fclose($fp);
@@ -353,4 +401,23 @@ class Report extends Component
         }
         return $row;
     }
+
+    /**
+     * @param string|null $alias
+     * @return \yii\db\ActiveQuery
+     */
+    public static function getLimitCreatedProfileByDate(string $alias = null): \yii\db\ActiveQuery
+    {
+        $query = Profile::find()->select([!empty($alias) ? $alias . '.id' : 'id']);
+        if (!empty($alias)) {
+            $query->alias($alias);
+        }
+        $query->andWhere([
+            '>',
+            !empty ($alias) ? $alias . '.created_at' : 'created_at',
+            PrizeDistribution::LIMIT_DATE_CREATE_PROFILE]);
+
+        return $query;
+    }
+
 }
