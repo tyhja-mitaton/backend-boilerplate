@@ -374,8 +374,10 @@ class PrizeDistribution extends Prize
      */
     public static function getReceiptForMainRaffleQuery(): ?\yii\db\ActiveQuery
     {
+        $notActiveProfiles = Profile::find()->select(['id'])->where(['status' => [Profile::STATUS_NOACTIVE, Profile::STATUS_BAN]])->column('id');
         $query = self::getQueryReceiptForRaffle(self::MAIN_STAGE);
         $query->andWhere(['not', ['t.profile_id' => self::getQueryProfileWinner()]]);
+//        $query->andWhere(['not', ['t.profile_id' => $notActiveProfiles]]);
 
         return $query;
     }
