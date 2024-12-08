@@ -86,6 +86,10 @@ class ReportService extends Model
         'number_participants_registered_receipt' => 'КОЛИЧЕСТВО УЧАСТНИКОВ, ЗАРЕГИСТРИРОВАВШИХ N ЧЕКОВ'
     ];
 
+    private string|null $startTotal = null;
+    private string|null $endTotal = null;
+    private array $excludeDates = [];
+
     /**
      * @param $templateReportId
      * @return void
@@ -191,7 +195,7 @@ class ReportService extends Model
         $template->save();
         try {
             $dates = [];
-            $periods = $template->content['periods'];
+            $periods = $this->getSortedPeriods($template->content['periods']);
             if (empty($periods)) {
                 $dates = $this->getDatesInRange(new DateTime($startPeriod), new DateTime($endPeriod), true);
             }
@@ -199,16 +203,32 @@ class ReportService extends Model
                 if ($attribute === 'periods') {
                     continue;
                 }
+                $this->startTotal = null;
+                $this->endTotal = null;
+                $this->excludeDates = [];
                 foreach ($dates as $date) {
+                    $this->setStartTotal($date);
+                    $this->setEndTotal($date);
                     $this->processAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
                 }
                 foreach ($periods as $period) {
                     if ($this->isDateComeOrPassed($period['start'])) {
                         $dates = $this->getDatesInRange(new DateTime($period['start']), new DateTime($period['end']), true);
                         foreach ($dates as $date) {
+                            if ($this->isExcludeDate($date)) {
+                                continue;
+                            }
+                            $this->setExcludeDate($date);
+                            $this->setStartTotal($date);
+                            $this->setEndTotal($date);
                             $this->processAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
                         }
                         $this->processAttribute($attribute, $value, $period['start'] . ' 00:00:00', $period['end'] . ' 23:59:59');
+                    }
+                }
+                if (strtotime($this->startTotal) < strtotime($this->endTotal)) {
+                    if (empty($periods) || count($periods)  > 1) {
+                        $this->processAttribute($attribute, $value, $this->startTotal . ' 00:00:00', $this->endTotal . ' 23:59:59');
                     }
                 }
             }
@@ -235,21 +255,31 @@ class ReportService extends Model
         $template = self::getReportsTemplate($templateID);
         list($dateTimeStartPeriod, $dateTimeEndPeriod) = $this->getAccountPeriod();
         $dates = [];
-        $periods = $template->content['periods'];
+        $periods = $this->getSortedPeriods($template->content['periods']);
         if (empty($periods)) {
             $dates = $this->getDatesInRange(new DateTime($dateTimeStartPeriod), new DateTime($dateTimeEndPeriod), true);
         }
-        $columns = [['label' => '', 'value' => 'name'],];
+        $columns = [['label' => '', 'value' => 'name']];
+        $this->startTotal = null;
+        $this->endTotal = null;
+        $this->excludeDates = [];
         foreach ($dates as $date) {
+            $this->setStartTotal($date);
+            $this->setEndTotal($date);
             $columns[] = [
                 'label' => date('d.m.Y', strtotime($date)),
                 'value' => $date
             ];
         }
-
         foreach ($periods as $period) {
             $datesPeriod = $this->getDatesInRange(new DateTime($period['start']), new DateTime($period['end']));
             foreach ($datesPeriod as $date) {
+                if ($this->isExcludeDate($date)) {
+                    continue;
+                }
+                $this->setExcludeDate($date);
+                $this->setStartTotal($date);
+                $this->setEndTotal($date);
                 $columns[] = [
                     'label' => date('d.m.Y', strtotime($date)),
                     'value' => $date
@@ -259,6 +289,14 @@ class ReportService extends Model
                 'label' => !empty($period['name']) ? $period['name'] : $period['start'] . ' - ' . $period['end'],
                 'value' => $period['start'] . ':' . $period['end']
             ];
+        }
+        if (strtotime($this->startTotal) < strtotime($this->endTotal)) {
+            if (empty($periods) || count($periods)  > 1) {
+                $columns[] = [
+                    'label' => 'ИТОГО',
+                    'value' => $this->startTotal . ':' . $this->endTotal
+                ];
+            }
         }
 
         return $columns;
@@ -275,7 +313,7 @@ class ReportService extends Model
         list($dateTimeStartPeriod, $dateTimeEndPeriod) = $this->getAccountPeriod();
 
         $dates = [];
-        $periods = $template->content['periods'];
+        $periods = $this->getSortedPeriods($template->content['periods']);
         if (empty($periods)) {
             $dates = $this->getDatesInRange(new DateTime($dateTimeStartPeriod), new DateTime($dateTimeEndPeriod), true);
         }
@@ -285,22 +323,38 @@ class ReportService extends Model
             if ($attribute === 'periods') {
                 continue;
             }
-
+            $this->startTotal = null;
+            $this->endTotal = null;
+            $this->excludeDates = [];
             $dataAttr = [];
             foreach ($dates as $date) {
+                $this->setStartTotal($date);
+                $this->setEndTotal($date);
                 $dataAttr[$date] = $this->getContentAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
             }
 
             foreach ($periods as $period) {
                 $periodDates = $this->getDatesInRange(new DateTime($period['start']), new DateTime($period['end']));
                 foreach ($periodDates as $date) {
+                    if ($this->isExcludeDate($date)) {
+                        continue;
+                    }
+                    $this->setExcludeDate($date);
+                    $this->setStartTotal($date);
+                    $this->setEndTotal($date);
                     $dataAttr[$date] = $this->getContentAttribute($attribute, $value, $date . ' 00:00:00', $date . ' 23:59:59');
                 }
                 $periodAttr = $this->getContentAttribute($attribute, $value, $period['start'] . ' 00:00:00', $period['end'] . ' 23:59:59');
                 $periodKey = $period['start'] . ':' . $period['end'];
                 $dataAttr[$periodKey] = $periodAttr;
             }
-
+            if (strtotime($this->startTotal) < strtotime($this->endTotal)) {
+                if (empty($periods) || count($periods)  > 1) {
+                    $totalVale = $this->getContentAttribute($attribute, $value, $this->startTotal . ' 00:00:00', $this->endTotal . ' 23:59:59');
+                    $totalKey = $this->startTotal . ':' . $this->endTotal;
+                    $dataAttr[$totalKey] = $totalVale;
+                }
+            }
             if (!empty($dataAttr)) {
                 $content[$attribute] = $dataAttr;
             }
@@ -1531,4 +1585,68 @@ class ReportService extends Model
     {
         return !empty(PrizeDistribution::LIMIT_DATE_CREATE_PROFILE);
     }
+
+    /**
+     * @param array $periods
+     * @return array
+     */
+    private function getSortedPeriods(array $periods): array
+    {
+        usort($periods, function ($a, $b) {
+            return strtotime($a['end']) <=> strtotime($b['end']);
+        });
+
+        return $periods;
+    }
+
+    /**
+     * @param string $date
+     * @return void
+     */
+    private function setStartTotal(string $date): void
+    {
+        if ($this->startTotal === null) {
+            $this->startTotal = $date;
+        } else {
+            if (strtotime($date) < strtotime($this->startTotal)) {
+                $this->startTotal = $date;
+            }
+        }
+    }
+
+    /**
+     * @param string $date
+     * @return void
+     */
+    private function setEndTotal(string $date): void
+    {
+        if ($this->endTotal === null) {
+            $this->endTotal = $date;
+        } else {
+            if (strtotime($date) > strtotime($this->endTotal)) {
+                $this->endTotal = $date;
+            }
+        }
+    }
+
+    /**
+     * @param string $date
+     * @return void
+     */
+    private function setExcludeDate(string $date): void
+    {
+        if (!in_array($date, $this->excludeDates)) {
+            $this->excludeDates[] = $date;
+        }
+    }
+
+    /**
+     * @param string $date
+     * @return bool
+     */
+    private function isExcludeDate(string $date): bool
+    {
+        return in_array($date, $this->excludeDates);
+    }
+
 }
