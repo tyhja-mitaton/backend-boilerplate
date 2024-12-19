@@ -3,17 +3,26 @@
 namespace app\modules\receipts\models;
 
 use app\components\ActiveRecord;
+use app\components\DeveloperTG;
 use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
+use app\components\telegram\AgreeOtherWelcome;
+use app\components\telegram\MaxReceiptsPerDay;
+use app\components\telegram\ReceiptFinish;
+use app\components\telegram\ReceiptPhotoBad;
+use app\components\telegram\SendMessage;
 use app\components\traits\FirstOrCreate;
 use app\components\UniSender;
 use app\extensions\dicr\fns\openapi\types\GetTicketResult;
 use app\models\SystemParametr;
+use app\modules\bots\models\bot\Telegram;
+use app\modules\params\models\Param;
 use app\modules\prizes\models\Prize;
 use app\modules\prizes\models\PrizeDistribution;
 use app\modules\profiles\models\Profile;
+use app\modules\receipts\models\api\WidgetReceipt;
 use app\modules\receipts\models\fns\ReceiptFns;
 use app\modules\receipts\models\fns\ReceiptMain;
 use app\modules\receipts\models\fns\ReceiptProCheck;
@@ -27,6 +36,8 @@ use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\helpers\Url;
+use yii\imagine\Image;
+use yii\log\Logger;
 
 /**
  * This is the model class for table "receipt".
@@ -155,6 +166,8 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         self::REJECT_REASON_16 => 'Пользователю меньше 18 лет',
         self::REJECT_REASON_17 => 'Со времени покупки прошло больше времени чем указано в правилах',
     ];
+
+    public const FILE_PATH = '@app/html/uploads/receipt/';
 
     public $qr_gen;
 
@@ -712,7 +725,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         $this->updateAttributes($fields);
         $this->saveHistory(ReceiptHistory::ACTION_STATUS, array_keys($fields));
         if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
-            $this->profile->sendTelegramMessage('receipt_' . $status);
+            $this->profile->sendTelegramMessage('app\components\telegram\Receipt' . ucfirst($status));
             $this->sendReceiptStatusEmail($status);
         }
 
@@ -837,5 +850,326 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         }
 
         GrayLogger::action($message, '', $params, 'SaveReceipt');
+    }
+
+    public static function saveModel(bool $isBot, string|null $qr = null, Profile|null $profile = null, string $source = self::SOURCE_SCAN, $image = null, $newReceipt = true): array|\yii\db\ActiveRecord|Receipt|null
+    {
+        if($isBot) {
+            return self::saveForBot($qr, $profile, $source, $image, $newReceipt);
+        } else {
+            return self::saveForApi();
+        }
+    }
+
+    private static function saveForBot(string|null $qr = null, Profile|null $profile = null, string $source = self::SOURCE_SCAN, $image = null, $newReceipt = true): array|\yii\db\ActiveRecord|Receipt|null
+    {
+        $lastFingerprint = null;
+        if ($profile->fingerprint) {
+            $fingerprints = explode(',', $profile->fingerprint);
+            $lastFingerprint = end($fingerprints);
+        }
+        if ($newReceipt) {
+            $receipt = new self();
+            $receipt->load([
+                'profile_id' => $profile->id,
+                'source' => $source,
+                'hash' => $lastFingerprint,
+                'ip' => Yii::$app->request->userIP,
+            ], '');
+        } else {
+            $receipt = self::find()->where(['profile_id' => $profile->id])->orderBy('id DESC')->one();
+            if (!$receipt) {
+                $receipt = new self();
+                $receipt->load([
+                    'profile_id' => $profile->id,
+                    'source' => $source,
+                    'hash' => $lastFingerprint,
+                    'ip' => Yii::$app->request->userIP,
+                ], '');
+            }
+        }
+        if ($image) {
+            $images = [$image];
+            if (!empty($receipt->photos)) {
+                $photos = Json::decode($receipt->photos);
+                if ($photos) {
+                    $images = array_merge($photos, $images);
+                }
+            }
+            $receipt->photos = Json::encode($images);
+        }
+        if ($qr) {
+            $parseQR = self::parseQR($qr);
+            $receipt->qr = $parseQR['qr'];
+            $existReceiptQr = self::find()->andWhere(['qr' => $receipt->qr])->one();
+            if ($existReceiptQr && ($receipt->isNewRecord || (!$receipt->isNewRecord && $existReceiptQr->id != $receipt->id))) {
+                $receipt->save(false);
+                $receipt->changeStatus(self::STATUS_REJECTED, 'Чек уже зарегистрирован', [
+                    'dublicate_id' => $existReceiptQr->id,
+                ]);
+            }
+        }
+        $receipt->save(false);
+        if ($receipt->status == self::STATUS_REJECTED) {
+            Receipt::sendLog('Save receipt - The receipt was rejected.', $receipt, true);
+        } elseif ($receipt->status == Receipt::STATUS_APPROVED) {
+            Receipt::sendLog('Save receipt - The receipt has been successfully registered.', $receipt, true);
+        } else {
+            Receipt::sendLog('Save receipt - The receipt has been accepted for processing.', $receipt, true);
+        }
+        return $receipt;
+    }
+
+    private static function saveForApi()
+    {
+        $model = new WidgetReceipt();
+        $post = Yii::$app->request->post();
+        $model->load($post, '');
+        $profile = Profile::findOne(['promocode' => $model->userUuid]);
+
+        if (!$profile) {
+            Yii::$app->response->setStatusCode(422);
+            return ['userFacingMessage' => 'Пользователь не найден'];
+        }
+        $dateStart = Param::getParam('promoStartDateTime');
+        $dateEnd = Param::getParam('promoFinishDateTime');
+        //Акция завершена
+        if (time() < strtotime($dateStart) || time() > strtotime($dateEnd)) {
+            Yii::$app->response->setStatusCode(422);
+            return ['userFacingMessage' => 'Акция завершена!'];
+        }
+        if ($profile->status !== Profile::STATUS_ACTIVE) {
+            Yii::$app->response->setStatusCode(422);
+            return [
+                'userFacingMessage' => 'Регистрация чеков недоступна.',
+                'code' => 'blocked'
+            ];
+        }
+
+        try {
+            $meta = Json::decode($model->meta);
+        } catch (\Exception $e) {
+            Yii::$app->response->setStatusCode(422);
+            return [
+                'userFacingMessage' => 'Неверный формат данных.',
+                'code' => 'bad_meta'
+            ];
+        }
+
+        $hash = null;
+        if (is_array($meta) && ArrayHelper::keyExists('hash', $meta) && $meta['hash'] != '') {
+            $hash = $meta['hash'];
+            $hash = $profile->generateFingerprint($hash);
+            if (!$profile->fingerprint) {
+                $profile->updateAttributes([
+                    'fingerprint' => $hash,
+                ]);
+            } else {
+                $hashs = explode(',', $profile->fingerprint);
+                if (!in_array($hash, $hashs, true)) {
+                    $hashs[] = $hash;
+                }
+
+                $profile->updateAttributes([
+                    'fingerprint' => trim(implode(',', $hashs), ",")
+                ]);
+            }
+        }
+
+        $model->profile_id = $profile->id;
+        $model->hash = $hash;
+        $model->source_data = Json::encode($post);
+        $model->qr = $model->qrAsString;
+
+        $images = [];
+        if (ArrayHelper::keyExists('photos', $_FILES) && is_array($photos = $_FILES['photos']) && isset($photos['name'])) {
+            if(is_array($photos['name'])) {
+                foreach ($photos['name'] as $key => $file) {
+                    self::processPhoto(false, $photos, $key, $images);
+                }
+            }
+
+            $model->photos = Json::encode($images);
+
+            if (strlen($model->photos) < 10 && !$model->qr) {
+                Yii::$app->response->setStatusCode(422);
+                return ['userFacingMessage' => 'Не удалось загрузить изображение, попробуйте снова или загрузите другое изображение.', 'error_code' => '103'];
+            }
+
+            foreach ($images as $img) {
+                $qrInfo = MyHelper::BarcodeProcess(Url::home(true) . 'uploads/receipt/' . $img);
+
+                if (strlen($qrInfo) > 60) {
+                    $qrInfo = str_replace('&amp;', '&', $qrInfo);
+                    $model->qr = $qrInfo;
+                    break;
+                }
+            }
+        }
+        $buy_at = false;
+        $dubl = false;
+        if ($model->qr && strlen($model->qr) >= 2) {
+            $parseQR = Receipt::parseQR($model->qr);
+            $buy_at = date('Y-m-d H:i:s', strtotime($parseQR['date']));
+            $model->load(['qr' => $parseQR['qr'], 'sum' => $parseQR['sum'], 'buy_at' => $buy_at], '');
+            $existReceiptQr = Receipt::find()->andWhere(['qr' => $model->qr])->one();
+
+            if ($existReceiptQr) {
+                $model->save(false);
+                $model->changeStatus(Receipt::STATUS_REJECTED, 'Чек уже зарегистрирован', [
+                    'dublicate_id' => $existReceiptQr->id,
+                ]);
+                $dubl = true;
+                //Возвращаем ошибку если чек был зареган ранее
+                Receipt::sendLog('Save receipt - The receipt was rejected.', $model);
+                Yii::$app->response->setStatusCode(422);
+                return ['userFacingMessage' => 'Чек уже зарегистрирован.'];
+            }
+        }
+
+        if (($maxReceiptPerDay = Param::findOne(['param' => Param::PARAM_MAX_RECEIPTS_PER_DAY])) && !empty($maxReceiptPerDay->value)) {
+            $countReceipts = Receipt::find()
+                ->andWhere(['profile_id' => $profile->id])
+                ->andWhere(['!=', 'status', Receipt::STATUS_REJECTED])
+                ->andWhere('created_at BETWEEN :date AND :date2', [
+                    ':date' => date('Y-m-d') . ' 00:00:00',
+                    ':date2' => date('Y-m-d') . ' 23:59:59',
+                ])->count();
+
+            if ($countReceipts >= $maxReceiptPerDay->value) {
+                Yii::$app->response->setStatusCode(422);
+                return ['userFacingMessage' => 'Можно зарегистрировать не более ' . $maxReceiptPerDay->value
+                    . ' (' . \Yii::$app->i18n->format("{count, spellout,%spellout-cardinal-neuter-genitive}", ['count' => $maxReceiptPerDay->value], 'ru_RU')
+                    . ') чеков за сутки.'];
+            }
+        }
+
+        $model->ip = Yii::$app->request->userIP;
+
+        $model->save(false);
+
+        try {
+            $model->checkFns();
+        } catch (\Exception $e) {
+            $model->changeStatus(
+                Receipt::STATUS_REJECTED,
+                "Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки."
+            );
+            Yii::$app->log->logger->log($e->getMessage() . "\n" . $e->getFile() . "\n" . $e->getTraceAsString(), Logger::LEVEL_ERROR, "FNS");
+        }
+
+        Yii::$app->response->setStatusCode(200);
+        if ($dubl) {
+            return [
+                'uuid' => $model->fakeId,
+                'status' => 'success',
+                'result' => [
+                    'approved' => 0,
+                    'rejectReason' => 'Чек уже зарегистрирован',
+                ],
+            ];
+        }
+        if ($model->status == Receipt::STATUS_REJECTED) {
+            Receipt::sendLog('Save receipt - The receipt was rejected.', $model);
+        } else {
+            Receipt::sendLog('Save receipt - The receipt has been successfully registered.', $model);
+        }
+        return [
+            'uuid' => $model->fakeId,
+            'status' => 'success',
+            'result' => [
+                'approved' => NULL,
+            ],
+        ];
+    }
+
+    public static function processPhoto(bool $isBot, array $photos = [], $key = null, array &$images = [],
+                                        Telegram|null $telegram = null, $result = [], Profile|null $profile = null,
+                                        bool $newReceipt = true, DeveloperTG|null $devTg = null)
+    {
+        $tg_file = $isBot ? 'https://api.telegram.org/file/bot' . $telegram->apiKey . '/' . $result['file_path'] :
+            $photos['name'][$key];
+        $infoExtention = pathinfo($tg_file, PATHINFO_EXTENSION);
+        $photoSize = $result['file_size'] ?? null;
+        $isInArray = \app\extensions\dicr\helper\ArrayHelper::isIn(mb_strtolower($infoExtention), ['jpg', 'jpeg', 'png', 'gif']);
+        $condition = $isBot ? $isInArray && !empty($photoSize) && $photoSize <= 10 * 1024 * 1024 : $isInArray;
+        $filename = substr(md5((!$isBot ? $tg_file : '') . microtime()), 0, 28) . '.' . $infoExtention; //27
+        $filePath = Yii::getAlias(self::FILE_PATH) . $filename;
+        if($isBot) {
+                if ($condition) {
+                    if (!$profile->isAgreeOtherAndRulesYes()) {
+                        (new AgreeOtherWelcome($telegram))->execute();
+                        return true;
+                    }
+                    if (!$newReceipt && self::isMaxReceiptPerDay($profile)) {
+                        (new MaxReceiptsPerDay($telegram))->execute();
+                        return true;
+                    }
+                    @copy($tg_file, $filePath);
+                    /*Отправить в АПМ*/
+                    if (file_exists($filePath)) {
+                        chmod($filePath, 0777);
+                        $qrFile = null;
+                        try {
+                            $qrInfo = MyHelper::BarcodeProcess(Url::home(true) . 'uploads/receipt/' . $filename);
+                            if (strlen($qrInfo) > 60) {
+                                $qrFile = str_replace('&amp;', '&', $qrInfo);
+                            }
+                        } catch (\Throwable $e) {
+                            Yii::$app->errorHandler->logException($e);
+                        }
+                        $saveReceipt = Receipt::saveModel(true, $qrFile, $profile,  Receipt::SOURCE_MANUAL, $filename, $newReceipt);
+                        $devTg->sendMessage($saveReceipt->status);
+                        if (!in_array($saveReceipt->status, [Receipt::STATUS_APPROVED, Receipt::STATUS_REJECTED])) {
+                            return (new ReceiptFinish($telegram))->execute();
+                        }
+                        return true;
+                    } else {
+                        return (new ReceiptPhotoBad($telegram))->execute();
+                    }
+                } else {
+                    return (new ReceiptPhotoBad($telegram))->execute();
+                }
+        } else {
+            if ($condition) {
+                if (!$photos['tmp_name'][$key]) {
+                    Yii::$app->response->setStatusCode(422);
+                    return ['userFacingMessage' => 'Не удалось загрузить изображение, попробуйте снова или загрузите другое изображение.', 'error_code' => '101'];
+                }
+                try {
+                    $image = fopen($photos['tmp_name'][$key], 'rb');
+                    Image::resize($image, 1920, 1920)
+                        ->save($filePath);
+                } catch (\Throwable $e) {
+                    Yii::$app->response->setStatusCode(201);
+                    Yii::error([$e->getCode(), $e->getMessage(), $e->getFile(), $e->getTraceAsString()]);
+                    Yii::$app->response->setStatusCode(422);
+                    return ['userFacingMessage' => 'Не удалось загрузить изображение, попробуйте снова или загрузите другое изображение.', 'error_code' => '102'];
+                }
+
+                $images[] =  $filename;
+            }
+            return false;
+        }
+    }
+
+    /**
+     * @param Profile $profile
+     * @return bool
+     */
+    public static function isMaxReceiptPerDay(Profile $profile): bool
+    {
+        if (($maxReceiptPerDay = Param::findOne(['param' => Param::PARAM_MAX_RECEIPTS_PER_DAY])) && !empty($maxReceiptPerDay->value)) {
+            $countReceipts = Receipt::find()
+                ->andWhere(['profile_id' => $profile->id])
+                ->andWhere(['!=', 'status', Receipt::STATUS_REJECTED])
+                ->andWhere('created_at BETWEEN :date AND :date2', [
+                    ':date' => date('Y-m-d') . ' 00:00:00',
+                    ':date2' => date('Y-m-d') . ' 23:59:59',
+                ])->count();
+
+            return $countReceipts >= $maxReceiptPerDay->value;
+        }
+        return false;
     }
 }

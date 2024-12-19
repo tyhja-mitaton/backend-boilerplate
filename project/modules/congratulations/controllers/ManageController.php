@@ -34,6 +34,20 @@ class ManageController extends CRUDController
     public string $editableModel = CongratulationUpdate::class;
     public string $deleteModel = Congratulation::class;
 
+    public function actions()
+    {
+        //TODO: реализовать класс CongratulationAnswerForm, добавить в модель поля answer_at, mail_id, status, user_id
+        return [
+            'answer' => [
+                'class' => 'app\actions\AnswerAction',
+                'modelClass' => Congratulation::class,
+                'answerFormClass' => CongratulationAnswerForm::class,
+                'messageType' => 'app\components\telegram\CongratulationAnswer',
+                'mailTemplate' => 'congratulationAnswer',
+            ],
+        ];
+    }
+
     public function creatable(): bool
     {
         return false;
@@ -47,36 +61,5 @@ class ManageController extends CRUDController
     public function deletable($model): bool
     {
         return false;
-    }
-
-    /**
-     * @throws Exception
-     * @throws GuzzleException
-     * @throws NotFoundHttpException
-     */
-    public function actionAnswer($id)
-    {
-        /* @var $model Congratulation */
-        $model = $this->findModel($id, CongratulationAnswerForm::class);
-        if ($model->answer_at) {
-            return $this->redirect(['manage/index']);
-        }
-        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post()) && $model->validate()) {
-            $mail = UniSender::sendMail($model->email, 'congratulationAnswer', [
-                'Name' => $model->name,
-                'Response' => $model->answer,
-            ]);
-            $model->answer_at = MyHelper::now();
-            $model->mail_id = $mail['mail_id'];
-            $model->status = Congratulation::STATUS_ANSWER;
-            $model->user_id = Yii::$app->user->id;
-            $model->save();
-            if ($model->answer && $model->profile_id && $model->profile) {
-                $model->profile->sendTelegramMessage('congratulation_answer', 'Получен ответ от оператора: «' . $model->answer . '»');
-            }
-        }
-        return $this->render('answer', [
-            'model' => $model
-        ]);
     }
 }

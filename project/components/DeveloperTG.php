@@ -18,6 +18,8 @@ use yii\helpers\Json;
  */
 class DeveloperTG extends Model
 {
+    const URL_TG_BOT = 'https://api.telegram.org/bot';
+
     public function sendMessage($text, $parse_mode = 'html'): Response
     {
         $projectName = Param::find()->where(['param' => 'projectName'])->one();
@@ -30,14 +32,14 @@ class DeveloperTG extends Model
             'Content-Type' => 'application/json'
         ];
         $body = Json::encode([
-            'chat_id' => 664427972,
+            'chat_id' => Yii::$app->params['telegram']['chatId'],
             'text' => $res . $text,
             'parse_mode' => $parse_mode
         ]);
 
         try {
             if (!empty(Yii::$app->params['telegram']['logBotToken'])) {
-                $request = new Request('POST', 'https://api.telegram.org/bot' . Yii::$app->params['telegram']['logBotToken'] . '/sendMessage', $headers, $body);
+                $request = new Request('POST', self::URL_TG_BOT . Yii::$app->params['telegram']['logBotToken'] . '/sendMessage', $headers, $body);
                 return $client->send($request);
             }
             Yii::error($body);

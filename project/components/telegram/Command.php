@@ -1,0 +1,32 @@
+<?php
+
+namespace app\components\telegram;
+
+use app\modules\bots\models\bot\Telegram;
+use yii\helpers\Json;
+
+abstract class Command
+{
+    protected Telegram $telegram;
+    protected string $text;
+    protected array $buttons = [];
+    protected $chatId;
+
+    public function __construct(Telegram $telegram)
+    {
+        $this->telegram = $telegram;
+    }
+    public abstract function execute(...$params);
+
+    protected function sendMessage()
+    {
+        return $this->telegram->request('sendMessage', [
+            'chat_id' => $this->chatId,
+            'text' => $this->text,
+            'parse_mode' => "html",
+            'reply_markup' => Json::encode(array(
+                'inline_keyboard' => $this->buttons
+            )),
+        ]);
+    }
+}
