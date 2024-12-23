@@ -24,7 +24,7 @@ class SplitByProducts extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'CПЛИТ ПО ПРОДУКТАМ';
     }
@@ -121,11 +121,22 @@ class SplitByProducts extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): mixed
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed
     {
         return $form->field($report, self::getAttribute())->checkboxList(
             ReceiptPattern::GROUP_MAP,
             ['multiple' => true]
         );
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'default', 'value' => []],
+            [self::getAttribute(), 'each', 'rule' => ['in', 'range' => array_keys(ReceiptPattern::GROUP_MAP)]]
+        ];
     }
 }

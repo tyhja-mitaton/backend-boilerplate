@@ -18,7 +18,7 @@ class TotalReceiptsRejected extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'Количество всего чеков (отклонённые)';
     }
@@ -68,8 +68,19 @@ class TotalReceiptsRejected extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): mixed
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed
     {
         return $form->field($report, self::getAttribute())->checkbox();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'boolean'],
+            [self::getAttribute(), 'default', 'value' => false]
+        ];
     }
 }

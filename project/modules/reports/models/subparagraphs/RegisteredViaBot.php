@@ -18,7 +18,7 @@ class RegisteredViaBot extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'Количество зарегистрированных участников через бот';
     }
@@ -28,7 +28,7 @@ class RegisteredViaBot extends AbstractSubParagraph
      */
     public function getValueAttribute($startDateTime, $endDateTime, $value = null): array|int|null
     {
-        $model = $this->findReportContent(self::getAttribute(), $startDateTime, $endDateTime);
+        $model = $this->findReportContent($startDateTime, $endDateTime);
         return $model?->value;
     }
 
@@ -69,8 +69,19 @@ class RegisteredViaBot extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): mixed
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed
     {
         return $form->field($report, self::getAttribute())->checkbox();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'boolean'],
+            [self::getAttribute(), 'default', 'value' => false]
+        ];
     }
 }

@@ -18,7 +18,7 @@ class NumberProductsInReceipts extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'КОЛИЧЕСТВО ПРОДУКЦИИ В ЧЕКЕ';
     }
@@ -82,9 +82,24 @@ class NumberProductsInReceipts extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): mixed
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed
     {
         return $form->field($report, self::getAttribute())->textInput(['placeholder' => '1,3,6'])
             ->hint('Введите числа, разделенные запятыми (например, 1,3,6)');
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [
+                self::getAttribute(),
+                'match', 'pattern' => '/^\d+(,\d+)*$/',
+                'message' => 'Введите числа, разделенные запятыми (например, 1,3,6)'
+            ],
+            [self::getAttribute(), 'string'],
+        ];
     }
 }

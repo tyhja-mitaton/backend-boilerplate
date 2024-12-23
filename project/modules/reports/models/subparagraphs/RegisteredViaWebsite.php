@@ -18,7 +18,7 @@ class RegisteredViaWebsite extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'Количество зарегистрированных участников через сайт';
     }
@@ -28,7 +28,7 @@ class RegisteredViaWebsite extends AbstractSubParagraph
      */
     public function getValueAttribute($startDateTime, $endDateTime, $value = null): array|int|null
     {
-        $model = $this->findReportContent(self::getAttribute(), $startDateTime, $endDateTime);
+        $model = $this->findReportContent($startDateTime, $endDateTime);
         return $model?->value;
     }
 
@@ -61,7 +61,7 @@ class RegisteredViaWebsite extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): \yii\widgets\ActiveField
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): \yii\widgets\ActiveField
     {
         return $form->field($report, self::getAttribute())->checkbox();
     }
@@ -72,5 +72,16 @@ class RegisteredViaWebsite extends AbstractSubParagraph
     public static function getAttribute(): string
     {
         return 'registered_via_website';
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'boolean'],
+            [self::getAttribute(), 'default', 'value' => false]
+        ];
     }
 }

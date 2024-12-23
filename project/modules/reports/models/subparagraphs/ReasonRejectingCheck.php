@@ -2,6 +2,7 @@
 
 namespace app\modules\reports\models\subparagraphs;
 
+use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\receipts\models\Receipt;
 use app\modules\reports\models\ReportForm;
 use app\modules\reports\models\ReportsTemplate;
@@ -18,7 +19,7 @@ class ReasonRejectingCheck extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'ПРИЧИНЫ ОТКЛОНЕНИЯ ЧЕКОВ';
     }
@@ -78,9 +79,32 @@ class ReasonRejectingCheck extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): mixed
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed
     {
         return $form->field($report, self::getAttribute())
-            ->checkboxList($report->getRejectsList(), ['multiple' => true]);
+            ->checkboxList(self::getRejectsList(), ['multiple' => true]);
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'default', 'value' => []],
+            [self::getAttribute(), 'each', 'rule' => ['in', 'range' => self::getRejectsList()]],
+        ];
+    }
+
+    /**
+     * @return string[]
+     */
+    public static function getRejectsList(): array
+    {
+        $rejectList = Receipt::find()->select(['reject_reason'])
+            ->andWhere(['status' => Receipt::STATUS_REJECTED])
+            ->groupBy('reject_reason')->asArray()->all();
+
+        return ArrayHelper::map($rejectList, 'reject_reason', 'reject_reason');
     }
 }

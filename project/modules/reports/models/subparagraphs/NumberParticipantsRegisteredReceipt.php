@@ -19,7 +19,7 @@ class NumberParticipantsRegisteredReceipt extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'КОЛИЧЕСТВО УЧАСТНИКОВ, ЗАРЕГИСТРИРОВАВШИХ N ЧЕКОВ';
     }
@@ -91,9 +91,24 @@ class NumberParticipantsRegisteredReceipt extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): mixed
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed
     {
         return $form->field($report, self::getAttribute())->textInput(['placeholder' => '>3,<=10,5'])
             ->hint('Введите числа, разделенные запятыми, с опциональными операторами >, <, >=, <= перед числами (например, 1,>3,<=10,5)');
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'string'],
+            [
+                self::getAttribute(),
+                'match', 'pattern' => '/^(>=|<=|>|<)?\d+(,(>=|<=|>|<)?\d+)*$/',
+                'message' => 'Введите числа, разделенные запятыми, с опциональными операторами >, <, >=, <= перед числами (например, >3,<=10,5)'
+            ]
+        ];
     }
 }

@@ -122,7 +122,8 @@ class ReportsTemplateController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
-        $reportForm = new ReportForm($model->content);
+        $reportForm = new ReportForm();
+        $reportForm->setArrayAttributes($model->content);
 
         $post = Yii::$app->request->post();
         if ($model->load($post) && $reportForm->load($post) && $model->validate() && $reportForm->validate()) {

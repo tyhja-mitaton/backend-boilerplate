@@ -16,7 +16,7 @@ class ParticipantsByRegion extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'КОЛИЧЕСТВО УЧАСТНИКОВ ПО РЕГИОНАМ';
     }
@@ -48,7 +48,7 @@ class ParticipantsByRegion extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): \yii\widgets\ActiveField
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): \yii\widgets\ActiveField
     {
         return $form->field($report, self::getAttribute())->checkbox();
     }
@@ -57,5 +57,16 @@ class ParticipantsByRegion extends AbstractSubParagraph
     public static function getAttribute(): string
     {
         return 'participants_by_region';
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'default', 'value' => false],
+            [self::getAttribute(), 'boolean'],
+        ];
     }
 }

@@ -16,7 +16,7 @@ class SplitGeoTop10 extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'Cплит по гео (топ 10) (чеки)';
     }
@@ -93,7 +93,7 @@ class SplitGeoTop10 extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): mixed
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed
     {
         return $form->field($report, self::getAttribute())->checkbox();
     }
@@ -108,5 +108,16 @@ class SplitGeoTop10 extends AbstractSubParagraph
             ->limit(10)
             ->asArray()
             ->all();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'boolean'],
+            [self::getAttribute(), 'default', 'value' => false]
+        ];
     }
 }

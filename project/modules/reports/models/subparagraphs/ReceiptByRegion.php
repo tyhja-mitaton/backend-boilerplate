@@ -17,7 +17,7 @@ class ReceiptByRegion extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'КОЛИЧЕСТВО ЧЕКОВ ПО РЕГИОНАМ';
     }
@@ -57,8 +57,19 @@ class ReceiptByRegion extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): \yii\widgets\ActiveField
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): \yii\widgets\ActiveField
     {
         return $form->field($report, self::getAttribute())->checkbox();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'boolean'],
+            [self::getAttribute(), 'default', 'value' => false]
+        ];
     }
 }

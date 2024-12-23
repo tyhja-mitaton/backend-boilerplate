@@ -18,7 +18,7 @@ class TotalUniqueParticipants extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getLabelAttribute(): string|null
+    public static function getLabelAttribute(): string|null
     {
         return 'Количество уникальных участников';
     }
@@ -36,7 +36,7 @@ class TotalUniqueParticipants extends AbstractSubParagraph
      */
     public function getValueAttribute($startDateTime, $endDateTime, $value = null): array|int|null
     {
-        $model = $this->findReportContent(self::getAttribute(), $startDateTime, $endDateTime);
+        $model = $this->findReportContent($startDateTime, $endDateTime);
         return $model?->value;
     }
 
@@ -60,7 +60,7 @@ class TotalUniqueParticipants extends AbstractSubParagraph
     /**
      * @inheritDoc
      */
-    public function getFieldForm(ActiveForm $form, ReportForm $report): \yii\widgets\ActiveField
+    public static function getFieldForm(ActiveForm $form, ReportForm $report): \yii\widgets\ActiveField
     {
         return $form->field($report, self::getAttribute())->checkbox();
     }
@@ -71,5 +71,16 @@ class TotalUniqueParticipants extends AbstractSubParagraph
     public static function getAttribute(): string
     {
         return 'total_unique_participants';
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public static function getValidationRules(): array
+    {
+        return [
+            [self::getAttribute(), 'boolean'],
+            [self::getAttribute(), 'default', 'value' => false]
+        ];
     }
 }

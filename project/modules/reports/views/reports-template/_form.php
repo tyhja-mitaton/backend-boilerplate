@@ -2,6 +2,8 @@
 
 use app\modules\prizes\models\Prize;
 use app\modules\receipts\models\ReceiptPattern;
+use app\modules\reports\models\ReportsTemplate;
+use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
 use yii\helpers\Html;
 use yii\bootstrap4\ActiveForm;
 
@@ -21,43 +23,57 @@ use yii\bootstrap4\ActiveForm;
     <?= $form->field($model, 'auto_updated')->checkbox()->hint('Автоматически обновлять данные отчета после завершения дня') ?>
 
     <h3>УЧАСТНИКИ</h3>
-    <?= $form->field($reportForm, 'total_unique_participants_1_receipt')->checkbox() ?>
-    <?= $form->field($reportForm, 'total_unique_participants')->checkbox() ?>
-    <?= $form->field($reportForm, 'participants_by_region')->checkbox() ?>
-    <?= $form->field($reportForm, 'receipt_by_region')->checkbox() ?>
-    <?= $form->field($reportForm, 'registered_via_bot')->checkbox() ?>
-    <?= $form->field($reportForm, 'registered_via_website')->checkbox() ?>
-    <?= $form->field($reportForm, 'number_participants_registered_receipt')->textInput(['placeholder' => '>3,<=10,5'])
-        ->hint('Введите числа, разделенные запятыми, с опциональными операторами >, <, >=, <= перед числами (например, 1,>3,<=10,5)') ?>
-
+    <?php
+        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
+            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_PARTICIPANTS) {
+                echo $subparagraph::getFieldForm($form, $reportForm);
+            }
+        }
+    ?>
     <h3>ЧЕКИ И ПРОДУКТЫ</h3>
-    <?= $form->field($reportForm, 'total_receipts')->checkbox() ?>
-    <?= $form->field($reportForm, 'total_receipts_approved')->checkbox() ?>
-    <?= $form->field($reportForm, 'total_receipts_rejected')->checkbox() ?>
-    <?= $form->field($reportForm, 'number_products_in_receipts')->textInput(['placeholder' => '1,3,6'])
-        ->hint('Введите числа, разделенные запятыми (например, 1,3,6)') ?>
-    <?= $form->field($reportForm, 'reason_rejecting_check')->checkboxList(
-        $reportForm->getRejectsList(),//TODO заменить на константы из модели Receipt
-        ['multiple' => true]
-    ) ?>
-    <?= $form->field($reportForm, 'split_by_products')->checkboxList(
-        ReceiptPattern::GROUP_MAP,
-        ['multiple' => true]
-    ) ?>
+    <?php
+        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
+            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_RECEIPTS_PRODUCTS) {
+                echo $subparagraph::getFieldForm($form, $reportForm);
+            }
+        }
+    ?>
 
     <h3>ТЕСТ-ИГРА</h3>
-    <?= $form->field($reportForm, 'total_played_game')->checkbox() ?>
-    <?= $form->field($reportForm, 'total_answered_correctly')->checkbox() ?>
+    <?php
+        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
+            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_TEST_GAME) {
+                echo $subparagraph::getFieldForm($form, $reportForm);
+            }
+        }
+    ?>
 
 
     <h3>ПРИЗЫ</h3>
-    <?= $form->field($reportForm, 'prizes_given_award')->checkboxList(
-        Prize::TYPE_MAP,
-        ['multiple' => true]
-    ) ?>
+    <?php
+        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
+            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_PRIZES) {
+                echo $subparagraph::getFieldForm($form, $reportForm);
+            }
+        }
+    ?>
 
     <h3>ГЕО</h3>
-    <?= $form->field($reportForm, 'split_geo_top_10')->checkbox() ?>
+    <?php
+        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
+            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_GEO) {
+                echo $subparagraph::getFieldForm($form, $reportForm);
+            }
+        }
+    ?>
+
+    <?php
+        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
+            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === null) {
+                echo $subparagraph::getFieldForm($form, $reportForm);
+            }
+        }
+    ?>
 
 
     <div class="periods-section">

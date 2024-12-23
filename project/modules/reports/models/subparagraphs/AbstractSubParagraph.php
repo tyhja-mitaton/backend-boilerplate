@@ -24,7 +24,6 @@ abstract class AbstractSubParagraph
 
     public const TYPE_GROUP_REPORT_TEST_GAME = 'game';
 
-
     public const TYPE_GROUP_FORM_PARTICIPANTS = 'participants';
 
     public const TYPE_GROUP_FORM_RECEIPTS_PRODUCTS = 'receipts_products';
@@ -45,11 +44,35 @@ abstract class AbstractSubParagraph
     /** @var bool Перезаписывать данные в отчете  */
     public bool $rewrite = false;
 
+    /** @var array  */
+    public static array $NAME_REPORT_GROUPS = [
+        self::TYPE_GROUP_REPORT_RECEIPTS => 'ЧЕКИ',
+        self::TYPE_GROUP_REPORT_TEST_GAME => 'ИГРА',
+        self::TYPE_GROUP_REPORT_PARTICIPANTS => 'УЧАСТНИКИ',
+    ];
+
+    /**
+     * @return string|null
+     */
+    public function getTypeReport(): ?string
+    {
+        return static::$GROUP_ATTRIBUTE_IN_REPORT;
+    }
 
     /** Получить заголовок для отчета
      * @return string|null
      */
-    abstract public function getLabelAttribute(): string|null;
+    abstract public static function getLabelAttribute(): string|null;
+
+    /** Получить атрибут
+     * @return string
+     */
+    abstract public static function getAttribute(): string;
+
+    /** Получить правила валидации для формы
+     * @return array
+     */
+    abstract public static function getValidationRules(): array;
 
     /** Получить заголовок для подпункта
      * @param string $subAttribute
@@ -57,10 +80,7 @@ abstract class AbstractSubParagraph
      */
     abstract public function getLabelSubAttribute(string $subAttribute): string|null;
 
-    /** Получить атрибут
-     * @return string
-     */
-    abstract public static function getAttribute(): string;
+
 
     /** Получить рассчитанное значение для отчета
      * @param $value
@@ -89,7 +109,7 @@ abstract class AbstractSubParagraph
      * @param ReportForm $report
      * @return ActiveField|mixed
      */
-    abstract public function getFieldForm(ActiveForm $form, ReportForm $report): mixed;
+    abstract public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed;
 
     /**
      * @param string $startDateTime
@@ -101,7 +121,7 @@ abstract class AbstractSubParagraph
     {
         /** @var  $content ReportContent|null */
         $content = ReportContent::find()
-            ->andWhere(['attribute' => self::getAttribute(), 'start' => $startDateTime, 'end' => $endDateTime])
+            ->andWhere(['attribute' => static::getAttribute(), 'start' => $startDateTime, 'end' => $endDateTime])
             ->andWhere(['sub_attribute' => $subAttribute])->limit(1)->one();
 
         return $content;
@@ -169,7 +189,7 @@ abstract class AbstractSubParagraph
     protected function createReportContent(string $startDateTime, string $endDateTime, string $subAttribute = null): ReportContent
     {
         return new ReportContent([
-            'attribute' => self::getAttribute(),
+            'attribute' => static::getAttribute(),
             'start' => $startDateTime,
             'end' => $endDateTime,
             'sub_attribute' => $subAttribute,
@@ -215,7 +235,7 @@ abstract class AbstractSubParagraph
             } else {
                 $subAttribute = $ids;
             }
-            if (!in_array(self::getAttribute(), ['participants_by_region', 'receipt_by_region'])) {
+            if (!in_array(static::getAttribute(), ['participants_by_region', 'receipt_by_region'])) {
                 throw new ServerErrorHttpException('Unknown attribute: ' . self::getAttribute());
             }
             $model = $this->findReportContent($startDateTime, $endDateTime, $subAttribute);
@@ -267,12 +287,12 @@ abstract class AbstractSubParagraph
             } else {
                 $subAttribute = $ids;
             }
-            if (!in_array(self::getAttribute(), ['participants_by_region', 'receipt_by_region'])) {
+            if (!in_array(static::getAttribute(), ['participants_by_region', 'receipt_by_region'])) {
                 throw new ServerErrorHttpException('Unknown attribute: ' . self::getAttribute());
             }
             $model = $this->getReportContent($startDateTime, $endDateTime, $subAttribute);
             if ($model) {
-                if (self::getAttribute() == 'participants_by_region') {
+                if (static::getAttribute() == 'participants_by_region') {
                     $query = Profile::find()
                         ->andWhere(['between', 'created_at', $startDateTime, $endDateTime])
                         ->andWhere(['in', 'receipt_region', $ids]);
