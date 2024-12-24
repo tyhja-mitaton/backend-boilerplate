@@ -165,19 +165,17 @@ class ReportService extends Model
                     $model->updateValueAttribute($date . ' 00:00:00', $date . ' 23:59:59', $value);
                 }
                 foreach ($periods as $period) {
-                    if ($this->isDateComeOrPassed($period['start'])) {
-                        $dates = $this->getDatesInRange(new DateTime($period['start']), new DateTime($period['end']), true);
-                        foreach ($dates as $date) {
-                            if ($this->isExcludeDate($date)) {
-                                continue;
-                            }
-                            $this->setExcludeDate($date);
-                            $this->setStartTotal($date);
-                            $this->setEndTotal($date);
-                            $model->updateValueAttribute($date . ' 00:00:00', $date . ' 23:59:59', $value);
+                    $dates = $this->getDatesInRange(new DateTime($period['start']), new DateTime($period['end']));
+                    foreach ($dates as $date) {
+                        if ($this->isExcludeDate($date)) {
+                            continue;
                         }
-                        $model->updateValueAttribute($period['start'] . ' 00:00:00', $period['end'] . ' 23:59:59', $value);
+                        $this->setExcludeDate($date);
+                        $this->setStartTotal($date);
+                        $this->setEndTotal($date);
+                        $model->updateValueAttribute($date . ' 00:00:00', $date . ' 23:59:59', $value);
                     }
+                    $model->updateValueAttribute($period['start'] . ' 00:00:00', $period['end'] . ' 23:59:59', $value);
                 }
                 if (strtotime($this->startTotal) < strtotime($this->endTotal)) {
                     if (empty($periods) || count($periods)  > 1) {
