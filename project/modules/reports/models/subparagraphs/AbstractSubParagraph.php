@@ -8,7 +8,6 @@ use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use app\modules\reports\models\ReportContent;
 use app\modules\reports\models\ReportForm;
-use app\modules\reports\models\ReportsTemplate;
 use DateTime;
 use yii\helpers\VarDumper;
 use yii\web\ServerErrorHttpException;
@@ -19,36 +18,38 @@ abstract class AbstractSubParagraph
 {
 
     public const TYPE_GROUP_REPORT_PARTICIPANTS = 'participants';
-
     public const TYPE_GROUP_REPORT_RECEIPTS = 'receipts';
-
     public const TYPE_GROUP_REPORT_TEST_GAME = 'game';
 
     public const TYPE_GROUP_FORM_PARTICIPANTS = 'participants';
-
     public const TYPE_GROUP_FORM_RECEIPTS_PRODUCTS = 'receipts_products';
-
     public const TYPE_GROUP_FORM_TEST_GAME = 'test_game';
-
     public const TYPE_GROUP_FORM_PRIZES = 'prizes';
-
     public const TYPE_GROUP_FORM_GEO = 'geo';
 
 
     /** @var null|string Группа в которую входит в отчете  */
-    public static ?string $GROUP_ATTRIBUTE_IN_REPORT = null;
+    public static ?string $groupAttributeInReport = null;
 
     /** @var null|string Группа в которую входит в форме  */
-    public static ?string $GROUP_ATTRIBUTE_IN_FORM = null;
+    public static ?string $groupAttributeInForm = null;
 
-    /** @var bool Перезаписывать данные в отчете  */
+    /** @var bool Перезаписывать ли данные пройденных дней при обновлении данных  */
     public bool $rewrite = false;
 
     /** @var array  */
-    public static array $NAME_REPORT_GROUPS = [
+    public static array $nameReportGroups = [
         self::TYPE_GROUP_REPORT_RECEIPTS => 'ЧЕКИ',
         self::TYPE_GROUP_REPORT_TEST_GAME => 'ИГРА',
         self::TYPE_GROUP_REPORT_PARTICIPANTS => 'УЧАСТНИКИ',
+    ];
+
+    public static array $nameFormGroups = [
+        self::TYPE_GROUP_FORM_PARTICIPANTS => 'УЧАСТНИКИ',
+        self::TYPE_GROUP_FORM_RECEIPTS_PRODUCTS => 'ЧЕКИ И ПРОДУКТЫ',
+        self::TYPE_GROUP_FORM_TEST_GAME => 'ТЕСТ-ИГРА',
+        self::TYPE_GROUP_FORM_PRIZES => 'ПРИЗЫ',
+        self::TYPE_GROUP_FORM_GEO => 'ГЕО'
     ];
 
     /**
@@ -56,7 +57,7 @@ abstract class AbstractSubParagraph
      */
     public function getTypeReport(): ?string
     {
-        return static::$GROUP_ATTRIBUTE_IN_REPORT;
+        return static::$groupAttributeInReport;
     }
 
     /** Получить заголовок для отчета

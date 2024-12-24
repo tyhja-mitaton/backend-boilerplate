@@ -4,16 +4,14 @@ namespace app\modules\reports\models\subparagraphs;
 
 use app\modules\receipts\models\Receipt;
 use app\modules\reports\models\ReportForm;
-use app\modules\reports\models\ReportsTemplate;
-use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
 use yii\widgets\ActiveForm;
 
 class TotalReceipts extends AbstractSubParagraph
 {
 
-    public static ?string $GROUP_ATTRIBUTE_IN_REPORT = self::TYPE_GROUP_REPORT_RECEIPTS;
+    public static ?string $groupAttributeInReport = self::TYPE_GROUP_REPORT_RECEIPTS;
 
-    public static ?string $GROUP_ATTRIBUTE_IN_FORM = self::TYPE_GROUP_FORM_RECEIPTS_PRODUCTS;
+    public static ?string $groupAttributeInForm = self::TYPE_GROUP_FORM_RECEIPTS_PRODUCTS;
 
     /**
      * @inheritDoc

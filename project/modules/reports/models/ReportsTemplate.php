@@ -20,8 +20,6 @@ use app\modules\reports\models\subparagraphs\TotalReceiptsApproved;
 use app\modules\reports\models\subparagraphs\TotalReceiptsRejected;
 use app\modules\reports\models\subparagraphs\TotalUniqueParticipants;
 use app\modules\reports\models\subparagraphs\TotalUniqueParticipantsOneReceipt;
-use Gelf\Transport\TransportInterface;
-use InvalidArgumentException;
 use yii\di\Instance;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Json;
@@ -283,13 +281,15 @@ class ReportsTemplate extends \yii\db\ActiveRecord
 
     /**
      * @param $attribute
+     * @param bool $rewrite Перезаписывать ли значение пройденных дней
      * @return AbstractSubParagraph|null
      * @throws \yii\base\InvalidConfigException
      */
-    public static function getInstanceByAttribute($attribute): mixed
+    public static function getInstanceByAttribute($attribute, bool $rewrite): mixed
     {
         foreach (self::SUBPARAGRAPHS as $subparagraph) { /** @var AbstractSubParagraph $subparagraph */
             $object = Instance::ensure($subparagraph, AbstractSubParagraph::class);
+            $object->rewrite = $rewrite;
             if ($subparagraph::getAttribute() === $attribute) {
                 return $object;
             }

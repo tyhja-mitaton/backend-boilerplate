@@ -22,54 +22,22 @@ use yii\bootstrap4\ActiveForm;
     <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'auto_updated')->checkbox()->hint('Автоматически обновлять данные отчета после завершения дня') ?>
 
-    <h3>УЧАСТНИКИ</h3>
     <?php
-        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
-            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_PARTICIPANTS) {
-                echo $subparagraph::getFieldForm($form, $reportForm);
+        foreach (AbstractSubParagraph::$nameFormGroups as $group => $nameGroup) {
+            $fields = '';
+            foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
+                if ($subparagraph::$groupAttributeInForm === $group) {
+                    $fields .= $subparagraph::getFieldForm($form, $reportForm);
+                }
+            }
+            if (!empty($fields)) {
+                echo '<h3>' . $nameGroup . '</h3>';
+                echo $fields;
             }
         }
-    ?>
-    <h3>ЧЕКИ И ПРОДУКТЫ</h3>
-    <?php
-        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
-            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_RECEIPTS_PRODUCTS) {
-                echo $subparagraph::getFieldForm($form, $reportForm);
-            }
-        }
-    ?>
 
-    <h3>ТЕСТ-ИГРА</h3>
-    <?php
         foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
-            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_TEST_GAME) {
-                echo $subparagraph::getFieldForm($form, $reportForm);
-            }
-        }
-    ?>
-
-
-    <h3>ПРИЗЫ</h3>
-    <?php
-        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
-            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_PRIZES) {
-                echo $subparagraph::getFieldForm($form, $reportForm);
-            }
-        }
-    ?>
-
-    <h3>ГЕО</h3>
-    <?php
-        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
-            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === AbstractSubParagraph::TYPE_GROUP_FORM_GEO) {
-                echo $subparagraph::getFieldForm($form, $reportForm);
-            }
-        }
-    ?>
-
-    <?php
-        foreach (ReportsTemplate::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
-            if ($subparagraph::$GROUP_ATTRIBUTE_IN_FORM === null) {
+            if ($subparagraph::$groupAttributeInForm === null) {
                 echo $subparagraph::getFieldForm($form, $reportForm);
             }
         }

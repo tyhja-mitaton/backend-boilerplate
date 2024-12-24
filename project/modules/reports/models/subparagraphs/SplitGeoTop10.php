@@ -4,14 +4,12 @@ namespace app\modules\reports\models\subparagraphs;
 
 use app\modules\receipts\models\Receipt;
 use app\modules\reports\models\ReportForm;
-use app\modules\reports\models\ReportsTemplate;
-use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
 use yii\widgets\ActiveForm;
 
 class SplitGeoTop10 extends AbstractSubParagraph
 {
 
-    public static ?string $GROUP_ATTRIBUTE_IN_FORM = self::TYPE_GROUP_FORM_GEO;
+    public static ?string $groupAttributeInForm = self::TYPE_GROUP_FORM_GEO;
 
     /**
      * @inheritDoc

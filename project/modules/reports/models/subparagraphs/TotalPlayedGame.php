@@ -4,16 +4,14 @@ namespace app\modules\reports\models\subparagraphs;
 
 use app\modules\game\models\Game;
 use app\modules\reports\models\ReportForm;
-use app\modules\reports\models\ReportsTemplate;
-use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
 use yii\widgets\ActiveForm;
 
 class TotalPlayedGame extends AbstractSubParagraph
 {
 
-    public static ?string $GROUP_ATTRIBUTE_IN_FORM = self::TYPE_GROUP_FORM_TEST_GAME;
+    public static ?string $groupAttributeInForm = self::TYPE_GROUP_FORM_TEST_GAME;
 
-    public static ?string $GROUP_ATTRIBUTE_IN_REPORT = self::TYPE_GROUP_REPORT_TEST_GAME;
+    public static ?string $groupAttributeInReport = self::TYPE_GROUP_REPORT_TEST_GAME;
 
     /**
      * @inheritDoc

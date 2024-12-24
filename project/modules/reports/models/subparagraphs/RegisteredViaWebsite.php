@@ -4,16 +4,14 @@ namespace app\modules\reports\models\subparagraphs;
 
 use app\modules\profiles\models\Profile;
 use app\modules\reports\models\ReportForm;
-use app\modules\reports\models\ReportsTemplate;
-use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
 use yii\widgets\ActiveForm;
 
 class RegisteredViaWebsite extends AbstractSubParagraph
 {
 
-    public static ?string $GROUP_ATTRIBUTE_IN_REPORT = self::TYPE_GROUP_REPORT_PARTICIPANTS;
+    public static ?string $groupAttributeInReport = self::TYPE_GROUP_REPORT_PARTICIPANTS;
 
-    public static ?string $GROUP_ATTRIBUTE_IN_FORM = self::TYPE_GROUP_FORM_PARTICIPANTS;
+    public static ?string $groupAttributeInForm = self::TYPE_GROUP_FORM_PARTICIPANTS;
 
     /**
      * @inheritDoc

@@ -6,14 +6,13 @@ use app\modules\receipts\models\Receipt;
 use app\modules\receipts\models\ReceiptPattern;
 use app\modules\receipts\models\ReceiptProduct;
 use app\modules\reports\models\ReportForm;
-use app\modules\reports\models\ReportsTemplate;
 use yii\web\ServerErrorHttpException;
 use yii\widgets\ActiveForm;
 
 class SplitByProducts extends AbstractSubParagraph
 {
 
-    public static ?string $GROUP_ATTRIBUTE_IN_FORM = self::TYPE_GROUP_FORM_RECEIPTS_PRODUCTS;
+    public static ?string $groupAttributeInForm = self::TYPE_GROUP_FORM_RECEIPTS_PRODUCTS;
 
     const SUB_TYPES = [
         'receipts' => 'Чеки',

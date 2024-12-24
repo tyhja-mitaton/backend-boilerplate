@@ -4,8 +4,6 @@ namespace app\modules\reports\models\subparagraphs;
 
 use app\modules\prizes\models\Prize;
 use app\modules\reports\models\ReportForm;
-use app\modules\reports\models\ReportsTemplate;
-use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
 use yii\widgets\ActiveForm;
 
 class PrizesGivenAward extends AbstractSubParagraph

@@ -12,6 +12,7 @@ use DatePeriod;
 use DateTime;
 use InvalidArgumentException;
 use Yii;
+use yii\base\InvalidConfigException;
 use yii\base\Model;
 use yii\helpers\ArrayHelper;
 use yii\helpers\VarDumper;
@@ -38,6 +39,8 @@ class ReportService extends Model
     private string|null $startTotal = null;
     private string|null $endTotal = null;
     private array $excludeDates = [];
+
+    private array $models = [];
 
     /**
      * @param $templateReportId
@@ -149,13 +152,10 @@ class ReportService extends Model
                 $dates = $this->getDatesInRange(new DateTime($startPeriod), new DateTime($endPeriod), true);
             }
             foreach ($template->content as $attribute => $value) {
-                if ($attribute === 'periods') {
+                if (($model = $this->getModelAttribute($attribute)) === null) {
                     continue;
                 }
-                $model = ReportsTemplate::getInstanceByAttribute($attribute);
-                if ($model === null) {
-                    continue;
-                }
+
                 $this->startTotal = null;
                 $this->endTotal = null;
                 $this->excludeDates = [];
@@ -260,6 +260,7 @@ class ReportService extends Model
      * @return array
      * @throws ServerErrorHttpException
      * @throws \DateMalformedStringException
+     * @throws InvalidConfigException
      */
     private function getArrayContent(ReportsTemplate $template): array
     {
@@ -273,11 +274,7 @@ class ReportService extends Model
 
         $content = [];
         foreach ($template->content as $attribute => $value) {
-            if ($attribute === 'periods') {
-                continue;
-            }
-            $model = ReportsTemplate::getInstanceByAttribute($attribute);
-            if ($model === null) {
+            if (($model = $this->getModelAttribute($attribute)) === null) {
                 continue;
             }
             $this->startTotal = null;
@@ -326,6 +323,7 @@ class ReportService extends Model
      * @throws ServerErrorHttpException
      * @throws \DateMalformedPeriodStringException
      * @throws \DateMalformedStringException
+     * @throws InvalidConfigException
      */
     public function getArrayRows($templateID): array
     {
@@ -337,8 +335,7 @@ class ReportService extends Model
         $property = [];
         $groupsSubAttribute = [];
         foreach ($data as $attribute => $item) {
-            $model = ReportsTemplate::getInstanceByAttribute($attribute);
-            if ($model === null) {
+            if (($model = $this->getModelAttribute($attribute)) === null) {
                 continue;
             }
             if ($model->getTypeReport() !== null) {
@@ -369,12 +366,9 @@ class ReportService extends Model
         }
 
         foreach ($groupsByAttribute as $group => $attributes) {
-            $rows[] = $this->getEmptyRowGroup(AbstractSubParagraph::$NAME_REPORT_GROUPS[$group], $columns);
+            $rows[] = $this->getEmptyRowGroup(AbstractSubParagraph::$nameReportGroups[$group], $columns);
             foreach ($attributes as $attribute) {
-                $model = ReportsTemplate::getInstanceByAttribute($attribute);
-                if ($model === null) {
-                    continue;
-                }
+                $model = $this->getModelAttribute($attribute);
                 if (isset($groupsSubAttribute[$attribute])) {
                     $valueSubAttribute = $groupsSubAttribute[$attribute];
                     unset($groupsSubAttribute[$attribute]);
@@ -394,10 +388,7 @@ class ReportService extends Model
 
         foreach ($groupsSubAttribute as $key => $value) {
             if (is_array($value)) {
-                $model = ReportsTemplate::getInstanceByAttribute($key);
-                if ($model === null) {
-                    continue;
-                }
+                $model = $this->getModelAttribute($key);
                 $rows[] = $this->getEmptyRowGroup($model::getLabelAttribute(), $columns);
                 foreach ($value as $subAttribute) {
                     $rows[] = $property[$subAttribute];
@@ -408,6 +399,25 @@ class ReportService extends Model
         }
 
         return $rows;
+    }
+
+    /**
+     * @param string $attribute
+     * @return AbstractSubParagraph|null
+     * @throws \yii\base\InvalidConfigException
+     */
+    private function getModelAttribute(string $attribute): mixed
+    {
+        if (isset($this->models[$attribute])) {
+            return $this->models[$attribute];
+        }
+
+        $model = ReportsTemplate::getInstanceByAttribute($attribute, $this->rewrite);
+        if ($model === null) {
+            return null;
+        }
+        $this->models[$attribute] = $model;
+        return $model;
     }
 
 
