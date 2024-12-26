@@ -115,3 +115,15 @@ a.desc:after {
 .grid-view {
     overflow: auto;
 }
+
+.report-period {
+    background-color: #fafaca;
+    font-weight: bold;
+    text-align: center;
+}
+
+.report-total {
+    background-color: #d9edf7;
+    font-weight: bold;
+    text-align: center;
+}

@@ -1,6 +1,6 @@
 <?php
 
-use app\components\Migration;;
+use app\components\Migration;
 
 /**
  * Handles adding columns to table `{{%reports_template}}`.

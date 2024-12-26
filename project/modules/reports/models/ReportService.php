@@ -238,14 +238,16 @@ class ReportService extends Model
             }
             $columns[] = [
                 'label' => !empty($period['name']) ? $period['name'] : $period['start'] . ' - ' . $period['end'],
-                'value' => $period['start'] . ':' . $period['end']
+                'value' => $period['start'] . ':' . $period['end'],
+                'contentOptions' => ['class' => 'report-period']
             ];
         }
         if (strtotime($this->startTotal) < strtotime($this->endTotal)) {
             if (empty($periods) || count($periods)  > 1) {
                 $columns[] = [
                     'label' => 'ИТОГО',
-                    'value' => $this->startTotal . ':' . $this->endTotal
+                    'value' => $this->startTotal . ':' . $this->endTotal,
+                    'contentOptions' => ['class' => 'report-total']
                 ];
             }
         }
