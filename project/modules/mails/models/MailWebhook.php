@@ -4,7 +4,10 @@ namespace app\modules\mails\models;
 
 use app\components\ActiveRecord;
 use app\components\interfaces\YesOrNoInterface;
+use Yii;
 use yii\behaviors\TimestampBehavior;
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\Request;
 
 /**
  * @property int $id
@@ -16,6 +19,35 @@ use yii\behaviors\TimestampBehavior;
  */
 class MailWebhook extends ActiveRecord implements YesOrNoInterface
 {
+    private static array $headers = [
+        'X-API-KEY' => '',
+        'Content-Type' => 'application/json'
+    ];
+    private static string $body = <<<STRING
+{
+  "url": "{STR_REPLACE}",
+  "status": "active",
+  "event_format": "json_post",
+  "delivery_info": 0,
+  "single_event": 0,
+  "max_parallel": 10,
+  "events": {
+    "spam_block": [
+      "*"
+    ],
+    "email_status": [
+      "delivered",
+      "opened",
+      "clicked",
+      "unsubscribed",
+      "soft_bounced",
+      "hard_bounced",
+      "spam"
+    ]
+  }
+}
+STRING;
+
     public function behaviors(): array
     {
         return [
@@ -71,6 +103,24 @@ class MailWebhook extends ActiveRecord implements YesOrNoInterface
                 "updatable" => false
             ],
         ];
+    }
+
+    public static function createNew($projectKey, $url): void
+    {
+        self::$headers['X-API-KEY'] = $projectKey;
+        self::$body = str_replace('{STR_REPLACE}', $url, self::$body);
+        try {
+            $client = new Client();
+            $request = new Request('POST', Yii::$app->params['uniSender']['webhook'], self::$headers, self::$body);
+            $res = $client->sendAsync($request)->wait();
+            $webHook = new self();
+            $webHook->project_key = $projectKey;
+            $webHook->url = $url;
+            $webHook->user_id = Yii::$app->user->id;
+            $webHook->save();
+        } catch (\Exception $exception) {
+            Yii::error($exception);
+        }
     }
 
 }

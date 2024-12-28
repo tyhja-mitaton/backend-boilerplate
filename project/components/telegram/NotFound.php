@@ -1,0 +1,31 @@
+<?php
+
+namespace app\components\telegram;
+
+use Longman\TelegramBot\Entities\ServerResponse;
+
+class NotFound extends Command
+{
+    protected string $text = 'Кажется мне пора сделать паузу — не могу разобрать этот набор символов.   
+Пожалуйста, воспользуйтесь кнопками для навигации внизу.';
+    protected array $buttons = [
+        [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
+    ];
+
+    public function execute(...$params)
+    {
+        return $this->send();
+    }
+
+    private function send(): bool|string|ServerResponse
+    {
+        $this->chatId = $this->telegram->profile->telegram_id;
+        if (!$this->chatId) {
+            return false;
+        }
+        $telegramResponse = $this->sendMessage();
+        $this->telegram->saveRequest('not_found', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+
+        return $telegramResponse;
+    }
+}

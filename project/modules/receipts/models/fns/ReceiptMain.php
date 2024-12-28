@@ -330,7 +330,7 @@ abstract class ReceiptMain extends Receipt
         return null;
     }
 
-    public function findCity($content, $forceSaveEmpty = false)
+    public function findCity($content)
     {
         // Ищем адрес в чеке
         if (@strlen($content['metadata']['address']) > 0) {
@@ -341,7 +341,6 @@ abstract class ReceiptMain extends Receipt
             $address = @trim($content['retailPlaceAddress']);
         }
 
-        $city = '';
         $dadataData = [];
 
         // Если нашли адрес
@@ -353,10 +352,11 @@ abstract class ReceiptMain extends Receipt
                 $address = trim(str_replace($postalCode . ',', '', $address));
             }
             // Если не удалось - пытаемся получить данные по адресу
-            if (!isset($dadataData[0]['data']['city_with_type'])) {
-                $dadataData = Yii::$app->dadata->client->suggest('address', $address);
+            if (empty($this->getDadataCity($dadataData))) {
+                $dadataData = $this->findCityByAddress($address);
             }
-        } else {
+        }
+        if (empty($this->getDadataCity($dadataData))) {
             // Если не нашли адрес - пытаемся получить данные по IP
             if (isset(Yii::$app->request->userIP)) {
                 $dadataData = Yii::$app->dadata->client->iplocate(Yii::$app->request->userIP);
@@ -365,14 +365,7 @@ abstract class ReceiptMain extends Receipt
             }
         }
 
-        // Если удалось получить данные, достаём сведения о городе
-        if (isset($dadataData[0]['data']['city_with_type'])) {
-            $city = $dadataData[0]['data']['city_with_type'];
-        }
-
-        if (!$forceSaveEmpty && !empty($this->city) && empty($city)) {
-            return;
-        }
+        $city = $this->getDadataCity($dadataData);
 
         // Если не удалось определить город, сохраняем "НЕ ОПРЕДЕЛЁН", в качестве флага для модератора
         if (empty($city)) {
@@ -382,5 +375,34 @@ abstract class ReceiptMain extends Receipt
         $this->updateAttributes([
             'city' => $city,
         ]);
+    }
+
+    private function findCityByAddress($address)
+    {
+        $dadataData = Yii::$app->dadata->client->suggest('address', $address);
+        if (!isset($dadataData[0]['data']['city_with_type'])) {
+            $address = explode(',', $address);
+            if (count($address) > 2) {
+                array_pop($address);
+                $address = implode(',', $address);
+                return $this->findCityByAddress($address);
+            }
+        }
+        return $dadataData;
+    }
+
+    private function getDadataCity($dadataData)
+    {
+        // Если удалось получить данные, достаём сведения о городе
+        if (isset($dadataData[0]['data']['city_with_type'])) {
+            return $dadataData[0]['data']['city_with_type'];
+        } elseif (isset($dadataData['data']['city_with_type'])) {
+            return $dadataData['data']['city_with_type'];
+        } elseif (isset($dadataData[0]['data']['settlement_with_type'])) {
+            return $dadataData[0]['data']['settlement_with_type'];
+        } elseif (isset($dadataData['data']['settlement_with_type'])) {
+            return $dadataData['data']['settlement_with_type'];
+        }
+        return null;
     }
 }

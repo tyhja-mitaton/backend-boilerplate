@@ -1,8 +1,8 @@
 <?php
 namespace app\components\graylog;
 
+use app\modules\profiles\models\Profile;
 use Exception;
-use Psr\Log\LogLevel;
 use Yii;
 use yii\helpers\ArrayHelper;
 use yii\helpers\VarDumper;
@@ -19,9 +19,9 @@ class GraylogTarget extends Target
     public $additionalFields = [];
 
     /**
-     * @var boolean whether to add authenticated user username to additional fields
+     * @var boolean whether to add authenticated user|profile ID
      */
-    public $addUsername = false;
+    public $addIdentityID = true;
 
     /**
      * @var boolean whether to log context/ Add
@@ -36,11 +36,14 @@ class GraylogTarget extends Target
     /** @var array  */
     public $transport = [];
 
+    /** @var string  */
+    public $authType = 'Bearer';
+
 
     /**
      * @inheritdoc
      */
-    public function collect($messages, $final)
+    public function collect($messages, $final): void
     {
         $this->messages = array_merge($this->messages, static::filterMessages($messages, $this->getLevels(), $this->categories, $this->except));
         $count = count($this->messages);
@@ -57,18 +60,29 @@ class GraylogTarget extends Target
         }
     }
 
-    public function export()
+    /**
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    public function export(): void
     {
         foreach ($this->messages as $message) {
             list($text, $level, $category, $timestamp) = $message;
             $targetMessage = new GraylogMessage([
-                'level' => $this->mapLogLevel($level),
-                'category' => $category,
+                'level' => GrayLogger::getNameByYiiLevelInt($level),
+                'level_name' => $this->mapLogCustomLevel($level, $category),
                 'timestamp' => $timestamp]);
+
+            if (is_array($text) && isset($text['additional']['replace_category'])) {
+                $targetMessage->category = $text['additional']['replace_category'];
+                unset($text['additional']['replace_category']);
+            } else {
+                $targetMessage->category = $category;
+            }
 
             if (is_string($text)) {
                 $targetMessage->setShortMessage($text);
-            } elseif ($text instanceof Exception) {
+            } elseif ($text instanceof \Throwable) {
                 $this->fillMessageWithExceptionData($targetMessage, $text);
             } else {
                 $this->fillMessageWithArrayData($targetMessage, $text);
@@ -77,8 +91,8 @@ class GraylogTarget extends Target
             if (isset($message[4]) && is_array($message[4])) {
                 $this->fillMessageWithStackTrace($targetMessage, $message[4]);
             }
-            if (($this->addUsername) && (Yii::$app->has('user')) && ($user = Yii::$app->get('user')) && ($identity = $user->getIdentity(false))) {
-                $targetMessage->setAdditional('username', $identity->username);
+            if ($this->addIdentityID) {
+                $this->addUserProfileID($targetMessage);
             }
             if ($this->additionalFields && is_array($this->additionalFields)) {
                 $this->fillMessageWithAdditionalFields($targetMessage, $this->additionalFields);
@@ -94,28 +108,24 @@ class GraylogTarget extends Target
 
     /**
      * @param $yiiLevel
-     * @return mixed
+     * @param $category
+     * @return string
      * @throws Exception
      */
-    private function mapLogLevel($yiiLevel)
+    private function mapLogCustomLevel($yiiLevel, $category): string
     {
-        return ArrayHelper::getValue([
-            Logger::LEVEL_TRACE => LogLevel::DEBUG,
-            Logger::LEVEL_PROFILE => LogLevel::DEBUG,
-            Logger::LEVEL_PROFILE_BEGIN => LogLevel::DEBUG,
-            Logger::LEVEL_PROFILE_END => LogLevel::DEBUG,
-            Logger::LEVEL_INFO => LogLevel::INFO,
-            Logger::LEVEL_WARNING => LogLevel::WARNING,
-            Logger::LEVEL_ERROR => LogLevel::ERROR,
-        ], $yiiLevel, LogLevel::INFO);
+        if ($category === 'api' || $category === 'action') {
+            return $category;
+        }
+        return GrayLogger::getNameByYiiLevelInt($yiiLevel);
     }
 
     /**
      * @param GraylogMessage $message
-     * @param Exception $exception
+     * @param \Throwable $exception
      * @return void
      */
-    private function fillMessageWithExceptionData(GraylogMessage $message, Exception $exception): void
+    private function fillMessageWithExceptionData(GraylogMessage $message, \Throwable $exception): void
     {
         $message->setShortMessage('Exception ' . get_class($exception) . ': ' . $exception->getMessage());
         $message->setFullMessage((string)$exception);
@@ -219,6 +229,69 @@ class GraylogTarget extends Target
             'transport' => $this->transport,
             'message' => $message->toArray(),
         ]));
+    }
+
+    /**
+     * @param GraylogMessage $targetMessage
+     * @return void
+     * @throws \yii\base\InvalidConfigException
+     */
+    private function addUserProfileID(GraylogMessage $targetMessage): void
+    {
+        $token = $this->getAuthToken();
+        if ((Yii::$app->has('user')) && ($user = Yii::$app->get('user')) && ($identity = $user->getIdentity(false))) {
+            $this->setIdentityId($targetMessage, $identity);
+        } elseif (!empty($token)) {
+            $profile = Profile::findIdentityByAccessToken($token);
+            if ($profile) {
+                $this->setIdentityId($targetMessage, $profile);
+            }
+        }
+        $this->setAuthToken($targetMessage, $token);
+    }
+
+    /**
+     * @param GraylogMessage $targetMessage
+     * @param \yii\web\IdentityInterface $identity
+     * @return void
+     */
+    private function setIdentityId(GraylogMessage $targetMessage, \yii\web\IdentityInterface $identity): void
+    {
+        if ($identity instanceof Profile) {
+            $targetMessage->setAdditional('profile', $identity->id);
+        } else {
+            $targetMessage->setAdditional('user', $identity->id);
+        }
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getAuthToken(): string|null
+    {
+        $authToken = Yii::$app->request->headers->get('Authorization');
+        $token = null;
+        if (!empty($authToken)) {
+            $token = match ($this->authType) {
+                'Bearer' => substr($authToken, 7),
+                'Basic' => substr($authToken, 6),
+                default => $authToken,
+            };
+        }
+        return $token;
+    }
+
+    /**
+     * @param GraylogMessage $targetMessage
+     * @param string|null $token
+     * @return void
+     */
+    private function setAuthToken(GraylogMessage $targetMessage, ?string $token): void
+    {
+        if (!empty($token)) {
+            $targetMessage->setAdditional('auth_type', $this->authType);
+            $targetMessage->setAdditional('auth_token', $token);
+        }
     }
 
 }

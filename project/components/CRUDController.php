@@ -288,7 +288,7 @@ class CRUDController extends Controller
      * @return ActiveRecord the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel(int $id, string $model): ActiveRecord
+    public function findModel(int $id, string $model): ActiveRecord
     {
         /* @var $model ActiveRecord */
         if (($model = $model::findOne(['id' => $id])) !== null) {

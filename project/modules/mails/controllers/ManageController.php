@@ -10,8 +10,6 @@ use app\modules\mails\models\MailIndex;
 use app\modules\mails\models\MailUpdate;
 use app\modules\mails\models\MailWebhook;
 use app\modules\mails\models\SenderForm;
-use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\Request;
 use Yii;
 use yii\web\UploadedFile;
 
@@ -63,44 +61,7 @@ class ManageController extends CRUDController
             $url = Yii::$app->urlManager->createAbsoluteUrl('mails/unisender/webhook');
             $webHook = MailWebhook::find()->where(['project_key' => $model->project_key, 'url' => $url])->one();
             if (!$webHook) {
-                try {
-                    $client = new Client();
-                    $headers = [
-                        'X-API-KEY' => $model->project_key,
-                        'Content-Type' => 'application/json'
-                    ];
-                    $body = '{
-  "url": "' . $url . '",
-  "status": "active",
-  "event_format": "json_post",
-  "delivery_info": 0,
-  "single_event": 0,
-  "max_parallel": 10,
-  "events": {
-    "spam_block": [
-      "*"
-    ],
-    "email_status": [
-      "delivered",
-      "opened",
-      "clicked",
-      "unsubscribed",
-      "soft_bounced",
-      "hard_bounced",
-      "spam"
-    ]
-  }
-}';
-                    $request = new Request('POST', 'https://go2.unisender.ru/ru/transactional/api/v1/webhook/set.json', $headers, $body);
-                    $res = $client->sendAsync($request)->wait();
-                    $webHook = new MailWebhook();
-                    $webHook->project_key = $model->project_key;
-                    $webHook->url = $url;
-                    $webHook->user_id = Yii::$app->user->id;
-                    $webHook->save();
-                } catch (\Exception $exception) {
-                    Yii::error($exception);
-                }
+                MailWebhook::createNew($model->project_key, $url);
             }
             $attachments = [];
             $params = [];

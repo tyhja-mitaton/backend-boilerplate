@@ -187,6 +187,11 @@
                                             "type": "string",
                                             "example": "yes"
                                         },
+                                        "agree_subscribe": {
+                                            "title": "Согласие на получение рассылки рекламного характера",
+                                            "type": "string",
+                                            "example": "yes"
+                                        },
                                         "email_confirm": {
                                             "title": "Email подтвержден",
                                             "type": "string",
@@ -347,6 +352,11 @@
                                     },
                                     "agree_other": {
                                         "title": "Подтверждение, что есть 18 лет",
+                                        "type": "string",
+                                        "example": "yes"
+                                    },
+                                    "agree_subscribe": {
+                                        "title": "Я даю согласие на получение рассылки рекламного характера",
                                         "type": "string",
                                         "example": "yes"
                                     }

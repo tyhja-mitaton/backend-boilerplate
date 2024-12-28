@@ -2,12 +2,13 @@
 
 namespace app\modules\profiles\models;
 
-use app\commands\RbacController;
 use app\components\ActiveRecord;
+use app\components\graylog\GrayLogger;
 use app\components\interfaces\GenderInterface;
 use app\components\interfaces\LangInterface;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
+use app\components\telegram\SendMessage;
 use app\components\traits\FirstOrCreate;
 use app\components\helpers\Password;
 use app\components\UniSender;
@@ -57,6 +58,7 @@ use yii\web\IdentityInterface;
  * @property string $agree_rules [varchar(3)]
  * @property string $agree_pd [varchar(3)]
  * @property string $agree_other [varchar(3)]
+ * @property string $agree_subscribe [varchar(3)]
  * @property string $reg_bot [varchar(3)]
  * @property int $telegram_id [bigint(20)]
  * @property int $x5id [bigint(20)]
@@ -284,6 +286,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             "agree_rules" => 'Согласие с правилами',
             "agree_pd" => 'Согласие на получение рекламной рассылки',
             "agree_other" => 'Мне исполнилось 18-лет',
+            "agree_subscribe" => "Согласие на получение рассылки рекламного характера",
             "reg_bot" => 'Пришел с бота',
             "lang" => 'Язык',
             "telegram_id" => 'Телеграм ID',
@@ -386,6 +389,11 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
                 "type" => "string",
             ],
             "agree_pd" => [
+                "type" => "array",
+                "format" => "select",
+                "items" => self::YESORNO_MAP,
+            ],
+            "agree_subscribe" => [
                 "type" => "array",
                 "format" => "select",
                 "items" => self::YESORNO_MAP,
@@ -635,12 +643,12 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     /**
      * @throws \yii\db\Exception
      */
-    public function sendTelegramMessage($type, $text = '', $body = []): ServerResponse|bool
+    public function sendTelegramMessage($class, $text = '', $body = []): ServerResponse|bool
     {
         if ($this->telegram_id) {
             $telegram = new Telegram();
             $telegram->profile = $this;
-            return $telegram->sendMessage($type, $text, $body);
+            return (new $class($telegram))->execute();
         }
         return false;
     }
@@ -695,5 +703,22 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
         $datetime2 = new DateTime();
         $diff = $datetime1->diff($datetime2);
         return $diff->y;
+    }
+
+    /**
+     * @param string $message
+     * @param Profile $profile
+     * @param string $category
+     * @param array $params
+     * @return void
+     */
+    public static function sendLog(string $message, Profile $profile, string $category, array $params = []): void
+    {
+        GrayLogger::action(
+            $message,
+            '',
+            ArrayHelper::merge(['profile' => $profile->id], $params),
+            $category
+        );
     }
 }
