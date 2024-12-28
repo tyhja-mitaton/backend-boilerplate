@@ -2,6 +2,26 @@
 
 namespace app\modules\reports\models;
 
+use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
+use app\modules\reports\models\subparagraphs\NumberParticipantsRegisteredReceipt;
+use app\modules\reports\models\subparagraphs\NumberProductsInReceipts;
+use app\modules\reports\models\subparagraphs\ParticipantsByRegion;
+use app\modules\reports\models\subparagraphs\PrizesGivenAward;
+use app\modules\reports\models\subparagraphs\ReasonRejectingCheck;
+use app\modules\reports\models\subparagraphs\ReceiptByRegion;
+use app\modules\reports\models\subparagraphs\RegisteredViaBot;
+use app\modules\reports\models\subparagraphs\RegisteredViaWebsite;
+use app\modules\reports\models\subparagraphs\SplitByProducts;
+use app\modules\reports\models\subparagraphs\SplitGeoTop10;
+use app\modules\reports\models\subparagraphs\TotalAnsweredCorrectly;
+use app\modules\reports\models\subparagraphs\TotalPlayedGame;
+use app\modules\reports\models\subparagraphs\TotalReceipts;
+use app\modules\reports\models\subparagraphs\TotalReceiptsApproved;
+use app\modules\reports\models\subparagraphs\TotalReceiptsRejected;
+use app\modules\reports\models\subparagraphs\TotalUniqueParticipants;
+use app\modules\reports\models\subparagraphs\TotalUniqueParticipantsOneReceipt;
+use yii\di\Instance;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Json;
 
 /**
@@ -37,6 +57,28 @@ class ReportsTemplate extends \yii\db\ActiveRecord
     const STATUS_ERROR = 'error';
 
     /** @var string[]  */
+    const SUBPARAGRAPHS = [
+        ParticipantsByRegion::class,
+        ReceiptByRegion::class,
+        TotalUniqueParticipantsOneReceipt::class,
+        TotalUniqueParticipants::class,
+        RegisteredViaWebsite::class,
+        RegisteredViaBot::class,
+        TotalReceipts::class,
+        TotalReceiptsApproved::class,
+        TotalReceiptsRejected::class,
+        TotalPlayedGame::class,
+        TotalAnsweredCorrectly::class,
+        PrizesGivenAward::class,
+        SplitByProducts::class,
+        SplitGeoTop10::class,
+        NumberProductsInReceipts::class,
+        NumberParticipantsRegisteredReceipt::class,
+        ReasonRejectingCheck::class
+    ];
+
+
+    /** @var string[]  */
     public static array $STATUS_MAP = [
         self::STATUS_WAITING => 'Ожидает обработки',
         self::STATUS_PROCESSING => 'Обрабатывается',
@@ -52,7 +94,6 @@ class ReportsTemplate extends \yii\db\ActiveRecord
         self::STATUS_COMPLETED => 'Отчёт обработан. Необходимо обновить страницу.',
         self::STATUS_ERROR => 'Произошла ошибка при обработке отчёта.'
     ];
-
 
     /**
      * {@inheritdoc}
@@ -236,6 +277,63 @@ class ReportsTemplate extends \yii\db\ActiveRecord
     public function getOutdatedFiles(): array
     {
         return $this->getReportsFiles()->andWhere(['<', 'created_at', $this->generated_at])->all();
+    }
+
+    /**
+     * @param $attribute
+     * @param bool $rewrite Перезаписывать ли значение пройденных дней
+     * @return AbstractSubParagraph|null
+     * @throws \yii\base\InvalidConfigException
+     */
+    public static function getInstanceByAttribute($attribute, bool $rewrite): mixed
+    {
+        foreach (self::SUBPARAGRAPHS as $subparagraph) { /** @var AbstractSubParagraph $subparagraph */
+            $object = Instance::ensure($subparagraph, AbstractSubParagraph::class);
+            $object->rewrite = $rewrite;
+            if ($subparagraph::getAttribute() === $attribute) {
+                return $object;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return array
+     * @throws \yii\base\InvalidConfigException
+     */
+    public static function getArrayAttributes(): array
+    {
+        $attributes = [];
+        foreach (self::SUBPARAGRAPHS as $subparagraph) { /** @var AbstractSubParagraph $subparagraph */
+            $attributes[$subparagraph::getAttribute()] = null;
+        }
+        return $attributes;
+    }
+
+    /**
+     * @return array
+     * @throws \yii\base\InvalidConfigException
+     */
+    public static function getArrayLabels(): array
+    {
+        $labels = [];
+        foreach (self::SUBPARAGRAPHS as $subparagraph) {/** @var AbstractSubParagraph $subparagraph */
+            $labels[$subparagraph::getAttribute()] = $subparagraph::getLabelAttribute();
+        }
+        return $labels;
+    }
+
+    /**
+     * @return array
+     */
+    public static function getArrayValidationRules(): array
+    {
+        $rules = [];
+        foreach (self::SUBPARAGRAPHS as $subparagraph) { /** @var AbstractSubParagraph $subparagraph */
+            $rules = ArrayHelper::merge($rules, $subparagraph::getValidationRules());
+        }
+        return $rules;
+
     }
 
     /**

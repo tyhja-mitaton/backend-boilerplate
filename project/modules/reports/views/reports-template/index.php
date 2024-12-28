@@ -38,6 +38,9 @@ $this->params['breadcrumbs'][] = $this->title;
                             [
                                 'attribute' => 'generated_at',
                                 'value' => function (ReportsTemplate $model) {
+                                    if (empty($model->generated_at)) {
+                                        return null;
+                                    }
                                     $format = Yii::$app->params['date-time-format-view'];
                                     return date($format, strtotime($model->generated_at));
                                 }
