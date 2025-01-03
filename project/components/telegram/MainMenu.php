@@ -17,12 +17,15 @@ class MainMenu extends Command
 Если что-то идет не по плану, обратитесь в техническую поддержку.';
     protected array $buttons = [
         [['text' => 'Частые вопросы', 'callback_data' => 'faq_welcome']],
+        [['text' => 'За покупками в АШАН', 'url' => '{{frontendUrl}}']],
+        [['text' => 'За покупками в КУПЕР АШАН', 'url' => '{{auchanKuperUrl}}']],
         [['text' => 'Зарегистрировать чек', 'web_app' => ['url' => '{{miniAppUrl}}']]],
+        [['text' => 'Пройти тест', 'callback_data' => 'my_test']],
         [['text' => 'Правила акции', 'url' => '{{docsLinkRules}}']],
-        [['text' => 'Призы', 'callback_data' => 'my_prizes']],
+        //[['text' => 'Призы', 'callback_data' => 'my_prizes']],
         [['text' => 'Мои чеки', 'callback_data' => 'my_receipts']],
+        [['text' => 'Мои петкоины', 'callback_data' => 'my_petcoins']],
         [['text' => 'Обратиться в техническую поддержку', 'callback_data' => 'feedback_welcome']],
-        [['text' => 'Перейти в личный кабинет на сайте', 'url' => '{{frontendUrl}}']],
     ];
     private $frontendUrl;
     private array $templates;
@@ -32,6 +35,7 @@ class MainMenu extends Command
         $this->frontendUrl = Param::findOne(['param' => 'frontendUrl']);
         $this->templates = [
             'docsLinkRules' => Url::to(['/docs/rules_magnit.pdf'], 'https'),
+            'auchanKuperUrl' => 'https://kuper.ru/',
         ];
         parent::__construct($telegram);
     }

@@ -10,7 +10,7 @@ class FeedbackWelcome extends Command
 Напишите здесь вопрос, и мы тут же начнем с ним работать.    
 Если вы попали сюда случайно, можно вернуться на шаг назад или выйти в главное меню.';
     protected array $buttons = [
-        [['text' => 'Вернуться в меню', 'callback_data' => 'agree_rules_welcome'], ['text' => 'Назад', 'callback_data' => 'main_menu']],
+        [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu'], ['text' => 'Назад', 'callback_data' => 'main_menu']],
     ];
 
     public function execute(...$params)

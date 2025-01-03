@@ -5,22 +5,25 @@ namespace app\components\telegram;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\params\models\Param;
 use app\modules\prizes\models\Prize;
+use app\modules\prizes\models\PrizeAuchan;
 use app\modules\receipts\models\Receipt;
 use Longman\TelegramBot\Entities\ServerResponse;
 use yii\db\Exception;
+use yii\helpers\Url;
 
 class SendPrizes extends Command
 {
     use UtilsTrait;
-    protected string $text = 'Поздравляем, Вы стали обладателем {{typePrize}} приза 
-{{prizeName}} 
-В течение ближайших дней с Вами свяжутся Организаторы Акции для уточнения деталей получения приза.';
+    protected string $text = 'Для получения приза свяжитесь, пожалуйста, с организатором акции по акционной почте auchan@tma-draft.com';
     protected array $buttons = [
         [['text' => 'Перейти в личный кабинет на сайте', 'callback_data' => 'callback_data', 'url' => '{{frontendUrl}}']],
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
     ];
     private $frontendUrl;
     private array $templates = [];
+    const IMAGE_PRIZE_WEEK_PHOTO = '/images/prize_week_photo.jpg';
+    const IMAGE_PRIZE_WEEK_MOVIE = '/images/prize_week_movie.jpg';
+    const IMAGE_PRIZE_MAIN = '/images/prize_main.jpg';
 
     public function __construct(Telegram $telegram)
     {
@@ -51,8 +54,8 @@ class SendPrizes extends Command
             $currentPrizes = 0;
             foreach ($prizes as $prize) {  /** @var Prize $prize */
                 $currentPrizes++;
-                $this->templates['typePrize'] = Prize::CATEGORY_MAP_TELEGRAM_BOT[$prize->category];
-                $this->templates['prizeName'] = Prize::TYPE_MAP_TELEGRAM_BOT[$prize->type];
+                //$this->templates['typePrize'] = Prize::CATEGORY_MAP_TELEGRAM_BOT[$prize->category];
+                //$this->templates['prizeName'] = Prize::TYPE_MAP_TELEGRAM_BOT[$prize->type];
                 $this->buttons = [];
                 if ($currentPrizes !== $countPrizes) {
                     $this->buttons = ['buttons' => []];
@@ -60,7 +63,13 @@ class SendPrizes extends Command
                 $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
                 $this->text = $body['text'];
                 $this->buttons = $body['buttons'];
-                $return = $this->sendMessage();
+                //$return = $this->sendMessage();
+                $prizePhoto = match ($prize->type) {
+                    PrizeAuchan::PRIZE_PHOTO => self::IMAGE_PRIZE_WEEK_PHOTO,
+                    PrizeAuchan::PRIZE_MOVIE => self::IMAGE_PRIZE_WEEK_MOVIE,
+                    PrizeAuchan::PRIZE_100K => self::IMAGE_PRIZE_MAIN,
+                };
+                $return = $this->sendPhoto(Url::to([$prizePhoto, 't' => time()], 'https'));
                 $this->telegram->saveRequest('my_prizes', $body, $return);
             }
             return $return;

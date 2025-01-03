@@ -1,0 +1,30 @@
+<?php
+
+namespace app\components\telegram;
+
+use Longman\TelegramBot\Entities\ServerResponse;
+
+class ReceiptFdBad extends Command
+{
+    protected string $text = 'К сожалению, не удалось распознать номер чека. Пожалуйста, проверьте формат (1-10 цифр), правильность написания и введите ещё раз или нажмите кнопку, если хотите вернуться к меню.';
+    protected array $buttons = [
+        [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
+    ];
+
+    public function execute(...$params)
+    {
+        return $this->send();
+    }
+
+    private function send(): bool|string|ServerResponse
+    {
+        $this->chatId = $this->telegram->profile->telegram_id;
+        if (!$this->chatId) {
+            return false;
+        }
+        $telegramResponse = $this->sendMessage();
+        $this->telegram->saveRequest('receipt_fd_bad', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+
+        return $telegramResponse;
+    }
+}

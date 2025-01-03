@@ -15,6 +15,7 @@ class ReceiptFinish extends Command
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
         [['text' => 'Загрузить ещё один чек', 'web_app' => ['url' => '{{miniAppUrl}}']]],
     ];
+    private array $templates = [];
 
     public function execute(...$params)
     {

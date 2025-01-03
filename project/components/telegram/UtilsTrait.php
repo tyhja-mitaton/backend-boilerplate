@@ -72,7 +72,7 @@ trait UtilsTrait
 
         foreach ($this->templates as $template => $value) {
             if (stripos($text, '{{'. $template .'}}') !== false) {
-                if (empty($value)) {
+                if (empty($value) && $value !== 0) {
                     return false;
                 }
                 $text = str_replace('{{'. $template .'}}', $value, $text);

@@ -3,9 +3,12 @@
 namespace app\components\telegram;
 
 use Longman\TelegramBot\Entities\ServerResponse;
+use yii\helpers\Url;
 
 class ReceiptRejected extends Command
 {
+    const IMAGE_PATH = '/images/declined.png';
+
     protected string $text = 'Упс, чек отклонен. 
 Попробуйте проверить чек на соответствие требованиям.   
 
@@ -27,7 +30,7 @@ class ReceiptRejected extends Command
         if (!$this->chatId) {
             return false;
         }
-        $telegramResponse = $this->sendMessage();
+        $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
         $this->telegram->saveRequest('receipt_rejected', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;

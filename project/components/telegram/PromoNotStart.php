@@ -2,6 +2,7 @@
 
 namespace app\components\telegram;
 
+use app\modules\params\models\Param;
 use Longman\TelegramBot\Entities\ServerResponse;
 
 class PromoNotStart extends Command
@@ -9,8 +10,22 @@ class PromoNotStart extends Command
     protected string $text = 'Добрый день! 
 Добро пожаловать в наш чат-бот. 
 Акция ещё не началась.   
-Дата начала акции: 1 октября 2024 года.';
+Дата начала акции: {{promoStartDate}} года.';
     protected array $buttons = [];
+    private array $months = [
+        'January' => 'января',
+        'February' => 'февраля',
+        'March' => 'марта',
+        'April' => 'апреля',
+        'May' => 'мая',
+        'June' => 'июня',
+        'July' => 'июля',
+        'August' => 'августа',
+        'September' => 'сентября',
+        'October' => 'октября',
+        'November' => 'ноября',
+        'December' => 'декабря',
+    ]; //TODO: заменить на IntlDateFormatter, пересобрать контейнер
 
     public function execute(...$params)
     {
@@ -23,6 +38,12 @@ class PromoNotStart extends Command
         if (!$this->chatId) {
             return false;
         }
+        $paramPromoStartDateTime = Param::findOne(['param' => 'promoStartDateTime']);
+        $promo = str_replace('{{promoStartDate}}', date('j F Y', strtotime($paramPromoStartDateTime->value)), $this->text);
+        foreach ($this->months as $eng => $month) {
+            $promo = str_replace($eng, $month, $promo);
+        }
+        $this->text = $promo;
         $telegramResponse = $this->sendMessage();
         $this->telegram->saveRequest('promo_not_start', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 

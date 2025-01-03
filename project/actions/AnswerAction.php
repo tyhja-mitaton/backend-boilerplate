@@ -8,6 +8,7 @@ use app\modules\congratulations\models\Congratulation;
 use app\modules\feedbacks\models\Feedback;
 use Yii;
 use yii\base\Action;
+use yii\helpers\Inflector;
 
 class AnswerAction extends Action
 {
@@ -40,7 +41,8 @@ class AnswerAction extends Action
             $model->user_id = Yii::$app->user->id;
             $model->save();
             if ($this->notificationEnabled && $model->answer && $model->profile_id && $model->profile) {
-                $model->profile->sendTelegramMessage($this->messageType, 'Получен ответ от оператора: «' . $model->answer . '»');
+                $messageClass = Inflector::camelize($this->messageType);
+                $model->profile->sendTelegramMessage($messageClass, 'Получен ответ от оператора: «' . $model->answer . '»');
             }
         }
         return $this->controller->render('answer', [

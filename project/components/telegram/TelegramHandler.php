@@ -19,6 +19,7 @@ use app\modules\receipts\models\Receipt;
 use app\modules\receipts\models\ReceiptHistory;
 use app\modules\receipts\models\ReceiptProduct;
 use yii\base\Component;
+use yii\helpers\Inflector;
 use yii\helpers\Json;
 
 class TelegramHandler extends Component
@@ -78,16 +79,6 @@ class TelegramHandler extends Component
             $messageId = $data['callback_query']['message']['message_id'];
             $this->clearButtons($messageId, $messageChatId);
         }
-        $paramPromoStartDateTime = Param::findOne(['param' => 'promoStartDateTime']);
-        if ($paramPromoStartDateTime && time() < strtotime($paramPromoStartDateTime->value)) {
-            (new PromoNotStart($this->telegram))->execute();
-            return true;
-        }
-        $paramPromoFinishDateTime = Param::findOne(['param' => 'promoFinishDateTime']);
-        if ($paramPromoFinishDateTime && time() > strtotime($paramPromoFinishDateTime->value)) {
-            (new PromoFinish($this->telegram))->execute();
-            return true;
-        }
 
         $profile = Profile::findOne(['telegram_id' => $messageChatId]);
         $botMessageIN = BotTelegram::create($profile?->id, $messageText, $messageChatId, $messageId, 'in_text', 'in', $first_name, $username);
@@ -145,6 +136,16 @@ class TelegramHandler extends Component
         }
         \Yii::$app->user->identity = $profile;
         $this->telegram->profile = $profile;
+        $paramPromoStartDateTime = Param::findOne(['param' => 'promoStartDateTime']);
+        if ($paramPromoStartDateTime && time() < strtotime($paramPromoStartDateTime->value)) {
+            (new PromoNotStart($this->telegram))->execute();
+            return true;
+        }
+        $paramPromoFinishDateTime = Param::findOne(['param' => 'promoFinishDateTime']);
+        if ($paramPromoFinishDateTime && time() > strtotime($paramPromoFinishDateTime->value)) {
+            (new PromoFinish($this->telegram))->execute();
+            return true;
+        }
         //удаляем лишные кнопки с сообщений
         $this->removeRedundantButtons($profile);
         $botMessageIN->updateAttributes([
@@ -169,7 +170,8 @@ class TelegramHandler extends Component
 
         if (ArrayHelper::isIn($messageText, ['main_menu', '/start'])) {
             if (!$profile->isAgreeOtherAndRulesYes()) {
-                return (new AgreeOtherWelcome($this->telegram))->execute();
+                //return (new AgreeOtherWelcome($this->telegram))->execute();
+                return (new AgreeRulesWelcome($this->telegram))->execute();
             } else {
                 return (new MainMenu($this->telegram))->execute();
             }
@@ -203,7 +205,34 @@ class TelegramHandler extends Component
             return (new ReceiptPhotoWelcome($this->telegram))->execute();
         }
 
-        $textTypes = [
+        if($messageText === 'my_petcoins') {
+            return (new MyPetcoins($this->telegram))->execute();
+        }
+
+        if($messageText === 'my_test') {
+            return (new MyTest($this->telegram))->execute();
+        }
+
+        if(preg_match("/cat_test(\d+)_(\d+)/", $messageText, $matches)) {
+            return (new CatTest($this->telegram))->execute($matches[1], $matches[2]);
+        }
+        if(preg_match("/cat_test(\d+)/", $messageText, $matches)) {
+            return (new CatTest($this->telegram))->execute($matches[1]);
+        }
+        if(preg_match("/dog_test(\d+)/", $messageText, $matches)) {
+            return (new DogTest($this->telegram))->execute($matches[1]);
+        }
+        if(preg_match("/dog_test(\d+)_(\d+)/", $messageText, $matches)) {
+            return (new DogTest($this->telegram))->execute($matches[1], $matches[2]);
+        }
+        if(preg_match("/catdog_test(\d+)/", $messageText, $matches)) {
+            return (new CatdogTest($this->telegram))->execute($matches[1]);
+        }
+        if(preg_match("/catdog_test(\d+)_(\d+)/", $messageText, $matches)) {
+            return (new CatdogTest($this->telegram))->execute($matches[1], $matches[2]);
+        }
+
+        /*$textTypes = [
             //'receipt_requirement' => null,//???
             //'faq_welcome' => null,
             'req_receipt' => null,
@@ -216,7 +245,7 @@ class TelegramHandler extends Component
             if(!empty($returnData)) {
                 return $returnData;
             }
-        }
+        }*/
 
         $i = 1;
         foreach (FAQWelcome::$questions as $question) {
@@ -284,7 +313,7 @@ class TelegramHandler extends Component
             if ($posts['data'] === 'image') {
                 (new ReceiptPhotoWelcome($this->telegram))->execute();
             } elseif ($posts['data'] === 'manual') {
-                (new SendMessage($this->telegram))->execute('receipt_fn_welcome');
+                (new ReceiptFnWelcome($this->telegram))->execute();
             } elseif (strlen($posts['data']) > 60 && strlen($posts['data']) < 80) {
                 $qr = $posts['data'];
                 $receipt = Receipt::saveModel(true, $qr, $profile, Receipt::SOURCE_MANUAL);
@@ -316,7 +345,8 @@ class TelegramHandler extends Component
     {
         $messageType = $messageType ?? $textType;
         if ($messageText === $textType) {
-            return (new SendMessage($this->telegram))->execute($messageType);
+            $messageClass = Inflector::camelize($messageType);
+            return (new $messageClass($this->telegram))->execute();
         }
     }
 
@@ -327,7 +357,8 @@ class TelegramHandler extends Component
                 $messageText = false;
             }
             if ($messageText === false) {
-                return (new SendMessage($this->telegram))->execute("receipt_{$lastTypeKey}_bad");
+                $receiptFieldBad = Inflector::camelize("receipt_{$lastTypeKey}_bad");
+                return (new $receiptFieldBad($this->telegram))->execute();
             } else {
                 $profile->updateAttributes([
                     "receipt_{$lastTypeKey}" => $messageText,
@@ -345,7 +376,8 @@ class TelegramHandler extends Component
                     ]);
                     return (new ReceiptFinish($this->telegram))->execute();
                 }
-                return (new SendMessage($this->telegram))->execute($messageType);
+                $receiptFieldWelcome = Inflector::camelize($messageType);
+                return (new $receiptFieldWelcome($this->telegram))->execute();
             }
         }
         return false;

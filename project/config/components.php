@@ -53,5 +53,5 @@ return [
         'class' => app\components\Dadata::class,
         'token' => getenv('DADATA_TOKEN'),
     ],
-    'redis' => $redis,
+    //'redis' => $redis,
 ];

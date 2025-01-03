@@ -12,7 +12,6 @@ use app\components\telegram\AgreeOtherWelcome;
 use app\components\telegram\MaxReceiptsPerDay;
 use app\components\telegram\ReceiptFinish;
 use app\components\telegram\ReceiptPhotoBad;
-use app\components\telegram\SendMessage;
 use app\components\traits\FirstOrCreate;
 use app\components\UniSender;
 use app\extensions\dicr\fns\openapi\types\GetTicketResult;
@@ -730,7 +729,8 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         }
 
         if ($this->status == self::STATUS_APPROVED) {
-            PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
+            $this->profile->updateCounters(['petcoin_count' => 3]);
+            //PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
         }
     }
 

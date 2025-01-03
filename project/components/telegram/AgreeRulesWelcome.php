@@ -10,23 +10,29 @@ use yii\helpers\Url;
 class AgreeRulesWelcome extends Command
 {
     use UtilsTrait;
-    protected string $text = 'Для участия в акции нужно согласиться с <a href="{{docsLinkRules}}">правилами акции</a> и дать <a href="{{docsLinkUserAgreement}}">согласие на обработку персональных данных</a>.';
+    const RULES_FILE = '/docs/auchan-rules.pdf';
+    const IMAGE_PATH = '/images/message.jpg';
+    const IMAGE_PROMO_PATH = '/images/promo_items.jpg';
+    const IMAGE_PRIZES_PATH = '/images/prizes_ad.jpg';
+    const IMAGE_PETCOINS_PATH = '/images/earn_petcoins.jpg';
+
+    protected string $text = 'Для участия в акции нужно согласиться с <a href="{{docsLinkRules}}">правилами акции</a>.';
     protected array $buttons = [
-        [['text' => 'За покупками в Магнит', 'url' => 'https://magnit.ru/']],
         [['text' => 'Частые вопросы', 'callback_data' => 'faq_welcome']],
         [['text' => 'Правила акции', 'url' => '{{docsLinkRules}}']],
         [['text' => 'Согласен с правилами и обработкой перс. данных', 'callback_data' => 'agreement']],
         [['text' => 'Обратиться в техническую поддержку', 'callback_data' => 'feedback_welcome']],
-        [['text' => 'Перейти в личный кабинет на сайте', 'url' => '{{frontendUrl}}']],
+        //[['text' => 'Перейти в личный кабинет на сайте', 'url' => '{{frontendUrl}}']],
     ];
     private $frontendUrl;
     private array $templates = [];
+    private string $extraText = 'Добрый день!  До получения приза остался всего один шаг!   Покупайте товары-участники на любую сумму. Загружайте сюда чеки и воспользуйтесь шансом получить ценные призы!';
 
     public function __construct(Telegram $telegram)
     {
         $this->frontendUrl = Param::findOne(['param' => 'frontendUrl']);
         $this->templates = [
-            'docsLinkRules' => Url::to(['/docs/rules_magnit.pdf'], 'https'),
+            'docsLinkRules' => Url::to([self::RULES_FILE], 'https'),
             'docsLinkUserAgreement' => Url::to(['/docs/user-agreement_magnit.pdf'], 'https'),
         ];
         parent::__construct($telegram);
@@ -44,9 +50,15 @@ class AgreeRulesWelcome extends Command
             return false;
         }
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
+        $this->text = ''; $this->buttons = [];
+        $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
+        $this->text = $this->extraText;
+        $this->sendPhoto(Url::to([self::IMAGE_PROMO_PATH, 't' => time()], 'https'));
+        $this->text = '';
+        $this->sendPhoto(Url::to([self::IMAGE_PRIZES_PATH, 't' => time()], 'https'));
         $this->text = $body['text'];
         $this->buttons = $body['buttons'];
-        $telegramResponse = $this->sendMessage();
+        $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PETCOINS_PATH, 't' => time()], 'https'));
         $this->telegram->saveRequest('agree_rules_welcome', $body, $telegramResponse);
 
         return $telegramResponse;

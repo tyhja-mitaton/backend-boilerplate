@@ -306,7 +306,9 @@ abstract class ReceiptMain extends Receipt
             return false;
         }
         //если имеется хотябы один акиционный продукт (товар партнера) принимаем чек вне зависимости от суммы чека
-        if ($promotionalProductExists) {
+        //$promotionalProductExists
+        //имеется хотя бы 3 акционных продукта
+        if ($promotionalProductCount >= 3) {
             $this->changeStatus(self::STATUS_APPROVED, null);
             return true;
         } else {

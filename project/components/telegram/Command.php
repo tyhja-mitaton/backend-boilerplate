@@ -29,4 +29,17 @@ abstract class Command
             )),
         ]);
     }
+
+    protected function sendPhoto($url)
+    {
+        return $this->telegram->request('sendPhoto', [
+            'chat_id' => $this->chatId,
+            "caption" => $this->text,
+            'photo' => $url,
+            'parse_mode' => "html",
+            'reply_markup' => Json::encode(array(
+                'inline_keyboard' => $this->buttons
+            )),
+        ]);
+    }
 }

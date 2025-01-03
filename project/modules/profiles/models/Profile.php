@@ -8,7 +8,6 @@ use app\components\interfaces\GenderInterface;
 use app\components\interfaces\LangInterface;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
-use app\components\telegram\SendMessage;
 use app\components\traits\FirstOrCreate;
 use app\components\helpers\Password;
 use app\components\UniSender;
@@ -113,6 +112,9 @@ use yii\web\IdentityInterface;
  * @property string $soc_apple [varchar(255)]
  * @property string $finish [enum('yes', 'no')]
  * @property string $login [varchar(255)]
+ * @property int $petcoin_count
+ * @property int $correct_answers_count
+ * @property bool $is_test_passed
  *
  * @property-read int $age
  *

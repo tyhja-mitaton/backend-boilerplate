@@ -14,19 +14,22 @@ use yii\helpers\Json;
 /**
  * PrizeDistribution
  */
-class PrizeDistribution extends Prize
+class PrizeDistribution extends PrizeAuchan
 {
     public const MAX_DIGITAL_PRIZES = 13201;
-    public const MAX_DIGITAL_PRIZES_FOR_PROFILE = 3;
+    public const MAX_DIGITAL_PRIZES_FOR_PROFILE = 1;
 
     public const CODE_DIGITAL_PRIZE_1 = 'digital_prize_1';
     public const CODE_DIGITAL_PRIZE_2 = 'digital_prize_2';
     public const CODE_DIGITAL_PRIZE_3 = 'digital_prize_3';
+    public const CODE_PRIZE_AUCHAN_PHOTO = 'prize_auchan_photo';
+    public const CODE_PRIZE_AUCHAN_MOVIE= 'prize_auchan_movie';
+    public const CODE_PRIZE_AUCHAN_100K= 'prize_auchan_100k';
 
     public const CODE_DIGITAL_MAP = [
-        self::CODE_DIGITAL_PRIZE_1 => ['name' => 'Диджитал-подарок №1', 'amount' => 0],
-        self::CODE_DIGITAL_PRIZE_2 => ['name' => 'Диджитал-подарок №2', 'amount' => 0],
-        self::CODE_DIGITAL_PRIZE_3 => ['name' => 'Диджитал-подарок №3', 'amount' => 0],
+        self::CODE_PRIZE_AUCHAN_PHOTO => ['name' => 'Фотосессия для вас спитомцем', 'amount' => 5],
+        self::CODE_PRIZE_AUCHAN_MOVIE => ['name' => 'Мини-фильм о вашем питомце', 'amount' => 5],
+        self::CODE_PRIZE_AUCHAN_100K => ['name' => 'Главный приз 100 000р', 'amount' => 1],
     ];
 
     public const DIGITAL_PRIZE_LINKS = [
@@ -52,136 +55,70 @@ class PrizeDistribution extends Prize
     ];
 
     public const TYPE_PRIZES_MAP = [
-        self::CODE_CERTIFICATE_MAGNIT_1000 => self::TYPE_CERT_MAGNIT_1000,
-        self::CODE_CERTIFICATE_MAGNIT_2000 => self::TYPE_CERT_MAGNIT_2000,
-        self::CODE_CERTIFICATE_MVIDEO_3500 => self::TYPE_CERT_MVIDEO_3500,
-        self::CODE_CERTIFICATE_MVIDEO_15000 => self::TYPE_CERT_MVIDEO_15000,
-        self::CODE_CERTIFICATE_MVIDEO_250000 => self::TYPE_CERT_MVIDEO_250000,
-        self::CODE_SPECIAL_PRIZE => self::TYPE_SPECIAL_PRIZE,
+        self::CODE_PRIZE_AUCHAN_PHOTO => self::PRIZE_PHOTO,
+        self::CODE_PRIZE_AUCHAN_MOVIE => self::PRIZE_MOVIE,
+        self::CODE_PRIZE_AUCHAN_100K => self::PRIZE_100K,
     ];
 
     public const STAGES = [
         1 => [
-            'buy' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-10-06 23:59:59'],
-            'registration' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-10-13 23:59:59'],
-            'date' => '2024-10-16',
+            'buy' => ['start' => '2025-01-15 10:00:00', 'end' => '2025-01-24 23:59:59'],
+            'registration' => ['start' => '2025-01-15 10:00:00', 'end' => '2025-01-24 23:59:59'],
+            'date' => '2025-01-15',
             'prizes' => [
-                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-                self::CODE_SPECIAL_PRIZE => 1,
+                self::CODE_PRIZE_AUCHAN_PHOTO => 1,
+                self::CODE_PRIZE_AUCHAN_MOVIE => 1,
             ]
         ],
         2 => [
-            'buy' => ['start' => '2024-10-07 00:00:00', 'end' => '2024-10-13 23:59:59'],
-            'registration' => ['start' => '2024-10-07 00:00:00', 'end' => '2024-10-20 23:59:59'],
-            'date' => '2024-10-23',
+            'buy' => ['start' => '2025-01-25 00:00:00', 'end' => '2025-01-31 23:59:59'],
+            'registration' => ['start' => '2025-01-25 00:00:00', 'end' => '2025-01-31 23:59:59'],
+            'date' => '2025-01-25',
             'prizes' => [
-                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-                self::CODE_SPECIAL_PRIZE => 1,
+                self::CODE_PRIZE_AUCHAN_PHOTO => 1,
+                self::CODE_PRIZE_AUCHAN_MOVIE => 1,
             ]
         ],
         3 => [
-            'buy' => ['start' => '2024-10-14 00:00:00', 'end' => '2024-10-20 23:59:59'],
-            'registration' => ['start' => '2024-10-14 00:00:00', 'end' => '2024-10-27 23:59:59'],
-            'date' => '2024-10-30',
+            'buy' => ['start' => '2025-02-01 00:00:00', 'end' => '2025-02-07 23:59:59'],
+            'registration' => ['start' => '2025-02-01 00:00:00', 'end' => '2025-02-07 23:59:59'],
+            'date' => '2025-02-01',
             'prizes' => [
-                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-                self::CODE_SPECIAL_PRIZE => 1,
+                self::CODE_PRIZE_AUCHAN_PHOTO => 1,
+                self::CODE_PRIZE_AUCHAN_MOVIE => 1,
             ]
         ],
         4 => [
-            'buy' => ['start' => '2024-10-21 00:00:00', 'end' => '2024-10-27 23:59:59'],
-            'registration' => ['start' => '2024-10-21 00:00:00', 'end' => '2024-11-03 23:59:59'],
-            'date' => '2024-11-06',
+            'buy' => ['start' => '2025-02-08 00:00:00', 'end' => '2025-02-14 23:59:59'],
+            'registration' => ['start' => '2025-02-08 00:00:00', 'end' => '2025-02-14 23:59:59'],
+            'date' => '2025-02-08',
             'prizes' => [
-                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-                self::CODE_SPECIAL_PRIZE => 1,
+                self::CODE_PRIZE_AUCHAN_PHOTO => 1,
+                self::CODE_PRIZE_AUCHAN_MOVIE => 1,
             ]
         ],
         5 => [
-            'buy' => ['start' => '2024-10-28 00:00:00', 'end' => '2024-11-03 23:59:59'],
-            'registration' => ['start' => '2024-10-28 00:00:00', 'end' => '2024-11-10 23:59:59'],
-            'date' => '2024-11-13',
+            'buy' => ['start' => '2025-02-15 00:00:00', 'end' => '2025-02-21 23:59:59'],
+            'registration' => ['start' => '2025-02-15 00:00:00', 'end' => '2025-02-21 23:59:59'],
+            'date' => '2025-02-15',
             'prizes' => [
-                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-                self::CODE_SPECIAL_PRIZE => 1,
+                self::CODE_PRIZE_AUCHAN_PHOTO => 1,
+                self::CODE_PRIZE_AUCHAN_MOVIE => 1,
             ]
-        ],
-        6 => [
-            'buy' => ['start' => '2024-11-04 00:00:00', 'end' => '2024-11-10 23:59:59'],
-            'registration' => ['start' => '2024-11-04 00:00:00', 'end' => '2024-11-17 23:59:59'],
-            'date' => '2024-11-20',
-            'prizes' => [
-                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-                self::CODE_SPECIAL_PRIZE => 1,
-            ]
-        ],
-        7 => [
-            'buy' => ['start' => '2024-11-11 00:00:00', 'end' => '2024-11-17 23:59:59'],
-            'registration' => ['start' => '2024-11-11 00:00:00', 'end' => '2024-11-24 23:59:59'],
-            'date' => '2024-11-27',
-            'prizes' => [
-                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-                self::CODE_SPECIAL_PRIZE => 1,
-            ]
-        ],
-        8 => [
-            'buy' => ['start' => '2024-11-18 00:00:00', 'end' => '2024-11-24 23:59:59'],
-            'registration' => ['start' => '2024-11-18 00:00:00', 'end' => '2024-12-01 23:59:59'],
-            'date' => '2024-12-04',
-            'prizes' => [
-                self::CODE_CERTIFICATE_MAGNIT_1000 => 3,
-                self::CODE_CERTIFICATE_MAGNIT_2000 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_3500 => 3,
-                self::CODE_CERTIFICATE_MVIDEO_15000 => 1,
-                self::CODE_SPECIAL_PRIZE => 1,
-            ]
-        ],
-        9 => [
-            'buy' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-10-27 23:59:59'],
-            'registration' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-11-03 23:59:59'],
-            'date' => '2024-11-06',
-            'prizes' => [self::CODE_CERTIFICATE_MVIDEO_250000 => 1]
-        ],
-        10 => [
-            'buy' => ['start' => '2024-10-28 00:00:00', 'end' => '2024-11-24 23:59:59'],
-            'registration' => ['start' => '2024-10-28 00:00:00', 'end' => '2024-12-01 23:59:59'],
-            'date' => '2024-12-04',
-            'prizes' => [self::CODE_CERTIFICATE_MVIDEO_250000 => 1]
         ],
     ];
 
     public const CODE_MAIN_PRIZE = 'main_prize_500000';
-    public const MAIN_PRIZE = ['name' => 'Главный приз.', 'amount' => 500000];
+    public const MAIN_PRIZE = ['name' => 'Главный приз.', 'amount' => 100000];
     public const MAIN_STAGE = [
-        'buy' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-11-24 23:59:59'],
-        'registration' => ['start' => '2024-10-01 00:00:00', 'end' => '2024-12-01 23:59:59'],
-        'date' => '2024-12-05'
+        'buy' => ['start' => '2025-01-15 00:00:00', 'end' => '2025-02-28 23:59:59'],
+        'registration' => ['start' => '2025-01-15 00:00:00', 'end' => '2025-02-28 23:59:59'],
+        'date' => '2025-01-15'
     ];
 
     public const CODE_GAME_PRIZE = 'game_prize_20000';
     public const GAME_PRIZE = ['name' => 'Годовой запас «Delicados».', 'amount' => 20971.25];
-    public const LIMIT_DATE_CREATE_PROFILE = '2024-11-24 23:59:59';
+    public const LIMIT_DATE_CREATE_PROFILE = '2025-02-21 23:59:59';
 
     /**
      * 1 => "Delicados Чипсы кукурузные «начос» со вкусом сыра",
@@ -293,12 +230,9 @@ class PrizeDistribution extends Prize
                     continue;
                 }
                 $category = match ($prizeCode) {
-                    self::CODE_CERTIFICATE_MAGNIT_1000,
-                    self::CODE_CERTIFICATE_MAGNIT_2000,
-                    self::CODE_CERTIFICATE_MVIDEO_3500,
-                    self::CODE_CERTIFICATE_MVIDEO_15000 => self::CATEGORY_WEEK,
-                    self::CODE_CERTIFICATE_MVIDEO_250000 => self::CATEGORY_MONTH,
-                    self::CODE_SPECIAL_PRIZE => self::CATEGORY_SPEC,
+                    self::CODE_PRIZE_AUCHAN_PHOTO,
+                    self::CODE_PRIZE_AUCHAN_MOVIE => self::CATEGORY_WEEK,
+                    //self::CODE_SPECIAL_PRIZE => self::CATEGORY_SPEC,
                 };
 
                 $receiptsQuery = self::getReceiptsForMonthWeekRaffleQuery($currentStage, $category)
@@ -306,14 +240,14 @@ class PrizeDistribution extends Prize
                     ->distinct()
                     ->joinWith('products')
                     ->leftJoin('receipt_pattern', 'receipt_product.pattern_id = receipt_pattern.id');
-                if ($prizeCode === self::CODE_SPECIAL_PRIZE) {
+                /*if ($prizeCode === self::CODE_SPECIAL_PRIZE) {
                     // Ограничиваем чеки только с товарами для специального розыгрыша
                     $receiptsQuery = $receiptsQuery
                         ->andWhere(['receipt_pattern.group' => self::PATTERNS_GROUP_DELICADOS_SPECIAL]);
                 } else {
                     $receiptsQuery = $receiptsQuery
                         ->andWhere(['receipt_pattern.group' => self::PATTERNS_GROUP_DELICADOS]);
-                }
+                }*/
                 $receipts = $receiptsQuery->all();
 
                 //Определяем чеки для выдачи призов, пока не закончатся призы для текущей стадии
@@ -376,8 +310,10 @@ class PrizeDistribution extends Prize
     {
         $notActiveProfiles = Profile::find()->select(['id'])->where(['status' => [Profile::STATUS_NOACTIVE, Profile::STATUS_BAN]])->column();
         $query = self::getQueryReceiptForRaffle(self::MAIN_STAGE);
+        $query->joinWith('profile');
         $query->andWhere(['not', ['t.profile_id' => self::getQueryProfileWinner()]]);
         $query->andWhere(['not', ['t.profile_id' => $notActiveProfiles]]);
+        $query->andWhere(['>=', 'profile.petcoin_count', 15]);
 
         return $query;
     }
@@ -497,7 +433,9 @@ class PrizeDistribution extends Prize
                 $oldWinnersPersons = ArrayHelper::getColumn($oldPrizes, 'profile_id');
                 if (count($oldWinnersPersons) > 0) {
                     $oldWinnersPersons = array_unique($oldWinnersPersons);
-                    $query->andWhere(['not in', $alias . '.profile_id', $oldWinnersPersons]);
+                    $query->joinWith('profile')
+                    ->andWhere(['not in', $alias . '.profile_id', $oldWinnersPersons])
+                    ->andWhere(['>=', 'profile.petcoin_count', 3]);
                 }
             }
         }

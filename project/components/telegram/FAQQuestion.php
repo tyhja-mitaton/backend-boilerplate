@@ -10,7 +10,7 @@ class FAQQuestion extends Command
     protected array $buttons = [
         [
             ['text' => 'Назад', 'callback_data' => 'faq_welcome'],
-            ['text' => 'Вернуться в меню', 'callback_data' => 'agree_rules_welcome']
+            ['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']
         ],
     ];
 
