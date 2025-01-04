@@ -12,6 +12,8 @@ use app\components\telegram\AgreeOtherWelcome;
 use app\components\telegram\MaxReceiptsPerDay;
 use app\components\telegram\ReceiptFinish;
 use app\components\telegram\ReceiptPhotoBad;
+use app\components\telegram\Suspended1day;
+use app\components\telegram\SuspendedTillValidation;
 use app\components\traits\FirstOrCreate;
 use app\components\UniSender;
 use app\extensions\dicr\fns\openapi\types\GetTicketResult;
@@ -167,6 +169,9 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     ];
 
     public const FILE_PATH = '@app/html/uploads/receipt/';
+
+    public const SUSPENDED_1DAY = 1;
+    public const SUSPENDED_TILL_VALIDATION = 2;
 
     public $qr_gen;
 
@@ -1171,5 +1176,26 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             return $countReceipts >= $maxReceiptPerDay->value;
         }
         return false;
+    }
+
+    public static function isWrongInRowExceeded(Profile $profile): int
+    {
+        $statuses = Receipt::find()->select('status')->andWhere(['profile_id' => $profile->id])
+            ->andWhere(['!=', 'status', self::STATUS_CHEKING])
+            ->orderBy(['id' => SORT_DESC])->limit(30)->column();
+
+        if(count($statuses) < Suspended1day::RECEIPT_LIMIT) {
+            return 0;
+        }
+        $lastFiveStatuses = array_slice($statuses, 0, Suspended1day::RECEIPT_LIMIT);
+        if(!in_array(self::STATUS_APPROVED, $lastFiveStatuses)) {
+            $profile->updateCounters(['suspended_count' => 1]);
+            return self::SUSPENDED_1DAY;
+        } elseif(count($statuses) == SuspendedTillValidation::RECEIPT_LIMIT && !in_array(self::STATUS_APPROVED, $statuses)) {
+            $profile->updateCounters(['suspended_count' => 1]);
+            return self::SUSPENDED_TILL_VALIDATION;
+        } else {
+            return 0;
+        }
     }
 }

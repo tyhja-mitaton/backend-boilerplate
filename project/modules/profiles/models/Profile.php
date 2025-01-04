@@ -115,6 +115,7 @@ use yii\web\IdentityInterface;
  * @property int $petcoin_count
  * @property int $correct_answers_count
  * @property bool $is_test_passed
+ * @property int $suspended_count
  *
  * @property-read int $age
  *

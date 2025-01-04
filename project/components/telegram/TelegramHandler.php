@@ -25,6 +25,7 @@ use yii\helpers\Json;
 class TelegramHandler extends Component
 {
     const FILE_PATH = '@app//html/uploads/receipt/';
+    const SUSPENDED_COUNT_LIMIT = 3;
 
     public DeveloperTG $devTg;
     public Telegram $telegram;
@@ -307,6 +308,19 @@ class TelegramHandler extends Component
 
             if (Receipt::isMaxReceiptPerDay($profile)) {
                 (new MaxReceiptsPerDay($this->telegram))->execute();
+                return true;
+            }
+            if($profile->suspended_count >= self::SUSPENDED_COUNT_LIMIT) {
+                (new SuspendedPermanently($this->telegram))->execute();
+                return false;
+            }
+            $isWrongInRowExceeded = Receipt::isWrongInRowExceeded($profile);
+            if(!empty($isWrongInRowExceeded)) {
+                if($isWrongInRowExceeded == Receipt::SUSPENDED_1DAY) {
+                    (new Suspended1day($this->telegram))->execute();
+                } else {
+                    (new SuspendedTillValidation($this->telegram))->execute();
+                }
                 return true;
             }
 
