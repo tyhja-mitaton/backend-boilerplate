@@ -7,8 +7,8 @@ stages:
 
 variables:
   IP_ADDR: 158.160.139.146
-  DOMAIN_NAME: delicados-magnit-promo.mnbvcx.ru
-  PROJECT_NAME: delicados-magnit-promo
+  DOMAIN_NAME: byt-vmeste-v-ashan.mnbvcx.ru
+  PROJECT_NAME: byt-vmeste-v-ashan
   DB_NAME: ${DB_NAME}
   DB_USER: ${DB_USER}
   DB_PASSWORD: ${DB_PASSWORD}
@@ -54,7 +54,7 @@ stage-raffle:
   script:
     - make stage_raffle
   only:
-    - develop  
+    - develop
   tags:
     - frontend
   when: manual
@@ -95,7 +95,7 @@ stage-raffle-prod:
   only:
     - prod
   after_script:
-    - docker context use default    
+    - docker context use default
   tags:
     - frontend
   when: manual

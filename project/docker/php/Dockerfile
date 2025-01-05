@@ -13,8 +13,6 @@ RUN apt-get update && \
         libpng-dev && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* && \
-    # docker-php-ext-install gd mysqli pdo pdo_mysql zip && \
-    # docker-php-ext-enable gd mysqli pdo pdo_mysql zip
     docker-php-ext-configure gd --enable-gd --with-freetype --with-jpeg --with-webp; \
     docker-php-ext-configure zip; \
     docker-php-ext-install -j "$(nproc)" \
