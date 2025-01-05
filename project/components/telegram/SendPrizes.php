@@ -21,6 +21,8 @@ class SendPrizes extends Command
     ];
     private $frontendUrl;
     private array $templates = [];
+    const TYPE = 'my_prizes';
+    const TYPE_EMPTY = 'my_prizes_empty';
     const IMAGE_PRIZE_WEEK_PHOTO = '/images/prize_week_photo.jpg';
     const IMAGE_PRIZE_WEEK_MOVIE = '/images/prize_week_movie.jpg';
     const IMAGE_PRIZE_MAIN = '/images/prize_main.jpg';
@@ -70,7 +72,7 @@ class SendPrizes extends Command
                     PrizeAuchan::PRIZE_100K => self::IMAGE_PRIZE_MAIN,
                 };
                 $return = $this->sendPhoto(Url::to([$prizePhoto, 't' => time()], 'https'));
-                $this->telegram->saveRequest('my_prizes', $body, $return);
+                $this->telegram->saveRequest(self::TYPE, $body, $return);
             }
             return $return;
         }
@@ -79,7 +81,7 @@ class SendPrizes extends Command
             [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
         ];
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('my_prizes_empty', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE_EMPTY, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

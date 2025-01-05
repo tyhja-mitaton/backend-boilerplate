@@ -9,6 +9,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 class MaxReceiptsPerDay extends Command
 {
     use UtilsTrait;
+    const TYPE = 'max_receipts_per_day';
     protected string $text = 'Можно зарегистрировать не более {{maxReceiptPerDay}} ({{maxReceiptPerDayStr}}) чеков за сутки.';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'agree_rules_welcome']],
@@ -39,7 +40,7 @@ class MaxReceiptsPerDay extends Command
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
         $this->text = $body['text'];
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('max_receipts_per_day', $body, $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
 
         return $telegramResponse;
     }

@@ -8,6 +8,7 @@ use yii\helpers\Url;
 class MyPetcoins extends Command
 {
     use UtilsTrait;
+    const TYPE = 'my_petcoins';
     const IMAGE_PATH = '/images/my_petcoins.png';
 
     protected string $text = 'На вашем счету {{petcoinCount}} Петкоинов Зарабатывайте еще больше Петкоинов, увеличивыйте шансы на победу, регистрируя чеки!';
@@ -35,7 +36,7 @@ class MyPetcoins extends Command
         $this->text = $body['text'];
         $this->buttons = $body['buttons'];
         $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
-        $this->telegram->saveRequest('my_petcoins', $body, $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
 
         return $telegramResponse;
     }

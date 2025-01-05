@@ -7,6 +7,7 @@ use yii\helpers\Url;
 
 class ReceiptRejected extends Command
 {
+    const TYPE = 'receipt_rejected';
     const IMAGE_PATH = '/images/declined.png';
 
     protected string $text = 'Упс, чек отклонен. 
@@ -31,7 +32,7 @@ class ReceiptRejected extends Command
             return false;
         }
         $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
-        $this->telegram->saveRequest('receipt_rejected', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

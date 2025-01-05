@@ -10,6 +10,7 @@ use yii\helpers\Url;
 class MainMenu extends Command
 {
     use UtilsTrait;
+    const TYPE = 'main_menu';
     protected string $text = 'Рады, что вы с нами! 
 Отправьте, пожалуйста, фото чека с покупкой, чтобы его зарегистрировать.   
         
@@ -54,7 +55,7 @@ class MainMenu extends Command
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
         $this->buttons = $body['buttons'];
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('main_menu', $body, $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
 
         return $telegramResponse;
     }

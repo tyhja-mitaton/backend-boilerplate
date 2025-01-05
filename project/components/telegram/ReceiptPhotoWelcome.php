@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class ReceiptPhotoWelcome extends Command
 {
+    const TYPE = 'receipt_photo_welcome';
     protected string $text = 'Для участия в акции осталось совсем немного: просто загрузите фото чека.
                
 На картинке должны быть видны адрес и ИНН магазина, дата и время совершения покупки, список покупок согласно правилам акции и QR-код.   
@@ -27,7 +28,7 @@ class ReceiptPhotoWelcome extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('receipt_photo_welcome', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

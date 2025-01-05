@@ -7,6 +7,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class PromoNotStart extends Command
 {
+    const TYPE = 'promo_not_start';
     protected string $text = 'Добрый день! 
 Добро пожаловать в наш чат-бот. 
 Акция ещё не началась.   
@@ -45,7 +46,7 @@ class PromoNotStart extends Command
         }
         $this->text = $promo;
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('promo_not_start', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

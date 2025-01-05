@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class ReceiptFnWelcome extends Command
 {
+    const TYPE = 'receipt_fn_welcome';
     protected string $text = 'Введите ФН (16 цифр в начале или в конце чека)';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
@@ -23,7 +24,7 @@ class ReceiptFnWelcome extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('receipt_fn_welcome', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

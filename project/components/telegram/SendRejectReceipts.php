@@ -8,6 +8,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class SendRejectReceipts extends Command
 {
+    const TYPE = 'my_reject_receipts';
     protected string $text = 'Список отклоненных чеков';
     protected array $buttons = [
         [['text' => 'Вернуться назад', 'callback_data' => 'my_receipts']],
@@ -38,7 +39,7 @@ class SendRejectReceipts extends Command
             $this->text = 'Нет отклоненных чеков';
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('my_reject_receipts', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

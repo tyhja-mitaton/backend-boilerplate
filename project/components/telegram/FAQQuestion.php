@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class FAQQuestion extends Command
 {
+    const TYPE = 'faq_question';
     protected string $text = 'Текст';
     protected array $buttons = [
         [
@@ -28,7 +29,7 @@ class FAQQuestion extends Command
         $question = FAQWelcome::$questions[$questionNumber - 1];
         $this->text = $question[1];
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('faq_question' . $questionNumber, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE . $questionNumber, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

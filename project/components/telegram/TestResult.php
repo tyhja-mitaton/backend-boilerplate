@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class TestResult extends Command
 {
+    const TYPE = 'test_result';
     protected string $text = '{{correctAnswerCount}} правильных ответов';
     protected array $buttons = [];
 
@@ -58,7 +59,7 @@ class TestResult extends Command
 
         $this->text = str_replace('{{correctAnswerCount}}', $this->telegram->profile->correct_answers_count, $this->text);
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('test_result', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
         $this->telegram->profile->updateCounters(['petcoin_count' => 5]);
         $this->telegram->profile->updateAttributes(['is_test_passed' => 1]);
         $this->text = "Отлично!\nТеперь вы еще больше знаете о вашем питомце!\n5 Петкоинов ваши!";

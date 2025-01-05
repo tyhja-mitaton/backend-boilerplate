@@ -11,6 +11,7 @@ abstract class Command
     protected string $text;
     protected array $buttons = [];
     protected $chatId;
+    const TYPE = null;
 
     public function __construct(Telegram $telegram)
     {

@@ -7,6 +7,7 @@ use yii\helpers\Url;
 
 class ReceiptRequirement extends Command
 {
+    const TYPE = 'receipt_requirement';
     const IMAGE_PATH = '/images/promo_items.jpg';
 
     protected string $text = 'Это скучно, но у нас есть правила, а точнее, требования к чеку. На нем обязательно должен быть QR-код.
@@ -33,7 +34,7 @@ class ReceiptRequirement extends Command
             return false;
         }
         $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
-        $this->telegram->saveRequest('receipt_requirement', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

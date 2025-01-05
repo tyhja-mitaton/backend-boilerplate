@@ -10,6 +10,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 class SendReceipts extends Command
 {
     use UtilsTrait;
+    const TYPE = 'my_receipts';
     protected string $text = 'Здесь возможно увидеть все загруженные чеки и узнать их статус 💫
 (на проверке, принят, отклонен).
 
@@ -55,7 +56,7 @@ class SendReceipts extends Command
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
         $this->text = $body['text'];
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('my_receipts', $body, $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
 
         return $telegramResponse;
     }

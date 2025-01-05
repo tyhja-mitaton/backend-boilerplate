@@ -8,6 +8,7 @@ use yii\helpers\Json;
 
 class ReceiptApproved extends Command
 {
+    const TYPE = 'receipt_approved';
     const IMAGE_PATH = '/images/success.jpg';
 
     protected string $text = 'Поздравляем, ваш чек прошел модерацию!';
@@ -29,7 +30,7 @@ class ReceiptApproved extends Command
         }
         //$this->sendSticker(Url::to(['/images/success.webm'], 'https'));
         $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
-        $this->telegram->saveRequest('receipt_approved', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

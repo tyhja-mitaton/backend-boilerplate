@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class ReceiptSumBad extends Command
 {
+    const TYPE = 'receipt_sum_bad';
     protected string $text = 'Извините, формат суммы чека неверен. Перепроверьте (пример: 568.00) или нажмите кнопку, если хотите вернуться к меню.';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
@@ -23,7 +24,7 @@ class ReceiptSumBad extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('receipt_sum_bad', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

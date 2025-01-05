@@ -7,6 +7,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 class MyTest extends Command
 {
     use UtilsTrait;
+    const TYPE = 'my_test';
     protected string $text = 'Выберите тест';
     protected array $buttons = [
         [['text' => 'Тест для владельцев кошек', 'callback_data' => 'cat_test1']],
@@ -40,7 +41,7 @@ class MyTest extends Command
             return $this->sendMessage();
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('my_test', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

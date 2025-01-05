@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class ReceiptDateWelcome extends Command
 {
+    const TYPE = 'receipt_date_welcome';
     protected string $text = 'Введите дату покупки в формате дд.мм.гггг
 (например: 10.08.2021)';
     protected array $buttons = [
@@ -24,7 +25,7 @@ class ReceiptDateWelcome extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('receipt_date_welcome', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

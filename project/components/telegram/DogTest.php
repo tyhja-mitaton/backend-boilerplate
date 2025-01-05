@@ -9,6 +9,7 @@ class DogTest extends Command
 {
     use UtilsTrait;
 
+    const TYPE = 'dog_test';
     const IMAGE_PATH = '/images/dog_test.jpg';
     protected string $text = '';
     protected array $buttons = [];
@@ -83,7 +84,7 @@ class DogTest extends Command
         } else {
             $telegramResponse = $this->sendMessage();
         }
-        $this->telegram->saveRequest('dog_test' . $questionNumber, $body, $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE . $questionNumber, $body, $telegramResponse);
 
         return $telegramResponse;
     }

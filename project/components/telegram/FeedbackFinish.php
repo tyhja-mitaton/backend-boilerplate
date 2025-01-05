@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class FeedbackFinish extends Command
 {
+    const TYPE = 'feedback_finish';
     protected string $text = 'Спасибо, что обратились! Мы обязательно ответим в течение 24 часов.';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'agree_rules_welcome']],
@@ -23,7 +24,7 @@ class FeedbackFinish extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('feedback_finish', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

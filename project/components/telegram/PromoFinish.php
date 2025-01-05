@@ -7,6 +7,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class PromoFinish extends Command
 {
+    const TYPE = 'promo_finish';
     protected string $text = 'Добрый день! Спасибо, что заглянули, но период совершения покупки для участия в Акции завершился {{promoFinishDate}} года.';
     protected array $buttons = [];
     private array $months = [
@@ -42,7 +43,7 @@ class PromoFinish extends Command
         }
         $this->text = $promo;
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('promo_finish', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

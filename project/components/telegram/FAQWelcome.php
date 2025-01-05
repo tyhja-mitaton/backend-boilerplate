@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class FAQWelcome extends Command
 {
+    const TYPE = 'faq_welcome';
 
     public static $questions = [
         ["Кто является организатором Акции?", "Организатором Акции является - Общество с ограниченной ответственностью «ТМА Маркетинг Сервисез» (юр. адрес: 115035, г. Москва, вн. тер. г. муниципальный округ Замоскворечье, наб. Космодамианская, д. 52, стр. 5, ИНН 7707614424, ОГРН 1077746003829, КПП  770501001), (далее - Организатор Акции)."],
@@ -79,7 +80,7 @@ class FAQWelcome extends Command
             $i++;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('faq_welcome', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

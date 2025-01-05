@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class ReceiptPhotoBad extends Command
 {
+    const TYPE = 'receipt_photo_bad';
     protected string $text = 'Что-то пошло не так😲
 Давайте попробуем загрузить чек еще раз, формат загружаемого файла: jpeg, png, jpg, web, размер файла не должен превышать 10 Мб. 📚';
     protected array $buttons = [
@@ -25,7 +26,7 @@ class ReceiptPhotoBad extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('receipt_photo_bad', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

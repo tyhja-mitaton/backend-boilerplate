@@ -6,6 +6,8 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class AgreeOtherWelcome extends Command
 {
+    const TYPE = 'agree_other_welcome';
+
     protected string $text = 'Добрый день!
 Приветствуем в акции «Delicados: Магнит для вечеринки!». 
 До получения приза остался всего один шаг!   
@@ -28,7 +30,7 @@ class AgreeOtherWelcome extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('agree_other_welcome', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

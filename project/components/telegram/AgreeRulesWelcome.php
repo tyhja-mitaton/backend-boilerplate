@@ -10,6 +10,8 @@ use yii\helpers\Url;
 class AgreeRulesWelcome extends Command
 {
     use UtilsTrait;
+
+    const TYPE = 'agree_rules_welcome';
     const RULES_FILE = '/docs/auchan-rules.pdf';
     const IMAGE_PATH = '/images/message.jpg';
     const IMAGE_PROMO_PATH = '/images/promo_items.jpg';
@@ -59,7 +61,7 @@ class AgreeRulesWelcome extends Command
         $this->text = $body['text'];
         $this->buttons = $body['buttons'];
         $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PETCOINS_PATH, 't' => time()], 'https'));
-        $this->telegram->saveRequest('agree_rules_welcome', $body, $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
 
         return $telegramResponse;
     }

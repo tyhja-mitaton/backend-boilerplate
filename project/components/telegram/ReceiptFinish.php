@@ -7,6 +7,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 class ReceiptFinish extends Command
 {
     use UtilsTrait;
+    const TYPE = 'receipt_finish';
     protected string $text = 'Отлично, Ваш чек уже отправлен на модерацию!📚
 Скоро мы его проверим. В некоторых случаях процесс может занять до 72 часов, но обычно все происходит намного быстрее 😊
 Вы можете загрузить еще один чек — так шансы на выигрыш вырастут! 💫
@@ -31,7 +32,7 @@ class ReceiptFinish extends Command
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
         $this->buttons = $body['buttons'];
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('receipt_finish', $body, $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
 
         return $telegramResponse;
     }

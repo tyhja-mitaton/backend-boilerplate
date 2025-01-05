@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class NotFound extends Command
 {
+    const TYPE = 'not_found';
     protected string $text = 'Кажется мне пора сделать паузу — не могу разобрать этот набор символов.   
 Пожалуйста, воспользуйтесь кнопками для навигации внизу.';
     protected array $buttons = [
@@ -24,7 +25,7 @@ class NotFound extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('not_found', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

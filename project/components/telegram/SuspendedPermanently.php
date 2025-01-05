@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class SuspendedPermanently extends Command
 {
+    const TYPE = 'suspended_permanently';
     protected string $text = 'К сожалению, в течение всего срока проведения Акции  Вы были отстранены от регистрации чеков в порядке, указанном в п. 5.2 Правил, три раза подряд. Согласно п. 5.3. Вы отстраняетесь от дальнейшего участия в Акции.';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
@@ -23,7 +24,7 @@ class SuspendedPermanently extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('suspended_permanently', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

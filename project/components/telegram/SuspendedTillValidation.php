@@ -10,6 +10,7 @@ class SuspendedTillValidation extends Command
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
     ];
+    const TYPE = 'suspended_till_validation';
     const RECEIPT_LIMIT = 30;
 
     public function execute(...$params)
@@ -25,7 +26,7 @@ class SuspendedTillValidation extends Command
         }
         $this->text = str_replace('{{receiptLimit}}', self::RECEIPT_LIMIT, $this->text);
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('suspended_till_validation', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

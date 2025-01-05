@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class FeedbackWelcome extends Command
 {
+    const TYPE = 'feedback_welcome';
     protected string $text = 'Мы любим решать задачки и с радостью вам поможем.  
 Напишите здесь вопрос, и мы тут же начнем с ним работать.    
 Если вы попали сюда случайно, можно вернуться на шаг назад или выйти в главное меню.';
@@ -25,7 +26,7 @@ class FeedbackWelcome extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('feedback_welcome', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }

@@ -6,6 +6,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 
 class ReceiptDateBad extends Command
 {
+    const TYPE = 'receipt_date_bad';
     protected string $text = 'К сожалению, дата была введена в неправильном формате.
 Перепроверьте и введите ещё раз или нажмите кнопку, если хотите вернуться к меню.';
     protected array $buttons = [
@@ -24,7 +25,7 @@ class ReceiptDateBad extends Command
             return false;
         }
         $telegramResponse = $this->sendMessage();
-        $this->telegram->saveRequest('receipt_date_bad', ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;
     }
