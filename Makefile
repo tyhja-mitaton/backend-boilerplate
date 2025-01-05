@@ -38,9 +38,6 @@ create_env: check_dir
 	echo "MARIADB_PASSWORD=$(DBS_PASSWORD)" >> .env && \
 	echo "MARIADB_SSL=yes" >> .env && \
 	echo "DADATA_TOKEN=$(DADATA_TOKEN)" >> .env && \
-	echo "REDIS_DB_HOST=redis" >> .env && \
-	echo "REDIS_DB_PORT=6379" >> .env && \
-	echo "REDIS_DB_DATABASE=0" >> .env && \
 	echo "GRAYLOG_HOST=158.160.139.122" >> .env && \
 	echo "GRAYLOG_PORT=12201" >> .env && \
 	echo "GRAYLOG_SOURCE=$(CONTAINER_NAME)" >> .env

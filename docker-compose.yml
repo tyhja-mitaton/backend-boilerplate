@@ -14,17 +14,6 @@ services:
     networks:
       - caddy-network
 
-  redis:
-    image: redis:alpine
-    container_name: redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/app/redis
-    restart: always
-    networks:
-      - caddy-network
-
 volumes:
   php_uploads:
   php_data:
