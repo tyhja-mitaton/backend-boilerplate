@@ -4,23 +4,12 @@ services:
     build:
       dockerfile: docker/php/Dockerfile
       context: 'project'
-    container_name: delicados-magnit-promo-php
+    container_name: byt-vmeste-v-ashan
     env_file:
       - ./project/.env
     volumes:
       - php_uploads:/app/html/uploads
       - php_data:/app/data
-    restart: always
-    networks:
-      - caddy-network
-
-  redis:
-    image: redis:alpine
-    container_name: redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/app/redis
     restart: always
     networks:
       - caddy-network
