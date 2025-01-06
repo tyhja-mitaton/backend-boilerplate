@@ -9,7 +9,7 @@ use yii\helpers\Json;
 class ReceiptApproved extends Command
 {
     const TYPE = 'receipt_approved';
-    const IMAGE_PATH = '/images/success.jpg';
+    const IMAGE_PATH = '/images/success.webm';
 
     protected string $text = 'Поздравляем, ваш чек прошел модерацию!';
     protected array $buttons = [
@@ -28,22 +28,13 @@ class ReceiptApproved extends Command
         if (!$this->chatId) {
             return false;
         }
-        //$this->sendSticker(Url::to(['/images/success.webm'], 'https'));
-        $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
-        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
+        $btns = $this->buttons; $this->buttons = [];
+        $this->sendSticker(\Yii::$app->params['telegram']['stickerReceiptApproved']);//Url::to([self::IMAGE_PATH], 'https')
+        $telegramResponse = $this->sendMessage();
+        (new MyPetcoins($this->telegram))->execute($btns);
+        //$telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $btns], $telegramResponse);
 
         return $telegramResponse;
-    }
-
-    private function sendSticker($url)
-    {
-        return $this->telegram->request('sendSticker', [
-            'chat_id' => $this->chatId,
-            'sticker' => $url,
-            'parse_mode' => "html",
-            'reply_markup' => Json::encode(array(
-                'inline_keyboard' => $this->buttons
-            )),
-        ]);
     }
 }

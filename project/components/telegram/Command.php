@@ -43,4 +43,16 @@ abstract class Command
             )),
         ]);
     }
+
+    protected function sendSticker($url)
+    {
+        return $this->telegram->request('sendSticker', [
+            'chat_id' => $this->chatId,
+            'sticker' => $url,
+            'parse_mode' => "html",
+            'reply_markup' => Json::encode(array(
+                'inline_keyboard' => $this->buttons
+            )),
+        ]);
+    }
 }

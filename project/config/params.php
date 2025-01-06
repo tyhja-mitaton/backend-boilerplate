@@ -58,6 +58,8 @@ return [
     'telegram' => [
         'logBotToken' => getenv('TELEGRAM_LOG_BOT_TOKEN'),
         'chatId' => getenv('TELEGRAM_LOG_CHAT_ID'),
+        'stickerReceiptApproved' => getenv('STICKER_RECEIPT_APPROVED'),
+        'stickerReceiptRejected' => getenv('STICKER_RECEIPT_REJECTED'),
     ],
     'graylog' => [
         'host' => getenv('GRAYLOG_HOST'),

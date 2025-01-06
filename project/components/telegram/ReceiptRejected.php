@@ -8,7 +8,7 @@ use yii\helpers\Url;
 class ReceiptRejected extends Command
 {
     const TYPE = 'receipt_rejected';
-    const IMAGE_PATH = '/images/declined.png';
+    const IMAGE_PATH = '/images/declined.webm';
 
     protected string $text = 'Упс, чек отклонен. 
 Попробуйте проверить чек на соответствие требованиям.   
@@ -31,7 +31,10 @@ class ReceiptRejected extends Command
         if (!$this->chatId) {
             return false;
         }
-        $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
+        $btns = $this->buttons; $this->buttons = [];
+        $this->sendSticker(\Yii::$app->params['telegram']['stickerReceiptRejected']);//Url::to([self::IMAGE_PATH], 'https')
+        $this->buttons = $btns;
+        $telegramResponse = $this->sendMessage();
         $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
         return $telegramResponse;

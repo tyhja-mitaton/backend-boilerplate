@@ -35,7 +35,7 @@ class MainMenu extends Command
     {
         $this->frontendUrl = Param::findOne(['param' => 'frontendUrl']);
         $this->templates = [
-            'docsLinkRules' => Url::to(['/docs/rules_magnit.pdf'], 'https'),
+            'docsLinkRules' => Url::to(['/docs/auchan-rules.pdf'], 'https'),
             'auchanKuperUrl' => 'https://kuper.ru/',
         ];
         parent::__construct($telegram);

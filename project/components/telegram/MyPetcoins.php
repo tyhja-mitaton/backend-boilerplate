@@ -22,10 +22,10 @@ class MyPetcoins extends Command
 
     public function execute(...$params)
     {
-        return $this->send();
+        return $this->send($params[0] ?? []);
     }
 
-    private function send(): bool|string|ServerResponse
+    private function send($buttons): bool|string|ServerResponse
     {
         $this->chatId = $this->telegram->profile->telegram_id;
         if (!$this->chatId) {
@@ -34,9 +34,11 @@ class MyPetcoins extends Command
         $this->templates['petcoinCount'] = $this->telegram->profile->petcoin_count;
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
         $this->text = $body['text'];
-        $this->buttons = $body['buttons'];
+        $this->buttons = empty($buttons) ? $body['buttons'] : $buttons;
         $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
-        $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
+        if(empty($buttons)) {
+            $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
+        }
 
         return $telegramResponse;
     }
