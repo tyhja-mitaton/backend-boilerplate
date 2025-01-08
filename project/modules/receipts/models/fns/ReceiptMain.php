@@ -151,6 +151,13 @@ abstract class ReceiptMain extends Receipt
      */
     public function beforeFnsCheck(): bool
     {
+        if (!$this->qr) {
+            $this->updateAttributes([
+                'status' => self::STATUS_CHEKING,
+                'checking_reason' => 'Не распознан QR-код. Чек на ручной проверке'
+            ]);
+            return false;
+        }
         $parseQR = self::parseQR($this->qr);
         //Если пользователь не активен отклоняем его чек
         if ($this->profile->status != Profile::STATUS_ACTIVE) {

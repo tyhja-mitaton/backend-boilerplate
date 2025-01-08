@@ -65,6 +65,7 @@ class ReceiptPattern extends ActiveRecord implements YesOrNoInterface
         3 => "Delicados Чипсы кукурузные «начос» со вкусом «Пикантная сальса» с кусочками перца чили халапеньо",
         4 => "Delicados Чипсы кукурузные «начос» со вкусом «Лобстер» с кусочками оливок",
         5 => "Delicados Чипсы кукурузные «начос» оригинальные",
+        6 => "Whiskas",
     ];
 
     public function behaviors(): array

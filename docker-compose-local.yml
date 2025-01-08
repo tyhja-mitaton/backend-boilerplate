@@ -20,19 +20,8 @@ services:
     restart: always
     networks:
       - caddy-network
-  redis:
-    image: redis:alpine
-    container_name: redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - ./redis_data:/var/lib/redis/data:rw
-    restart: always
-    networks:
-      - caddy-network
 volumes:
   mysql_data:
-  redis_data:
 
 networks:
   caddy-network:

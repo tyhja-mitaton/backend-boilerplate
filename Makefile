@@ -41,6 +41,7 @@ create_env: check_dir
 	echo "GRAYLOG_HOST=158.160.139.122" >> .env && \
 	echo "GRAYLOG_PORT=12201" >> .env && \
 	echo "GRAYLOG_SOURCE=$(CONTAINER_NAME)" >> .env && \
+	echo "TELEGRAM_LOG_BOT_TOKEN=$(TELEGRAM_LOG_BOT_TOKEN)" >> .env && \
 	echo "STICKER_RECEIPT_APPROVED=$(STICKER_RECEIPT_APPROVED)" >> .env && \
 	echo "STICKER_RECEIPT_REJECTED=$(STICKER_RECEIPT_REJECTED)" >> .env
 

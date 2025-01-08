@@ -931,10 +931,30 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         $post = Yii::$app->request->post();
         $model->load($post, '');
         $profile = Profile::findOne(['promocode' => $model->userUuid]);
+        $isTelegram = false;
+        $telegram = null;
 
         if (!$profile) {
-            Yii::$app->response->setStatusCode(422);
-            return ['userFacingMessage' => 'Пользователь не найден'];
+            $profile = Profile::findOne(['telegram_id' => $model->userUuid]);
+            if (!$profile) {
+                Yii::$app->response->setStatusCode(422);
+                return ['userFacingMessage' => 'Пользователь не найден'];
+            } else {
+                $isTelegram = true;
+                $telegram = new Telegram();
+                $telegram->profile = $profile;
+            }
+        }
+        if ($isTelegram) {
+            $isWrongInRowExceeded = self::isWrongInRowExceeded($profile);
+            if(!empty($isWrongInRowExceeded)) {
+                if($isWrongInRowExceeded == self::SUSPENDED_1DAY) {
+                    (new Suspended1day($telegram))->execute();
+                } else {
+                    (new SuspendedTillValidation($telegram))->execute();
+                }
+                return true;
+            }
         }
         $dateStart = Param::getParam('promoStartDateTime');
         $dateEnd = Param::getParam('promoFinishDateTime');
@@ -1012,9 +1032,25 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             }
         }
         $buy_at = false;
-        $dubl = false;
         if ($model->qr && strlen($model->qr) >= 2) {
-            $parseQR = Receipt::parseQR($model->qr);
+            try {
+                $parseQR = Receipt::parseQR($model->qr);
+            } catch (\Exception $e) {
+                $model->updateAttributes([
+                    'status' => Receipt::STATUS_CHEKING,
+                    'checking_reason' => 'Не удалось распознать QR',
+                ]);
+                if ($isTelegram && !in_array($model->status, [Receipt::STATUS_REJECTED, Receipt::STATUS_APPROVED])) {
+                    (new ReceiptFinish($telegram))->execute();
+                }
+                return [
+                    'uuid' => $model->fakeId,
+                    'status' => 'success',
+                    'result' => [
+                        'approved' => NULL,
+                    ],
+                ];
+            }
             $buy_at = date('Y-m-d H:i:s', strtotime($parseQR['date']));
             $model->load(['qr' => $parseQR['qr'], 'sum' => $parseQR['sum'], 'buy_at' => $buy_at], '');
             $existReceiptQr = Receipt::find()->andWhere(['qr' => $model->qr])->one();
@@ -1024,7 +1060,6 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 $model->changeStatus(Receipt::STATUS_REJECTED, 'Чек уже зарегистрирован', [
                     'dublicate_id' => $existReceiptQr->id,
                 ]);
-                $dubl = true;
                 //Возвращаем ошибку если чек был зареган ранее
                 Receipt::sendLog('Save receipt - The receipt was rejected.', $model);
                 Yii::$app->response->setStatusCode(422);
@@ -1064,20 +1099,13 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         }
 
         Yii::$app->response->setStatusCode(200);
-        if ($dubl) {
-            return [
-                'uuid' => $model->fakeId,
-                'status' => 'success',
-                'result' => [
-                    'approved' => 0,
-                    'rejectReason' => 'Чек уже зарегистрирован',
-                ],
-            ];
-        }
         if ($model->status == Receipt::STATUS_REJECTED) {
             Receipt::sendLog('Save receipt - The receipt was rejected.', $model);
         } else {
             Receipt::sendLog('Save receipt - The receipt has been successfully registered.', $model);
+        }
+        if ($isTelegram && !in_array($model->status, [Receipt::STATUS_REJECTED, Receipt::STATUS_APPROVED])) {
+            (new ReceiptFinish($telegram))->execute();
         }
         return [
             'uuid' => $model->fakeId,
@@ -1094,11 +1122,11 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     {
         $tg_file = $isBot ? 'https://api.telegram.org/file/bot' . $telegram->apiKey . '/' . $result['file_path'] :
             $photos['name'][$key];
-        $infoExtention = pathinfo($tg_file, PATHINFO_EXTENSION);
+        $infoExtension = pathinfo($tg_file, PATHINFO_EXTENSION);
         $photoSize = $result['file_size'] ?? null;
-        $isInArray = \app\extensions\dicr\helper\ArrayHelper::isIn(mb_strtolower($infoExtention), ['jpg', 'jpeg', 'png', 'gif']);
+        $isInArray = \app\extensions\dicr\helper\ArrayHelper::isIn(mb_strtolower($infoExtension), ['jpg', 'jpeg', 'png', 'gif']);
         $condition = $isBot ? $isInArray && !empty($photoSize) && $photoSize <= 10 * 1024 * 1024 : $isInArray;
-        $filename = substr(md5((!$isBot ? $tg_file : '') . microtime()), 0, 28) . '.' . $infoExtention; //27
+        $filename = substr(md5((!$isBot ? $tg_file : '') . microtime()), 0, 28) . '.' . $infoExtension; //27
         $filePath = Yii::getAlias(self::FILE_PATH) . $filename;
         if($isBot) {
                 if ($condition) {
