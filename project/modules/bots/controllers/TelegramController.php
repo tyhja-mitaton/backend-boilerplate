@@ -19,7 +19,9 @@ use yii\web\Response;
  */
 class TelegramController extends MainApiController
 {
-    public $logExceptActions = ['index', 'mini-app', 'mini-app-request'];
+    public $logExceptActions = ['index'];
+
+    public $layout = '@app/modules/bots/views/layouts/telegram';
 
     /**
      * @return array
@@ -27,17 +29,27 @@ class TelegramController extends MainApiController
     public function behaviors(): array
     {
         $behaviors = parent::behaviors();
-        $behaviors['authenticator']['optional'] = ['index', 'mini-app', 'mini-app-request'];
+        $behaviors['authenticator']['optional'] = ['index', 'mini-app', 'mini-app-request', 'add-receipt'];
         return array_merge($behaviors, [
             'access' => [
                 'class' => AccessControl::class,
                 'rules' => array_merge([
                     [
                         'allow' => true,
-                        'actions' => ['index', 'mini-app', 'mini-app-request'],
+                        'actions' => ['index', 'mini-app', 'mini-app-request', 'add-receipt'],
                         'roles' => ['?', '@'],
                     ],
                 ])
+            ],
+            'corsFilter' => [
+                'class' => \yii\filters\Cors::class,
+                'cors' => [
+                    'Origin' => ['*'],
+                    'Access-Control-Allow-Origin' => ['*'],
+                    'Access-Control-Request-Method' => ['GET', 'POST'],
+                    'Access-Control-Allow-Credentials' => false,
+                    'Access-Control-Max-Age' => 3600,
+                ],
             ],
         ]);
     }
