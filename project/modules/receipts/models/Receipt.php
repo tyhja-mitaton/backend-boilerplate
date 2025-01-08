@@ -1090,6 +1090,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
 
         try {
             $model->checkFns();
+            $model->refresh();
         } catch (\Exception $e) {
             $model->changeStatus(
                 Receipt::STATUS_REJECTED,
