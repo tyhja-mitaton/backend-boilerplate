@@ -220,17 +220,17 @@ class TelegramHandler extends Component
         if(preg_match("/cat_test(\d+)/", $messageText, $matches)) {
             return (new CatTest($this->telegram))->execute($matches[1]);
         }
-        if(preg_match("/dog_test(\d+)/", $messageText, $matches)) {
-            return (new DogTest($this->telegram))->execute($matches[1]);
-        }
         if(preg_match("/dog_test(\d+)_(\d+)/", $messageText, $matches)) {
             return (new DogTest($this->telegram))->execute($matches[1], $matches[2]);
+        }
+        if(preg_match("/catdog_test(\d+)_(\d+)/", $messageText, $matches)) {
+            return (new CatdogTest($this->telegram))->execute($matches[1], $matches[2]);
         }
         if(preg_match("/catdog_test(\d+)/", $messageText, $matches)) {
             return (new CatdogTest($this->telegram))->execute($matches[1]);
         }
-        if(preg_match("/catdog_test(\d+)_(\d+)/", $messageText, $matches)) {
-            return (new CatdogTest($this->telegram))->execute($matches[1], $matches[2]);
+        if(preg_match("/dog_test(\d+)/", $messageText, $matches)) {
+            return (new DogTest($this->telegram))->execute($matches[1]);
         }
 
         /*$textTypes = [
