@@ -151,6 +151,13 @@ abstract class ReceiptMain extends Receipt
      */
     public function beforeFnsCheck(): bool
     {
+        if (!$this->qr) {
+            $this->updateAttributes([
+                'status' => self::STATUS_CHEKING,
+                'checking_reason' => 'Не распознан QR-код. Чек на ручной проверке'
+            ]);
+            return false;
+        }
         $parseQR = self::parseQR($this->qr);
         //Если пользователь не активен отклоняем его чек
         if ($this->profile->status != Profile::STATUS_ACTIVE) {
@@ -306,9 +313,7 @@ abstract class ReceiptMain extends Receipt
             return false;
         }
         //если имеется хотябы один акиционный продукт (товар партнера) принимаем чек вне зависимости от суммы чека
-        //$promotionalProductExists
-        //имеется хотя бы 3 акционных продукта
-        if ($promotionalProductCount >= 3) {
+        if ($promotionalProductExists) {
             $this->changeStatus(self::STATUS_APPROVED, null);
             return true;
         } else {

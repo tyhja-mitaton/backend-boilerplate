@@ -1,7 +1,5 @@
 <?php
 
-$redis = require(__DIR__ . '/redis.php');
-
 return [
     'authManager' => [
         'class' => yii\rbac\DbManager::class
@@ -53,5 +51,4 @@ return [
         'class' => app\components\Dadata::class,
         'token' => getenv('DADATA_TOKEN'),
     ],
-    //'redis' => $redis,
 ];
