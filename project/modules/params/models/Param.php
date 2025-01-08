@@ -34,6 +34,10 @@ class Param extends ActiveRecord
     const PARAM_TELEGRAM_API_KEY = 'telegramApiKey';
     const PARAM_MAX_RECEIPTS_PER_DAY = 'maxReceiptsPerDay';
     const PARAM_REGIONS_FOR_PROMO = 'regionsForPromo';
+    const PARAM_API_URL = 'apiUrl';
+    const PARAM_ADD_RECEIPT_TELEGRAM_ENDPOINT = 'addReceiptTelegramEndpoint';
+    const PARAM_ADD_RECEIPT_TELEGRAM_SUCCESS_TITLE = 'addReceiptTelegramSuccessTitle';
+    const PARAM_ADD_RECEIPT_TELEGRAM_SUCCESS_SUBTITLE = 'addReceiptTelegramSuccessSubtitle';
 
     public function behaviors(): array
     {

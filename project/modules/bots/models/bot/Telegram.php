@@ -49,7 +49,13 @@ class Telegram extends BotTelegram
             $this->working = false;
         }
         $this->frontendUrl = Param::findOne(['param' => 'frontendUrl']);
-        $this->miniAppUrl = Url::to(['/bots/telegram/mini-app'], 'https');
+        $params = [
+            'baseApi' => Param::findOne(['param' => Param::PARAM_API_URL])->value ?? '',
+            'endpointWidget' => Param::findOne(['param' => Param::PARAM_ADD_RECEIPT_TELEGRAM_ENDPOINT])->value ?? '',
+            'i18nSuccessTitle' => Param::findOne(['param' => Param::PARAM_ADD_RECEIPT_TELEGRAM_SUCCESS_TITLE])->value ?? '',
+            'i18nSuccessSubTitle' => Param::findOne(['param' => Param::PARAM_ADD_RECEIPT_TELEGRAM_SUCCESS_SUBTITLE])->value ?? '',
+        ];
+        $this->miniAppUrl = 'https://webapp-receipt-widget.mnbvcx.ru?' . http_build_query($params);
     }
 
     public function getLastType()
