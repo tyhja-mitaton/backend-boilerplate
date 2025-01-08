@@ -17,6 +17,7 @@ services:
 volumes:
   php_uploads:
   php_data:
+  redis_data:
 
 networks:
   caddy-network:
