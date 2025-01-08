@@ -8,12 +8,7 @@ use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
-use app\components\telegram\AgreeOtherWelcome;
-use app\components\telegram\MaxReceiptsPerDay;
-use app\components\telegram\ReceiptFinish;
-use app\components\telegram\ReceiptPhotoBad;
-use app\components\telegram\Suspended1day;
-use app\components\telegram\SuspendedTillValidation;
+use app\components\telegram\SendMessage;
 use app\components\traits\FirstOrCreate;
 use app\components\UniSender;
 use app\extensions\dicr\fns\openapi\types\GetTicketResult;
@@ -148,6 +143,9 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     public const REJECT_REASON_16 = 'Пользователю меньше 18 лет';
     public const REJECT_REASON_17 = 'Со времени покупки прошло больше времени чем указано в правилах';
 
+    public const SUSPENDED_1DAY = 1;
+    public const SUSPENDED_TILL_VALIDATION = 2;
+
     public const REJECT_REASON_MAP = [
         self::REJECT_REASON_1 => 'Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки.',
         self::REJECT_REASON_2 => 'Сумма покупки в чеке не соответствует правилам',
@@ -169,9 +167,6 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     ];
 
     public const FILE_PATH = '@app/html/uploads/receipt/';
-
-    public const SUSPENDED_1DAY = 1;
-    public const SUSPENDED_TILL_VALIDATION = 2;
 
     public $qr_gen;
 
@@ -284,7 +279,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     {
         parent::afterSave($insert, $changedAttributes);
         if ($this->status == self::STATUS_APPROVED) {
-            PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
+            //PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
         }
     }
 
@@ -729,14 +724,13 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         $this->updateAttributes($fields);
         $this->saveHistory(ReceiptHistory::ACTION_STATUS, array_keys($fields));
         if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
-            $this->profile->sendTelegramMessage('app\components\telegram\Receipt' . ucfirst($status));
+            $this->profile->sendTelegramMessage('receipt_' . $status);
             $this->sendReceiptStatusEmail($status);
         }
 
-        if ($this->status == self::STATUS_APPROVED) {
-            $this->profile->updateCounters(['petcoin_count' => 3]);
-            //PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
-        }
+        /*if ($this->status == self::STATUS_APPROVED) {
+            PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
+        }*/
     }
 
     /**
@@ -931,10 +925,30 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         $post = Yii::$app->request->post();
         $model->load($post, '');
         $profile = Profile::findOne(['promocode' => $model->userUuid]);
+        $isTelegram = false;
+        $telegram = null;
 
         if (!$profile) {
-            Yii::$app->response->setStatusCode(422);
-            return ['userFacingMessage' => 'Пользователь не найден'];
+            $profile = Profile::findOne(['telegram_id' => $model->userUuid]);
+            if (!$profile) {
+                Yii::$app->response->setStatusCode(422);
+                return ['userFacingMessage' => 'Пользователь не найден'];
+            } else {
+                $isTelegram = true;
+                $telegram = new Telegram();
+                $telegram->profile = $profile;
+            }
+        }
+        if ($isTelegram) {
+            $isWrongInRowExceeded = self::isWrongInRowExceeded($profile);
+            if(!empty($isWrongInRowExceeded)) {
+                if($isWrongInRowExceeded == self::SUSPENDED_1DAY) {
+                    (new SendMessage($telegram))->execute('suspended_1day');
+                } else {
+                    (new SendMessage($telegram))->execute('suspended_till_validation');
+                }
+                return true;
+            }
         }
         $dateStart = Param::getParam('promoStartDateTime');
         $dateEnd = Param::getParam('promoFinishDateTime');
@@ -1012,9 +1026,25 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             }
         }
         $buy_at = false;
-        $dubl = false;
         if ($model->qr && strlen($model->qr) >= 2) {
-            $parseQR = Receipt::parseQR($model->qr);
+            try {
+                $parseQR = Receipt::parseQR($model->qr);
+            } catch (\Exception $e) {
+                $model->updateAttributes([
+                    'status' => Receipt::STATUS_CHEKING,
+                    'checking_reason' => 'Не удалось распознать QR',
+                ]);
+                if ($isTelegram && !in_array($model->status, [Receipt::STATUS_REJECTED, Receipt::STATUS_APPROVED])) {
+                    (new SendMessage($telegram))->execute('receipt_finish');
+                }
+                return [
+                    'uuid' => $model->fakeId,
+                    'status' => 'success',
+                    'result' => [
+                        'approved' => NULL,
+                    ],
+                ];
+            }
             $buy_at = date('Y-m-d H:i:s', strtotime($parseQR['date']));
             $model->load(['qr' => $parseQR['qr'], 'sum' => $parseQR['sum'], 'buy_at' => $buy_at], '');
             $existReceiptQr = Receipt::find()->andWhere(['qr' => $model->qr])->one();
@@ -1024,7 +1054,6 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 $model->changeStatus(Receipt::STATUS_REJECTED, 'Чек уже зарегистрирован', [
                     'dublicate_id' => $existReceiptQr->id,
                 ]);
-                $dubl = true;
                 //Возвращаем ошибку если чек был зареган ранее
                 Receipt::sendLog('Save receipt - The receipt was rejected.', $model);
                 Yii::$app->response->setStatusCode(422);
@@ -1055,29 +1084,24 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
 
         try {
             $model->checkFns();
+            $model->refresh();
         } catch (\Exception $e) {
             $model->changeStatus(
                 Receipt::STATUS_REJECTED,
                 "Чек не прошёл проверку фискальных данных. Обратитесь в службу поддержки."
             );
             Yii::$app->log->logger->log($e->getMessage() . "\n" . $e->getFile() . "\n" . $e->getTraceAsString(), Logger::LEVEL_ERROR, "FNS");
+            Receipt::sendLog($e->getMessage() . "\n" . $e->getFile() . "\n" . $e->getTraceAsString(), $model);
         }
 
         Yii::$app->response->setStatusCode(200);
-        if ($dubl) {
-            return [
-                'uuid' => $model->fakeId,
-                'status' => 'success',
-                'result' => [
-                    'approved' => 0,
-                    'rejectReason' => 'Чек уже зарегистрирован',
-                ],
-            ];
-        }
         if ($model->status == Receipt::STATUS_REJECTED) {
             Receipt::sendLog('Save receipt - The receipt was rejected.', $model);
         } else {
             Receipt::sendLog('Save receipt - The receipt has been successfully registered.', $model);
+        }
+        if ($isTelegram && !in_array($model->status, [Receipt::STATUS_REJECTED, Receipt::STATUS_APPROVED])) {
+            (new SendMessage($telegram))->execute('receipt_finish');
         }
         return [
             'uuid' => $model->fakeId,
@@ -1094,47 +1118,47 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     {
         $tg_file = $isBot ? 'https://api.telegram.org/file/bot' . $telegram->apiKey . '/' . $result['file_path'] :
             $photos['name'][$key];
-        $infoExtention = pathinfo($tg_file, PATHINFO_EXTENSION);
+        $infoExtension = pathinfo($tg_file, PATHINFO_EXTENSION);
         $photoSize = $result['file_size'] ?? null;
-        $isInArray = \app\extensions\dicr\helper\ArrayHelper::isIn(mb_strtolower($infoExtention), ['jpg', 'jpeg', 'png', 'gif']);
+        $isInArray = \app\extensions\dicr\helper\ArrayHelper::isIn(mb_strtolower($infoExtension), ['jpg', 'jpeg', 'png', 'gif']);
         $condition = $isBot ? $isInArray && !empty($photoSize) && $photoSize <= 10 * 1024 * 1024 : $isInArray;
-        $filename = substr(md5((!$isBot ? $tg_file : '') . microtime()), 0, 28) . '.' . $infoExtention; //27
+        $filename = substr(md5((!$isBot ? $tg_file : '') . microtime()), 0, 28) . '.' . $infoExtension; //27
         $filePath = Yii::getAlias(self::FILE_PATH) . $filename;
         if($isBot) {
-                if ($condition) {
-                    if (!$profile->isAgreeOtherAndRulesYes()) {
-                        (new AgreeOtherWelcome($telegram))->execute();
-                        return true;
-                    }
-                    if (!$newReceipt && self::isMaxReceiptPerDay($profile)) {
-                        (new MaxReceiptsPerDay($telegram))->execute();
-                        return true;
-                    }
-                    @copy($tg_file, $filePath);
-                    /*Отправить в АПМ*/
-                    if (file_exists($filePath)) {
-                        chmod($filePath, 0777);
-                        $qrFile = null;
-                        try {
-                            $qrInfo = MyHelper::BarcodeProcess(Url::home(true) . 'uploads/receipt/' . $filename);
-                            if (strlen($qrInfo) > 60) {
-                                $qrFile = str_replace('&amp;', '&', $qrInfo);
-                            }
-                        } catch (\Throwable $e) {
-                            Yii::$app->errorHandler->logException($e);
-                        }
-                        $saveReceipt = Receipt::saveModel(true, $qrFile, $profile,  Receipt::SOURCE_MANUAL, $filename, $newReceipt);
-                        $devTg->sendMessage($saveReceipt->status);
-                        if (!in_array($saveReceipt->status, [Receipt::STATUS_APPROVED, Receipt::STATUS_REJECTED])) {
-                            return (new ReceiptFinish($telegram))->execute();
-                        }
-                        return true;
-                    } else {
-                        return (new ReceiptPhotoBad($telegram))->execute();
-                    }
-                } else {
-                    return (new ReceiptPhotoBad($telegram))->execute();
+            if ($condition) {
+                if (!$profile->isAgreeOtherAndRulesYes()) {
+                    (new SendMessage($telegram))->execute('agree_other_welcome');
+                    return true;
                 }
+                if (!$newReceipt && self::isMaxReceiptPerDay($profile)) {
+                    (new SendMessage($telegram))->execute('max_receipts_per_day');
+                    return true;
+                }
+                @copy($tg_file, $filePath);
+                /*Отправить в АПМ*/
+                if (file_exists($filePath)) {
+                    chmod($filePath, 0777);
+                    $qrFile = null;
+                    try {
+                        $qrInfo = MyHelper::BarcodeProcess(Url::home(true) . 'uploads/receipt/' . $filename);
+                        if (strlen($qrInfo) > 60) {
+                            $qrFile = str_replace('&amp;', '&', $qrInfo);
+                        }
+                    } catch (\Throwable $e) {
+                        Yii::$app->errorHandler->logException($e);
+                    }
+                    $saveReceipt = Receipt::saveModel(true, $qrFile, $profile,  Receipt::SOURCE_MANUAL, $filename, $newReceipt);
+                    $devTg->sendMessage($saveReceipt->status);
+                    if (!in_array($saveReceipt->status, [Receipt::STATUS_APPROVED, Receipt::STATUS_REJECTED])) {
+                        return (new SendMessage($telegram))->execute('receipt_finish');
+                    }
+                    return true;
+                } else {
+                    return (new SendMessage($telegram))->execute('receipt_photo_bad');
+                }
+            } else {
+                return (new SendMessage($telegram))->execute('receipt_photo_bad');
+            }
         } else {
             if ($condition) {
                 if (!$photos['tmp_name'][$key]) {
@@ -1184,14 +1208,14 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             ->andWhere(['!=', 'status', self::STATUS_CHEKING])
             ->orderBy(['id' => SORT_DESC])->limit(30)->column();
 
-        if(count($statuses) < Suspended1day::RECEIPT_LIMIT) {
+        if(count($statuses) < 5) {
             return 0;
         }
-        $lastFiveStatuses = array_slice($statuses, 0, Suspended1day::RECEIPT_LIMIT);
+        $lastFiveStatuses = array_slice($statuses, 0, 5);
         if(!in_array(self::STATUS_APPROVED, $lastFiveStatuses)) {
             $profile->updateCounters(['suspended_count' => 1]);
             return self::SUSPENDED_1DAY;
-        } elseif(count($statuses) == SuspendedTillValidation::RECEIPT_LIMIT && !in_array(self::STATUS_APPROVED, $statuses)) {
+        } elseif(count($statuses) == 30 && !in_array(self::STATUS_APPROVED, $statuses)) {
             $profile->updateCounters(['suspended_count' => 1]);
             return self::SUSPENDED_TILL_VALIDATION;
         } else {

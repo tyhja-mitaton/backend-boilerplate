@@ -5,6 +5,7 @@ namespace app\modules\bots\controllers;
 use app\components\DeveloperTG;
 use app\components\helpers\MyHelper;
 use app\components\MainApiController;
+use app\modules\receipts\models\api\WidgetReceipt;
 use Longman\TelegramBot\Exception\TelegramException;
 use Throwable;
 use Yii;
@@ -65,9 +66,22 @@ class TelegramController extends MainApiController
 
     public function actionMiniApp(): string
     {
-        $this->layout = 'main-empty';
         Yii::$app->response->format = Response::FORMAT_HTML;
-        return $this->render('mini-app');
+        return $this->render('mini-app', ['userId' => Yii::$app->request->get('id')]);
+    }
+
+    public function actionAddReceipt()
+    {
+        try {
+            return WidgetReceipt::saveModel(false);
+        } catch (\Throwable $e) {
+            return [
+                'status' => 'error',
+                'result' => [
+                    'messages' => $e->getMessage(),
+                ],
+            ];
+        }
     }
 
 }
