@@ -16,42 +16,14 @@ use yii\helpers\Json;
  */
 class PrizeDistribution extends PrizeAuchan
 {
-    public const MAX_DIGITAL_PRIZES = 13201;
-    public const MAX_DIGITAL_PRIZES_FOR_PROFILE = 1;
-
-    public const CODE_DIGITAL_PRIZE_1 = 'digital_prize_1';
-    public const CODE_DIGITAL_PRIZE_2 = 'digital_prize_2';
-    public const CODE_DIGITAL_PRIZE_3 = 'digital_prize_3';
     public const CODE_PRIZE_AUCHAN_PHOTO = 'prize_auchan_photo';
-    public const CODE_PRIZE_AUCHAN_MOVIE= 'prize_auchan_movie';
-    public const CODE_PRIZE_AUCHAN_100K= 'prize_auchan_100k';
-
-    public const CODE_DIGITAL_MAP = [
-        self::CODE_PRIZE_AUCHAN_PHOTO => ['name' => 'Фотосессия для вас спитомцем', 'amount' => 5],
-        self::CODE_PRIZE_AUCHAN_MOVIE => ['name' => 'Мини-фильм о вашем питомце', 'amount' => 5],
-        self::CODE_PRIZE_AUCHAN_100K => ['name' => 'Главный приз 100 000р', 'amount' => 1],
-    ];
-
-    public const DIGITAL_PRIZE_LINKS = [
-        self::CODE_DIGITAL_PRIZE_1 => 'Delicados_BaileLoco.pdf',
-        self::CODE_DIGITAL_PRIZE_2 => 'Delicados_FotoFiesta.pdf',
-        self::CODE_DIGITAL_PRIZE_3 => 'Delicados_LuchaDeRisas.pdf',
-    ];
-
-    public const CODE_CERTIFICATE_MAGNIT_1000 = 'certificate_magnit_1000';
-    public const CODE_CERTIFICATE_MAGNIT_2000 = 'certificate_magnit_2000';
-    public const CODE_CERTIFICATE_MVIDEO_3500 = 'certificate_mvideo_3500';
-    public const CODE_CERTIFICATE_MVIDEO_15000 = 'certificate_mvideo_15000';
-    public const CODE_CERTIFICATE_MVIDEO_250000 = 'certificate_mvideo_250000';
-    public const CODE_SPECIAL_PRIZE = 'special_prize_4000';
+    public const CODE_PRIZE_AUCHAN_MOVIE = 'prize_auchan_movie';
+    public const CODE_PRIZE_AUCHAN_100K = 'prize_auchan_100k';
 
     public const CODE_PRIZES_MAP = [
-        self::CODE_CERTIFICATE_MAGNIT_1000 => ['name' => 'Сертификат «Магнит» номиналом 1000р.', 'amount' => 1000],
-        self::CODE_CERTIFICATE_MAGNIT_2000 => ['name' => 'Сертификаты «Магнит» общим номиналом 2000р.', 'amount' => 2000],
-        self::CODE_CERTIFICATE_MVIDEO_3500 => ['name' => 'Сертификат «М.Видео» на покупку Портативной колонки номиналом 3500р.', 'amount' => 3500],
-        self::CODE_CERTIFICATE_MVIDEO_15000 => ['name' => 'Сертификат «М.Видео» на покупку Пати-колонки номиналом 15000р.', 'amount' => 15000],
-        self::CODE_CERTIFICATE_MVIDEO_250000 => ['name' => 'Сертификат «М.Видео» на покупку Домашнего кинотеатра номиналом 250000р.', 'amount' => 250000],
-        self::CODE_SPECIAL_PRIZE => ['name' => 'Бокс для вечеринки «Delicados».', 'amount' => 4000],
+        self::CODE_PRIZE_AUCHAN_PHOTO => ['name' => 'Еженедельный приз - Фотосессия с питомцем', 'amount' => 0],
+        self::CODE_PRIZE_AUCHAN_MOVIE => ['name' => 'Еженедельный приз - Мини-фильм о питомце', 'amount' => 0],
+        self::CODE_PRIZE_AUCHAN_100K => ['name' => 'Главный приз – 100 000 (Сто тысяч) рублей', 'amount' => 100000],
     ];
 
     public const TYPE_PRIZES_MAP = [
@@ -108,94 +80,14 @@ class PrizeDistribution extends PrizeAuchan
         ],
     ];
 
-    public const CODE_MAIN_PRIZE = 'main_prize_500000';
-    public const MAIN_PRIZE = ['name' => 'Главный приз.', 'amount' => 100000];
     public const MAIN_STAGE = [
         'buy' => ['start' => '2025-01-15 00:00:00', 'end' => '2025-02-28 23:59:59'],
         'registration' => ['start' => '2025-01-15 00:00:00', 'end' => '2025-02-28 23:59:59'],
         'date' => '2025-01-15'
     ];
 
-    public const CODE_GAME_PRIZE = 'game_prize_20000';
-    public const GAME_PRIZE = ['name' => 'Годовой запас «Delicados».', 'amount' => 20971.25];
     public const LIMIT_DATE_CREATE_PROFILE = '2025-02-21 23:59:59';
 
-    /**
-     * 1 => "Delicados Чипсы кукурузные «начос» со вкусом сыра",
-     * 2 => "Delicados Чипсы кукурузные «начос» с кусочками оливок и паприкой",
-     * 3 => "Delicados Чипсы кукурузные «начос» со вкусом «Пикантная сальса» с кусочками перца чили халапеньо",
-     * 4 => "Delicados Чипсы кукурузные «начос» со вкусом «Лобстер» с кусочками оливок",
-     * 5 => "Delicados Чипсы кукурузные «начос» оригинальные",
-     */
-    private const PATTERNS_GROUP_DELICADOS = [1,2,3,4,5];
-    private const PATTERNS_GROUP_DELICADOS_SPECIAL = [3,4];
-
-    /**
-     * @param int $profile_id
-     * @param int $receipt_id
-     * @return Prize|null
-     * @throws \yii\db\Exception
-     */
-    public static function addDigitalPrizeForProfile(int $profile_id, int $receipt_id): ?Prize
-    {
-        $profile = Profile::findOne($profile_id);
-        if (!$profile) {
-            return null;
-        }
-
-        $countPrizes = self::find()
-            ->where(['type' => self::TYPE_DIGITAL])
-            ->andWhere(['!=', 'prize.status', self::STATUS_REJECTED])
-            ->count();
-        if ($countPrizes >= self::MAX_DIGITAL_PRIZES) {
-            return null;
-        }
-
-        $countReceiptPrizes = self::find()
-            ->where(['receipt_id' => $receipt_id, 'type' => self::TYPE_DIGITAL])
-            ->andWhere(['!=', 'prize.status', self::STATUS_REJECTED])
-            ->count();
-        if ($countReceiptPrizes > 0) {
-            return null;
-        }
-
-        $profilePrizes = self::find()
-            ->where(['profile_id' => $profile_id, 'type' => self::TYPE_DIGITAL])
-            ->andWhere(['!=', 'prize.status', self::STATUS_REJECTED])
-            ->all();
-        if (count($profilePrizes) >= self::MAX_DIGITAL_PRIZES_FOR_PROFILE) {
-            return null;
-        }
-
-        $profilePrizeCodes = [];
-        foreach ($profilePrizes as $prize) {
-            $profilePrizeCodes[] = $prize->code;
-        }
-        $profileNonexistentCodes = array_diff(array_keys(self::CODE_DIGITAL_MAP), $profilePrizeCodes);
-        $profileNonexistentCodes = array_values($profileNonexistentCodes);
-        if (count($profileNonexistentCodes) === 0) {
-            return null;
-        }
-        $prizeCode = $profileNonexistentCodes[0];
-
-        $result = self::savePrize(
-            $profile_id,
-            $receipt_id,
-            self::CATEGORY_GUARANTEED,
-            self::TYPE_DIGITAL,
-            $prizeCode,
-            Json::encode(self::CODE_DIGITAL_MAP[$prizeCode]),
-            '2024-10-01',
-            self::DIGITAL_PRIZE_LINKS[$prizeCode]
-        );
-        $result->updateAttributes(['status' => self::STATUS_APPROVED]);
-
-        if ($result && $result->id) {
-            UniSender::sendMail($profile->email, $prizeCode, []);
-        }
-
-        return $result;
-    }
 
     /**
      * @return array|null
@@ -326,6 +218,7 @@ class PrizeDistribution extends PrizeAuchan
         return Profile::find()->select(['id'])
             ->andWhere(['>', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE]);
     }
+
     /**
      * @return bool
      */
@@ -369,12 +262,9 @@ class PrizeDistribution extends PrizeAuchan
 
         return $query->andWhere(['!=', 'p.status', self::STATUS_REJECTED])
             ->andWhere(['in', 'p.code', [
-                self::CODE_CERTIFICATE_MAGNIT_1000,
-                self::CODE_CERTIFICATE_MAGNIT_2000,
-                self::CODE_CERTIFICATE_MVIDEO_3500,
-                self::CODE_CERTIFICATE_MVIDEO_15000,
-                self::CODE_CERTIFICATE_MVIDEO_250000,
-                self::CODE_SPECIAL_PRIZE
+                self::CODE_PRIZE_AUCHAN_PHOTO,
+                self::CODE_PRIZE_AUCHAN_MOVIE,
+                self::CODE_PRIZE_AUCHAN_100K,
             ]]);
     }
 
@@ -391,7 +281,7 @@ class PrizeDistribution extends PrizeAuchan
      * @return self
      * @throws \yii\db\Exception
      */
-    private static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null, $useTime = null): PrizeDistribution
+    public static function savePrize($profileId, $receiptId, $category, $type, $code, $data, $stageDate, $link = null, $useTime = null): PrizeDistribution
     {
         $model = new self();
         $model->profile_id = $profileId;
@@ -434,8 +324,8 @@ class PrizeDistribution extends PrizeAuchan
                 if (count($oldWinnersPersons) > 0) {
                     $oldWinnersPersons = array_unique($oldWinnersPersons);
                     $query->joinWith('profile')
-                    ->andWhere(['not in', $alias . '.profile_id', $oldWinnersPersons])
-                    ->andWhere(['>=', 'profile.petcoin_count', 3]);
+                        ->andWhere(['not in', $alias . '.profile_id', $oldWinnersPersons])
+                        ->andWhere(['>=', 'profile.petcoin_count', 3]);
                 }
             }
         }

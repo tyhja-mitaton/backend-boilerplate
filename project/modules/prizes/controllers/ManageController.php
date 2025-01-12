@@ -3,11 +3,14 @@
 namespace app\modules\prizes\controllers;
 
 use app\components\CRUDController;
+use app\modules\prizes\models\AddPrizeForm;
 use app\modules\prizes\models\Prize;
 use app\modules\prizes\models\PrizeCreate;
 use app\modules\prizes\models\PrizeDistribution;
 use app\modules\prizes\models\PrizeIndex;
 use app\modules\prizes\models\PrizeUpdate;
+use app\modules\receipts\models\Receipt;
+use yii\helpers\ArrayHelper;
 
 /**
  * CRUD actions for Prize model.
@@ -21,9 +24,8 @@ class ManageController extends CRUDController
     ];
 
     public array $topButtons = [
-        'Запуск розыгрыша' => '/prizes/manage/periodical-distribution',
-        'Cписок чеков для главного розыгрыша' => '/receipts/main-raffles',
-        'Cписок участников для розыгрыша специального приза' => '/profiles/game',
+        'Добавить победителя' => '/prizes/manage/add',
+        'Список чеков для главного розыгрыша' => '/receipts/main-raffles',
     ];
 
     public string $model = Prize::class;
@@ -54,5 +56,34 @@ class ManageController extends CRUDController
             \Yii::$app->session->setFlash('error', 'Произошла ошибка, либо дата распределения призов еще не наступила.');
         }
         return $this->redirect(\Yii::$app->request->referrer);
+    }
+
+    public function actionAdd()
+    {
+        $addPrizeForm = new AddPrizeForm();
+
+        if ($addPrizeForm->load(\Yii::$app->request->post()) && $addPrizeForm->validate() && $addPrizeForm->save()) {
+            return $this->redirect('index');
+        }
+
+        $receiptList = Receipt::find()->select(['receipt.id rid', 'email', 'phone'])
+            ->joinWith('profile')
+            ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED])
+            ->indexBy('rid')->asArray()->all();
+        $receiptList = ArrayHelper::map($receiptList, 'rid', function ($data) {
+            return "ID чека: " . $data['rid'] . ", Email: " . $data['email'] . ", Телефон: " . $data['phone'];
+        });
+
+        $prizeList = [
+            PrizeDistribution::CODE_PRIZE_AUCHAN_PHOTO => 'Еженедельный приз - Фотосессия с питомцем',
+            PrizeDistribution::CODE_PRIZE_AUCHAN_MOVIE => 'Еженедельный приз - Мини-фильм о питомце',
+            PrizeDistribution::CODE_PRIZE_AUCHAN_100K => 'Главный приз – 100 000 (Сто тысяч) рублей',
+        ];
+
+        return $this->render('add', [
+            'addPrizeForm' => $addPrizeForm,
+            'receiptList' => $receiptList,
+            'prizeList' => $prizeList
+        ]);
     }
 }
