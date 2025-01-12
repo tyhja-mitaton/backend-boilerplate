@@ -728,14 +728,13 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         ], $attributes);
         $this->updateAttributes($fields);
         $this->saveHistory(ReceiptHistory::ACTION_STATUS, array_keys($fields));
-        if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
-            $this->profile->sendTelegramMessage('app\components\telegram\Receipt' . ucfirst($status));
-            $this->sendReceiptStatusEmail($status);
-        }
-
         if ($this->status == self::STATUS_APPROVED) {
             $this->profile->updateCounters(['petcoin_count' => 3]);
             //PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
+        }
+        if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
+            $this->profile->sendTelegramMessage('app\components\telegram\Receipt' . ucfirst($status));
+            $this->sendReceiptStatusEmail($status);
         }
     }
 

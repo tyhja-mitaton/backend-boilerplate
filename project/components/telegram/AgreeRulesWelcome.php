@@ -28,7 +28,7 @@ class AgreeRulesWelcome extends Command
     ];
     private $frontendUrl;
     private array $templates = [];
-    private string $extraText = 'Добрый день!  До получения приза остался всего один шаг!   Покупайте товары-участники на любую сумму. Загружайте сюда чеки и воспользуйтесь шансом получить ценные призы!';
+    private string $extraText = "Добрый день!  До получения приза остался всего один шаг!\n\nПокупайте товары-участники на любую сумму.\nЗагружайте сюда чеки и воспользуйтесь шансом получить ценные призы!";
 
     public function __construct(Telegram $telegram)
     {
