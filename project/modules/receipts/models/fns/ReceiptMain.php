@@ -17,7 +17,7 @@ abstract class ReceiptMain extends Receipt
 {
     public array $checkRules = [
         'maxSum' => 123123999324231, //максимальная сумма в копейках
-        'minSum' => 50000, //минимальная сумма в чеке в копейках
+        'minSum' => 5500, //минимальная сумма в чеке в копейках
         'checkSumBeforeFns' => false, //проверку суммы чека до отправки ФНС
         'rejectOnReceiptTinNotExists' => true, //отклонить если ИНН не найден в списке
         'autoActionOnBlackProduct' => 'none', //автоматическое действие при нахождении продукта из черного списка, none-ничего не делать reject-отклонить frod-отметить как фрод
@@ -178,8 +178,13 @@ abstract class ReceiptMain extends Receipt
             return false;
         }
         //Если сумма чека не соответсвует правилам отклоняем
-        if ($this->checkRules['checkSumBeforeFns'] && ($parseQR['sum'] < $this->checkRules['minSum'] || $parseQR['sum'] > $this->checkRules['maxSum'])) {
+        /*if ($this->checkRules['checkSumBeforeFns'] && ($parseQR['sum'] < $this->checkRules['minSum'] || $parseQR['sum'] > $this->checkRules['maxSum'])) {
             $this->changeStatus(self::STATUS_REJECTED, 'Сумма покупки в чеке не соответствует правилам');
+            return false;
+        }*/
+        //если сумма чека меньше 55р, то считаем что покупка была за баллы (для акции ашана)
+        if ($parseQR['sum'] < $this->checkRules['minSum']) {
+            $this->changeStatus(self::STATUS_REJECTED, 'Чек был оплачен баллами Ашан');
             return false;
         }
         $dateStart = Param::getParam('promoStartDateTime');

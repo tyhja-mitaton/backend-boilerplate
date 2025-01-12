@@ -651,7 +651,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
         if ($this->telegram_id) {
             $telegram = new Telegram();
             $telegram->profile = $this;
-            return (new $class($telegram))->execute();
+            return (new $class($telegram))->execute($text);
         }
         return false;
     }

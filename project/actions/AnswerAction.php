@@ -41,7 +41,7 @@ class AnswerAction extends Action
             $model->user_id = Yii::$app->user->id;
             $model->save();
             if ($this->notificationEnabled && $model->answer && $model->profile_id && $model->profile) {
-                $messageClass = Inflector::camelize($this->messageType);
+                $messageClass = 'app\components\telegram\\'. Inflector::camelize($this->messageType);
                 $model->profile->sendTelegramMessage($messageClass, 'Получен ответ от оператора: «' . $model->answer . '»');
             }
         }

@@ -59,7 +59,7 @@ class FAQWelcome extends Command
 
     protected string $text = 'Пожалуйста, выберите тему вопроса💫';
     protected array $buttons = [
-        [['text' => 'Вернуться в меню', 'callback_data' => 'agree_rules_welcome']],
+        [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
     ];
 
     public function execute(...$params)

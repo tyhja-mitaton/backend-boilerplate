@@ -14,15 +14,16 @@ class FeedbackAnswer extends Command
 
     public function execute(...$params)
     {
-        return $this->send();
+        return $this->send($params[0]);
     }
 
-    private function send(): bool|string|ServerResponse
+    private function send($text): bool|string|ServerResponse
     {
         $this->chatId = $this->telegram->profile->telegram_id;
         if (!$this->chatId) {
             return false;
         }
+        $this->text = $text;
         $telegramResponse = $this->sendMessage();
         $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
