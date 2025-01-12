@@ -63,7 +63,7 @@ trait UtilsTrait
 
         if (stripos($text, '{{miniAppUrl}}') !== false) {
             if (!empty($this->telegram->profile) && !empty($this->telegram->miniAppUrl)) {
-                $miniAppUrl = $this->telegram->miniAppUrl . '?id=' . $this->telegram->profile->id;
+                $miniAppUrl = $this->telegram->miniAppUrl;
                 $text = str_replace('{{miniAppUrl}}', $miniAppUrl, $text);
             } else {
                 return false;
