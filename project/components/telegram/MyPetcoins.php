@@ -34,8 +34,10 @@ class MyPetcoins extends Command
         $this->templates['petcoinCount'] = $this->telegram->profile->petcoin_count;
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
         $this->text = $body['text'];
+        $this->buttons = [];
+        $this->sendSticker(\Yii::$app->params['telegram']['stickerPetcoinsCount']);//Url::to([self::IMAGE_PATH, 't' => time()], 'https')
         $this->buttons = empty($buttons) ? $body['buttons'] : $buttons;
-        $telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
+        $telegramResponse = $this->sendMessage();
         if(empty($buttons)) {
             $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
         }
