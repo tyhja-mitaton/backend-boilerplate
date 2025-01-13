@@ -58,9 +58,7 @@ class FAQWelcome extends Command
     ];
 
     protected string $text = 'Пожалуйста, выберите тему вопроса💫';
-    protected array $buttons = [
-        [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
-    ];
+    protected array $buttons = [];
 
     public function execute(...$params)
     {
@@ -79,6 +77,7 @@ class FAQWelcome extends Command
             $this->buttons[] = [['text' => $question[0], 'callback_data' => 'faq_question' . $i]];
             $i++;
         }
+        $this->buttons[] = [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']];
         $telegramResponse = $this->sendMessage();
         $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $telegramResponse);
 
