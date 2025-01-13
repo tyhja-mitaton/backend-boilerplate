@@ -6,6 +6,7 @@ use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
 use app\modules\reports\models\subparagraphs\NumberParticipantsRegisteredReceipt;
 use app\modules\reports\models\subparagraphs\NumberProductsInReceipts;
 use app\modules\reports\models\subparagraphs\ParticipantsByRegion;
+use app\modules\reports\models\subparagraphs\PetcoinsByProfile;
 use app\modules\reports\models\subparagraphs\PrizesGivenAward;
 use app\modules\reports\models\subparagraphs\ReasonRejectingCheck;
 use app\modules\reports\models\subparagraphs\ReceiptByRegion;
@@ -22,6 +23,7 @@ use app\modules\reports\models\subparagraphs\TotalUniqueParticipants;
 use app\modules\reports\models\subparagraphs\TotalUniqueParticipantsOneReceipt;
 use yii\di\Instance;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Inflector;
 use yii\helpers\Json;
 
 /**
@@ -74,7 +76,8 @@ class ReportsTemplate extends \yii\db\ActiveRecord
         SplitGeoTop10::class,
         NumberProductsInReceipts::class,
         NumberParticipantsRegisteredReceipt::class,
-        ReasonRejectingCheck::class
+        ReasonRejectingCheck::class,
+        PetcoinsByProfile::class,
     ];
 
 
@@ -290,7 +293,7 @@ class ReportsTemplate extends \yii\db\ActiveRecord
         foreach (self::SUBPARAGRAPHS as $subparagraph) { /** @var AbstractSubParagraph $subparagraph */
             $object = Instance::ensure($subparagraph, AbstractSubParagraph::class);
             $object->rewrite = $rewrite;
-            if ($subparagraph::getAttribute() === $attribute) {
+            if ($subparagraph::getAttribute() === $attribute || $subparagraph::getAttribute() === lcfirst(Inflector::camelize($attribute))) {
                 return $object;
             }
         }

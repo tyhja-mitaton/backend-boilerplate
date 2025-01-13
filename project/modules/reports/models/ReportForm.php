@@ -2,8 +2,10 @@
 
 namespace app\modules\reports\models;
 
+use app\modules\profiles\models\Profile;
 use yii\base\Model;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Inflector;
 
 class ReportForm extends Model
 {
@@ -77,6 +79,8 @@ class ReportForm extends Model
                 $this->_attributes[$key] = $value;
             } elseif ($key == 'periods') {
                 $this->periods = $value;
+            } elseif (array_key_exists(lcfirst(Inflector::camelize($key)), $this->_attributes)) {
+                $this->_attributes[lcfirst(Inflector::camelize($key))] = !empty($value);
             }
         }
     }
@@ -88,6 +92,9 @@ class ReportForm extends Model
     {
         if (array_key_exists($name, $this->_attributes)) {
             $this->_attributes[$name] = $value;
+            if(method_exists($this, 'set'.ucfirst($name))) {
+                $this->{'set'.ucfirst($name)}($value);
+            }
         } else {
             parent::__set($name, $value);
         }
@@ -99,6 +106,9 @@ class ReportForm extends Model
     public function __get($name)
     {
         if (array_key_exists($name, $this->_attributes)) {
+            if(method_exists($this, 'get'.ucfirst($name))) {
+                return $this->{'get'.ucfirst($name)}();
+            }
             return $this->_attributes[$name];
         } else {
             return parent::__get($name);
@@ -129,6 +139,23 @@ class ReportForm extends Model
             }
         }
         return $attributes;
+    }
+
+    public function setPetcoinsByProfile($enabled)
+    {
+        if($enabled) {
+            $tgIds = Profile::find()->select('telegram_id')->column();
+            $this->_attributes['petcoins_by_profile'] = implode(',', $tgIds);
+            unset($this->_attributes['petcoinsByProfile']);
+        } else {
+            $this->_attributes['petcoins_by_profile'] = null;
+            unset($this->_attributes['petcoinsByProfile']);
+        }
+    }
+
+    public function getPetcoinsByProfile()
+    {
+        return array_key_exists('petcoinsByProfile', $this->_attributes) && !empty($this->_attributes['petcoinsByProfile']);
     }
 
 }

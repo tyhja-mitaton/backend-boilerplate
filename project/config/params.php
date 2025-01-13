@@ -60,6 +60,7 @@ return [
         'chatId' => env('TELEGRAM_LOG_CHAT_ID'),
         'stickerReceiptApproved' => env('STICKER_RECEIPT_APPROVED'),
         'stickerReceiptRejected' => env('STICKER_RECEIPT_REJECTED'),
+        'stickerPetcoinsCount' => env('STICKER_PETCOINS_COUNT'),
     ],
     'graylog' => [
         'host' => env('GRAYLOG_HOST'),
