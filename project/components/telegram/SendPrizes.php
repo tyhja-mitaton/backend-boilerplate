@@ -13,14 +13,12 @@ use yii\helpers\Url;
 
 class SendPrizes extends Command
 {
-    use UtilsTrait;
     protected string $text = 'Для получения приза свяжитесь, пожалуйста, с организатором акции по акционной почте auchan@tma-draft.com';
     protected array $buttons = [
-        [['text' => 'Перейти в личный кабинет на сайте', 'callback_data' => 'callback_data', 'url' => '{{frontendUrl}}']],
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
     ];
     private $frontendUrl;
-    private array $templates = [];
+
     const TYPE = 'my_prizes';
     const TYPE_EMPTY = 'my_prizes_empty';
     const IMAGE_PRIZE_WEEK_PHOTO = '/images/prize_week_photo.jpg';
@@ -54,25 +52,23 @@ class SendPrizes extends Command
             $return = '';
             $countPrizes = count($prizes);
             $currentPrizes = 0;
+            $btns = $this->buttons;
             foreach ($prizes as $prize) {  /** @var Prize $prize */
                 $currentPrizes++;
                 //$this->templates['typePrize'] = Prize::CATEGORY_MAP_TELEGRAM_BOT[$prize->category];
                 //$this->templates['prizeName'] = Prize::TYPE_MAP_TELEGRAM_BOT[$prize->type];
-                $this->buttons = [];
                 if ($currentPrizes !== $countPrizes) {
-                    $this->buttons = ['buttons' => []];
+                    $this->buttons = [];
+                } else {
+                    $this->buttons = $btns;
                 }
-                $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
-                $this->text = $body['text'];
-                $this->buttons = $body['buttons'];
-                //$return = $this->sendMessage();
                 $prizePhoto = match ($prize->type) {
                     PrizeAuchan::PRIZE_PHOTO => self::IMAGE_PRIZE_WEEK_PHOTO,
                     PrizeAuchan::PRIZE_MOVIE => self::IMAGE_PRIZE_WEEK_MOVIE,
                     PrizeAuchan::PRIZE_100K => self::IMAGE_PRIZE_MAIN,
                 };
                 $return = $this->sendPhoto(Url::to([$prizePhoto, 't' => time()], 'https'));
-                $this->telegram->saveRequest(self::TYPE, $body, $return);
+                $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $return);
             }
             return $return;
         }
