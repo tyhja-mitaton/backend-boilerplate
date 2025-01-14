@@ -61,6 +61,7 @@ return [
         'stickerReceiptApproved' => env('STICKER_RECEIPT_APPROVED'),
         'stickerReceiptRejected' => env('STICKER_RECEIPT_REJECTED'),
         'stickerPetcoinsCount' => env('STICKER_PETCOINS_COUNT'),
+        'stickerPrize' => env('STICKER_PRIZE'),
     ],
     'graylog' => [
         'host' => env('GRAYLOG_HOST'),
