@@ -1,14 +1,18 @@
 <?php
 
+use app\modules\users\models\User;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\web\YiiAsset;
 
 /** @var yii\web\View $this */
 /** @var app\components\ActiveRecord $model */
+/** @var \app\components\CRUDController $controller */
 
 $this->title = 'Обзор '.$this->context->words[2].' №'.$model->id;
 $this->params['breadcrumbs'][] = ['label' => $this->context->words[0], 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+$user = User::findOne(Yii::$app->user->id);
 
 YiiAsset::register($this);
 ?>
@@ -18,14 +22,13 @@ YiiAsset::register($this);
             <div class="row">
                 <div class="col-md-12">
                     <p>
-                        <?= Html::a('Изменить', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-                        <?= Html::a('Удалить', ['delete', 'id' => $model->id], [
-                            'class' => 'btn btn-danger',
-                            'data' => [
-                                'confirm' => 'Вы действительно хотите удалить запись?',
-                                'method' => 'post',
-                            ],
-                        ]) ?>
+                        <?php foreach ($controller->viewButtonsConfig($model) as $button) {
+                            if (!isset($button['visible']) || $button['visible']) {
+                                if (empty($button['roles']) || ArrayHelper::isIn($user->role, $button['roles'])) {
+                                    echo Html::a($button['label'], $button['url'], $button['options']) . '&nbsp;';
+                                }
+                            }
+                        } ?>
                     </p>
                     <?= $this->render('_view', [
                         'type' => 'viewable',

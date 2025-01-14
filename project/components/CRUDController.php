@@ -113,6 +113,29 @@ class CRUDController extends Controller
         return true;
     }
 
+    public function viewButtonsConfig($model): array
+    {
+        return [
+            'update' => [
+                'label' => 'Изменить',
+                'url' => ['update', 'id' => $model->id],
+                'visible' => $this->updatable($model),
+                'options' => ['class' => 'btn btn-primary'],
+                'roles' => [],
+            ],
+            'delete' => [
+                'label' => 'Удалить',
+                'url' => ['delete', 'id' => $model->id],
+                'visible' => $this->deletable($model),
+                'options' => ['class' => 'btn btn-danger', 'data' => [
+                    'confirm' => 'Вы действительно хотите удалить запись?',
+                    'method' => 'post',
+                ]],
+                'roles' => ['superadmin'],
+            ],
+        ];
+    }
+
     /**
      * Lists all models.
      *
@@ -163,6 +186,7 @@ class CRUDController extends Controller
         }
         return $this->render('@app/views/crud/view', [
             'model' => $model,
+            'controller' => $this,
         ]);
     }
 
