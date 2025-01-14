@@ -175,17 +175,7 @@ class Report extends Component
             }
 
             fputcsv($fp, $this->row('РАЗЫГРАНО ПРИЗОВ'));
-            $prizeMap = [
-                Prize::TYPE_DIGITAL => 'Гарантированный (игры для вечеринки)',
-                Prize::TYPE_CERT_MAGNIT_1000 => 'Еженедельный Сертификат «Магнит» 1 000 рублей',
-                Prize::TYPE_CERT_MAGNIT_2000 => 'Еженедельный Сертификат «Магнит» 2 000 рублей',
-                Prize::TYPE_CERT_MVIDEO_3500 => 'Сертификат «М.Видео» номиналом 3 500 рублей (колонка)',
-                Prize::TYPE_CERT_MVIDEO_15000 => 'Сертификат «М.Видео» номиналом 15 000 рублей (пати-колонка)',
-                Prize::TYPE_CERT_MVIDEO_250000 => 'Сертификат «М.Видео» номиналом 250 000 рублей (кинотеатр)',
-                Prize::TYPE_SPECIAL_PRIZE => 'Бокс для вечеринки 4000 рублей',
-                Prize::TYPE_GAME_PRIZE => 'Годовой запас Delicados Nachos 13 631 рублей',
-                Prize::TYPE_MAIN_PRIZE => 'Главынй приз 500 000 рублей на вечеринку',
-            ];
+            $prizeMap = Prize::TYPE_MAP;
             foreach ($prizeMap as $type => $typeName) {
                 fputcsv($fp, $this->row($typeName, static function ($start, $finish) use ($type) {
                     return Prize::find()

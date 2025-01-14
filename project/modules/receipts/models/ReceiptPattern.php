@@ -60,12 +60,15 @@ class ReceiptPattern extends ActiveRecord implements YesOrNoInterface
     }
 
     public const GROUP_MAP = [
-        1 => "Delicados Чипсы кукурузные «начос» со вкусом сыра",
-        2 => "Delicados Чипсы кукурузные «начос» с кусочками оливок и паприкой",
-        3 => "Delicados Чипсы кукурузные «начос» со вкусом «Пикантная сальса» с кусочками перца чили халапеньо",
-        4 => "Delicados Чипсы кукурузные «начос» со вкусом «Лобстер» с кусочками оливок",
-        5 => "Delicados Чипсы кукурузные «начос» оригинальные",
-        6 => "Whiskas",
+        1 => "PEDIGREE",
+        2 => "CESAR",
+        3 => "CHAPPI",
+        4 => "PERFECT FIT",
+        5 => "NATURE’S TABLE",
+        6 => "WHISKAS",
+        7 => "SHEBA",
+        8 => "DREAMIES",
+        9 => "KITEKAT",
     ];
 
     public function behaviors(): array

@@ -48,15 +48,9 @@ class Prize extends ActiveRecord implements YesOrNoInterface
 {
     use FirstOrCreate;
 
-    const TYPE_DIGITAL = 1;
-    const TYPE_CERT_MAGNIT_1000 = 2;
-    const TYPE_CERT_MAGNIT_2000 = 3;
-    const TYPE_CERT_MVIDEO_3500 = 4;
-    const TYPE_CERT_MVIDEO_15000 = 5;
-    const TYPE_CERT_MVIDEO_250000 = 6;
-    const TYPE_SPECIAL_PRIZE = 7;
-    const TYPE_MAIN_PRIZE = 8;
-    const TYPE_GAME_PRIZE = 9;
+    const TYPE_AUCHAN_PHOTO = 1;
+    const TYPE_AUCHAN_MOVIE = 2;
+    const TYPE_AUCHAN_100K = 3;
 
     public const STATUS_NONE = 'none';
     public const STATUS_CHECKING = 'checking';
@@ -108,27 +102,15 @@ class Prize extends ActiveRecord implements YesOrNoInterface
     ];
 
     public const TYPE_MAP = [
-        self::TYPE_DIGITAL => 'Диджитал-подарок.',
-        self::TYPE_CERT_MAGNIT_1000 => 'Сертификат «Магнит» номиналом 1000р.',
-        self::TYPE_CERT_MAGNIT_2000 => 'Сертификаты «Магнит» общим номиналом 2000р.',
-        self::TYPE_CERT_MVIDEO_3500 => 'Сертификат «М.Видео» на покупку Портативной колонки номиналом 3500р.',
-        self::TYPE_CERT_MVIDEO_15000 => 'Сертификат «М.Видео» на покупку Пати-колонки номиналом 15000р.',
-        self::TYPE_CERT_MVIDEO_250000 => 'Сертификат «М.Видео» на покупку Домашнего кинотеатра номиналом 250000р.',
-        self::TYPE_SPECIAL_PRIZE => 'Бокс для вечеринки «Delicados».',
-        self::TYPE_MAIN_PRIZE => 'Главный приз 500000р.',
-        self::TYPE_GAME_PRIZE => 'Годовой запас «Delicados».',
+        self::TYPE_AUCHAN_PHOTO => 'Еженедельный приз - Фотосессия с питомцем',
+        self::TYPE_AUCHAN_MOVIE => 'Еженедельный приз - Мини-фильм о питомце',
+        self::TYPE_AUCHAN_100K => 'Главный приз – 100 000 (Сто тысяч) рублей',
     ];
 
     public const TYPE_MAP_TELEGRAM_BOT = [
-        self::TYPE_DIGITAL => 'Диджитал-подарок',
-        self::TYPE_CERT_MAGNIT_1000 => 'Сертификат Магнит 1 000 рублей.',
-        self::TYPE_CERT_MAGNIT_2000 => 'Сертификат Магнит, номиналом 2 000 рублей.',
-        self::TYPE_CERT_MVIDEO_3500 => 'Сертификат М.Видео на покупку Портативной колонки номиналом 3 500 рублей!',
-        self::TYPE_CERT_MVIDEO_15000 => 'Сертификат М.Видео на покупку Пати-колонки номиналом 15 000 рублей!',
-        self::TYPE_CERT_MVIDEO_250000 => 'Сертификат М.Видео на покупку Домашнего кинотеатра номиналом 250 000 рублей!',
-        self::TYPE_SPECIAL_PRIZE => 'Бокс для вечеринки «Delicados»!',
-        self::TYPE_MAIN_PRIZE => ' ',
-        self::TYPE_GAME_PRIZE => 'Годовой запас Delicados!',
+        self::TYPE_AUCHAN_PHOTO => 'Еженедельный приз - Фотосессия с питомцем',
+        self::TYPE_AUCHAN_MOVIE => 'Еженедельный приз - Мини-фильм о питомце',
+        self::TYPE_AUCHAN_100K => 'Главный приз – 100 000 (Сто тысяч) рублей',
     ];
 
     public const CERTIFICATE_PATH = '@app/html/prizes/';
