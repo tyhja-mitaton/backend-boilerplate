@@ -44,7 +44,8 @@ create_env: check_dir
 	echo "TELEGRAM_LOG_BOT_TOKEN=$(TELEGRAM_LOG_BOT_TOKEN)" >> .env && \
 	echo "STICKER_RECEIPT_APPROVED=$(STICKER_RECEIPT_APPROVED)" >> .env && \
 	echo "STICKER_RECEIPT_REJECTED=$(STICKER_RECEIPT_REJECTED)" >> .env && \
-	echo "STICKER_PETCOINS_COUNT=$(STICKER_PETCOINS_COUNT)" >> .env
+	echo "STICKER_PETCOINS_COUNT=$(STICKER_PETCOINS_COUNT)" >> .env && \
+	echo "STICKER_PRIZE=$(STICKER_PRIZE)" >> .env
 
 create_db:
 	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql database create $(DBS_NAME) --cluster-id c9qhb2purs09ftfug5qn

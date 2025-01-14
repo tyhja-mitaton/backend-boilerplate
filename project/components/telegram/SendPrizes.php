@@ -67,6 +67,7 @@ class SendPrizes extends Command
                     PrizeAuchan::PRIZE_MOVIE => self::IMAGE_PRIZE_WEEK_MOVIE,
                     PrizeAuchan::PRIZE_100K => self::IMAGE_PRIZE_MAIN,
                 };
+                $this->sendSticker(\Yii::$app->params['telegram']['stickerPrize']);
                 $return = $this->sendPhoto(Url::to([$prizePhoto, 't' => time()], 'https'));
                 $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $this->buttons], $return);
             }

@@ -260,7 +260,7 @@ class TelegramHandler extends Component
             return $this->createFeedback($profile, $messageText);
         }
 
-        if ($lastType === 'receipt_photo_welcome' || $lastType === 'receipt_photo_bad') {
+        /*if ($lastType === 'receipt_photo_welcome' || $lastType === 'receipt_photo_bad') {
             if ($messagePhoto || $messageDocument) {
                 $fileId = $messagePhoto ?: $messageDocument;
                 $result = $this->telegram->request('getFile', ['file_id' => $fileId])->getResult();
@@ -271,7 +271,7 @@ class TelegramHandler extends Component
                 }
             }
             return true;//(new ReceiptPhotoBad($this->telegram))->execute();
-        }
+        }*/
 
         $patterns = [
             "/^[0-9]{16}$/" => ['fn', 'receipt_fd_welcome'],
