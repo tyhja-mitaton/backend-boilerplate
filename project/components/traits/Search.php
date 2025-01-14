@@ -169,7 +169,7 @@ trait Search
                             $val = $call($model, true);
                             $values[$f] = $val ? strip_tags($val) : null;
                         } else {
-                            $values[$f] = $model->{$field};
+                            $values[$f] = isset($model->{$field}) ? $model->{$field} : null;
                         }
                         if (ArrayHelper::keyExists('customValue', $fieldData) && $fieldData['customValue'] && ArrayHelper::keyExists('show', $fieldData)) {
                             $call = $fieldData['show'];

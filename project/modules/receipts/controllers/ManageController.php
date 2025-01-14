@@ -33,6 +33,7 @@ class ManageController extends CRUDController
         'Паттерны' => '/receipts/pattern',
         'Продукты' => '/receipts/product',
         'История' => '/receipts/history',
+        'Отчёт по чекам' => '/receipts/report',
     ];
 
     public string $model = Receipt::class;
