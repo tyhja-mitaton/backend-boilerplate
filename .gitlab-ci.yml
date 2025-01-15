@@ -85,7 +85,7 @@ bootstrap-db-prod:
   after_script:
     - docker context use default
   only:
-    - prod
+    - main
   tags:
     - frontend
   when: manual
@@ -97,7 +97,7 @@ stage-raffle-prod:
   script:
     - make stage_raffle
   only:
-    - prod
+    - main
   after_script:
     - docker context use default
   tags:
@@ -114,6 +114,6 @@ build-and-deploy-prod:
   after_script:
     - docker context use default
   only:
-    - prod
+    - main
   tags:
     - frontend
