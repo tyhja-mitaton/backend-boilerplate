@@ -79,7 +79,7 @@ build-and-deploy-stage:
 bootstrap-db-prod:
   stage: migrate-db
   before_script:
-    - docker context use 5ka-prod
+    - docker context use nuri-prod
   script:
     - make migrate_db
   after_script:
@@ -93,7 +93,7 @@ bootstrap-db-prod:
 stage-raffle-prod:
   stage: raffle
   before_script:
-    - docker context use 5ka-prod
+    - docker context use nuri-prod
   script:
     - make stage_raffle
   only:
@@ -108,7 +108,7 @@ stage-raffle-prod:
 build-and-deploy-prod:
   stage: deploy
   before_script:
-    - docker context use 5ka-prod
+    - docker context use nuri-prod
   script:
     - make compose_deploy
   after_script:
