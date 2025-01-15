@@ -169,7 +169,7 @@ class TelegramHandler extends Component
             return (new MainMenu($this->telegram))->execute();
         }
 
-        if (ArrayHelper::isIn($messageText, ['main_menu', '/start'])) {
+        if (str_contains($messageText, '/start') || $messageText === 'main_menu') {
             if (!$profile->isAgreeOtherAndRulesYes()) {
                 //return (new AgreeOtherWelcome($this->telegram))->execute();
                 return (new AgreeRulesWelcome($this->telegram))->execute();
