@@ -19,6 +19,8 @@ use app\modules\reports\models\subparagraphs\TotalPlayedGame;
 use app\modules\reports\models\subparagraphs\TotalReceipts;
 use app\modules\reports\models\subparagraphs\TotalReceiptsApproved;
 use app\modules\reports\models\subparagraphs\TotalReceiptsRejected;
+use app\modules\reports\models\subparagraphs\TotalReceiptTestPassed;
+use app\modules\reports\models\subparagraphs\TotalTestPassed;
 use app\modules\reports\models\subparagraphs\TotalUniqueParticipants;
 use app\modules\reports\models\subparagraphs\TotalUniqueParticipantsOneReceipt;
 use yii\di\Instance;
@@ -78,6 +80,8 @@ class ReportsTemplate extends \yii\db\ActiveRecord
         NumberParticipantsRegisteredReceipt::class,
         ReasonRejectingCheck::class,
         PetcoinsByProfile::class,
+        TotalTestPassed::class,
+        TotalReceiptTestPassed::class,
     ];
 
 
