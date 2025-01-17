@@ -163,7 +163,7 @@ class ReceiptReport extends Receipt
                         ->select('SUM(`quantity`)')
                         ->joinWith('pattern pattern')
                         ->where(['pattern.group' => $groupId])
-                        ->where(['receipt_id' => $model->id])
+                        ->andWhere(['receipt_id' => $model->id])
                         ->scalar();
                     return (empty($quantity) ? '0' : $quantity) . ' шт.';
                 },
