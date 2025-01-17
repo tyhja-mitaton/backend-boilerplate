@@ -122,7 +122,12 @@ class ReceiptReport extends Receipt
                 "customValue" => true,
                 "show" => function ($model, $export = true) {
                     /* @var $model self */
-                    return round(($model->promotional_sum) / 100, 2) . ' ₽';
+                    $sum = ReceiptProduct::find()
+                        ->select('SUM(`sum`)')
+                        ->joinWith('pattern pattern')
+                        ->andWhere(['receipt_id' => $model->id])
+                        ->scalar();
+                    return (empty($sum) ? '0' : round(($sum) / 100, 2)) . ' ₽';
                 },
                 "creatable" => false,
                 "updatable" => false
@@ -132,7 +137,12 @@ class ReceiptReport extends Receipt
                 "customValue" => true,
                 "show" => function ($model, $export = true) {
                     /* @var $model self */
-                    return $model->promotional_count . ' шт.';
+                    $quantity = ReceiptProduct::find()
+                        ->select('SUM(`quantity`)')
+                        ->joinWith('pattern pattern')
+                        ->andWhere(['receipt_id' => $model->id])
+                        ->scalar();
+                    return (empty($quantity) ? '0' : $quantity) . ' шт.';
                 },
                 "creatable" => false,
                 "updatable" => false
