@@ -125,6 +125,7 @@ class ReceiptReport extends Receipt
                     $sum = ReceiptProduct::find()
                         ->select('SUM(`sum`)')
                         ->joinWith('pattern pattern')
+                        ->where(['not', ['pattern.group' => null]])
                         ->andWhere(['receipt_id' => $model->id])
                         ->scalar();
                     return (empty($sum) ? '0' : round(($sum) / 100, 2)) . ' ₽';
@@ -140,6 +141,7 @@ class ReceiptReport extends Receipt
                     $quantity = ReceiptProduct::find()
                         ->select('SUM(`quantity`)')
                         ->joinWith('pattern pattern')
+                        ->where(['not', ['pattern.group' => null]])
                         ->andWhere(['receipt_id' => $model->id])
                         ->scalar();
                     return (empty($quantity) ? '0' : $quantity) . ' шт.';
