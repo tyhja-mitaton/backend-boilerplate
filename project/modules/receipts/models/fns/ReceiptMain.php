@@ -300,10 +300,10 @@ abstract class ReceiptMain extends Receipt
 
 
         //Если регион не был найден, то идет на проверку
-        /*if ($this->delivery === 'yes' && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
-            $this->updateAttributes(['checking_reason' => 'Регион вне списка']);
-            return false;
-        }*/
+//        if ($this->delivery === 'yes' && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
+//            $this->updateAttributes(['checking_reason' => 'Регион вне списка']);
+//            return false;
+//        }
 
         if (!$this->region) {
             $this->updateAttributes(['region' => $this->regionFind()]);
