@@ -1,0 +1,54 @@
+<?php
+
+use app\components\helpers\MyHelper;
+use app\modules\mails\models\enums\SenderEventsEnum;
+use app\modules\mails\models\TelegramSending\TelegramSending;
+use app\modules\profiles\models\Profile;
+use kartik\date\DatePicker;
+use kartik\datetime\DateTimePicker;
+use yii\helpers\ArrayHelper;
+use yii\helpers\Html;
+use yii\bootstrap4\ActiveForm;
+
+/** @var string $type [creatable, updatable] */
+/** @var yii\web\View $this */
+/** @var TelegramSending $model */
+/** @var yii\widgets\ActiveForm $form */
+?>
+
+<div class="arItem-form">
+    <?php $form = ActiveForm::begin(); ?>
+
+    <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
+    <?= $form->field($model, 'text')->textarea(['rows' => 6]) ?>
+    <?= $form->field($model, 'event_type')->radioList(SenderEventsEnum::list())->label('Тип события') ?>
+
+    <div class="profiles-ids-wrapper <?= $model->isNewRecord ? 'd-none' : '' ?>">
+        <?= $form->field($model, 'profile_ids')->checkboxList(ArrayHelper::map(Profile::find()->all(), 'id', function (Profile $model) {
+            if (!empty($model->last_name) && !empty($model->first_name)) {
+                return $model->last_name . ' ' . $model->first_name . " ({$model->telegram_id})";
+            } else {
+                return $model->telegram_id;
+            }
+        }))->label('Профили') ?>
+    </div>
+
+    <div class="form-group">
+        <?= Html::submitButton($model->isNewRecord ? 'Добавить' : 'Сохранить', ['class' => 'btn btn-success']) ?>
+    </div>
+
+    <?php ActiveForm::end(); ?>
+</div>
+
+<?php
+$senderEventCustom = SenderEventsEnum::SENDER_EVENT_CUSTOM->value;
+$js = <<<JS
+    $('input[type="radio"]').on('change', function() {
+        if ($(this).val() === "{$senderEventCustom}") {
+            $('.profiles-ids-wrapper').removeClass('d-none');
+        } else {
+            $('.profiles-ids-wrapper').addClass('d-none');
+        }
+    });
+JS;
+$this->registerJs($js);

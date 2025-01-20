@@ -300,10 +300,10 @@ abstract class ReceiptMain extends Receipt
 
 
         //Если регион не был найден, то идет на проверку
-        /*if ($this->delivery === 'yes' && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
-            $this->updateAttributes(['checking_reason' => 'Регион вне списка']);
-            return false;
-        }*/
+//        if ($this->delivery === 'yes' && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
+//            $this->updateAttributes(['checking_reason' => 'Регион вне списка']);
+//            return false;
+//        }
 
         if (!$this->region) {
             $this->updateAttributes(['region' => $this->regionFind()]);
@@ -324,7 +324,7 @@ abstract class ReceiptMain extends Receipt
             $this->changeStatus(self::STATUS_APPROVED, null);
             return true;
         } else {
-            if (ReceiptPattern::find()->where(['status' => ReceiptPattern::STATUS_WHITE])->exists()) {
+            if (!empty(Param::getParam(Param::PARAM_ADDED_ALL_PATTERNS)->value)) {
                 $this->changeStatus(self::STATUS_REJECTED, 'В чеке нет акционного продукта');
             } else {
                 $this->changeStatus(self::STATUS_CHEKING, null);

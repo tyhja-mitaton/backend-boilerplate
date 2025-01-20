@@ -53,6 +53,7 @@
                         ['label' => 'Скачать Регионы', 'icon' => 'download', 'url' => ['/users/manage/download-report', 'reportName' => 'region_report']],
                     ]],
                     ['label' => 'ОС', 'icon' => 'comments', 'url' => ['/feedbacks/manage']],
+                    ['label' => 'Телеграм-рассылка', 'icon' => 'paper-plane', 'url' => ['/mails/telegram-sending/index']],
                     ['label' => 'Система', 'header' => true],
                     ['label' => 'Логин', 'url' => ['site/login'], 'icon' => 'sign-in-alt', 'visible' => Yii::$app->user->isGuest],
                     ['label' => 'Пользователи', 'icon' => 'user', 'url' => ['/users/manage']],

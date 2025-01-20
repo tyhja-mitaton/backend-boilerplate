@@ -100,6 +100,7 @@ class GrayLogger extends Component
      */
     public static function writeLog(string $name, array $message): void
     {
+        $isConsole = Yii::$app instanceof \yii\console\Application;
         $argOffset = 0;
 
         $message['short'] = ArrayHelper::remove($message, (string)(0 + $argOffset));
@@ -112,7 +113,7 @@ class GrayLogger extends Component
                 $message['additional']['replace_category'] = $category;
             }
             $category = $name;
-            $url = Yii::$app->request->url;
+            $url = $isConsole ? "Run in console command or queue" : Yii::$app->request->url;
             $module = Yii::$app->controller->module ? Yii::$app->controller->module->id : 'Нет модуля';
             $controller = Yii::$app->controller->id;
             $action = Yii::$app->controller->action->id;
@@ -123,7 +124,7 @@ class GrayLogger extends Component
             $message['additional']['route'] = $route;
             $message['additional']['url'] = $url;
         }
-        if ($name === 'api') {
+        if ($name === 'api' && !$isConsole) {
             $getData = $_GET;
             $postData = empty($_POST) ? Yii::$app->request->getBodyParams() : $_POST;
             $requestData = Yii::$app->request->getHeaders()->toArray();

@@ -541,9 +541,9 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 "show" => function ($model, $export = false) {
                     /* @var $model self */
                     if ($model->region) {
-                        return $model->region . ' ' . (ArrayHelper::keyExists($model->region, ReceiptRegionInterface::REGION_MAP) ? ReceiptRegionInterface::REGION_MAP[$model->region] : '');
+                        return ArrayHelper::keyExists($model->region, ReceiptRegionInterface::ALL_REGION_NAMES) ? ReceiptRegionInterface::ALL_REGION_NAMES[$model->region] . ' (' . $model->region . ')' : $model->region;
                     }
-                    return $model->region;
+                    return "";
                 },
                 "creatable" => false,
                 "updatable" => false
