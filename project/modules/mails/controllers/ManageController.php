@@ -5,9 +5,9 @@ namespace app\modules\mails\controllers;
 use app\components\CRUDController;
 use app\components\UniSender;
 use app\modules\mails\models\Mail;
-use app\modules\mails\models\TelegramSendingCreate;
-use app\modules\mails\models\TelegramSendinglIndex;
-use app\modules\mails\models\TelegramSending\TelegramSendingUpdate;
+use app\modules\mails\models\MailCreate;
+use app\modules\mails\models\MailIndex;
+use app\modules\mails\models\MailUpdate;
 use app\modules\mails\models\MailWebhook;
 use app\modules\mails\models\SenderForm;
 use Yii;
@@ -29,10 +29,10 @@ class ManageController extends CRUDController
     ];
 
     public string $model = Mail::class;
-    public string $indexModel = TelegramSendinglIndex::class;
-    public string $createModel = TelegramSendingCreate::class;
-    public string $updateModel = TelegramSendingUpdate::class;
-    public string $editableModel = TelegramSendingUpdate::class;
+    public string $indexModel = MailIndex::class;
+    public string $createModel = MailCreate::class;
+    public string $updateModel = MailUpdate::class;
+    public string $editableModel = MailUpdate::class;
     public string $deleteModel = Mail::class;
 
     public function creatable(): bool
