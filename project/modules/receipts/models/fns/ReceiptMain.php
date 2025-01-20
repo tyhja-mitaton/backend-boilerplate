@@ -257,6 +257,13 @@ abstract class ReceiptMain extends Receipt
         }
 
         /*Проверка на наличие товаров из разрешенного списка в чеке*/
+        if (Param::getParam(Param::PARAM_STOP_CHECK_RECEIPTS_ON_CHECK_PRODUCTS)->value) {
+            $this->updateAttributes([
+                'status' => self::STATUS_CHEKING,
+                'checking_reason' => 'В параметрах включена опция останавливающая проверку'
+            ]);
+            return false;
+        }
         $receiptPatterns = ReceiptPattern::find()->where(['status' => ReceiptPattern::STATUS_WHITE])->all();
 
         $promotionalProductCount = 0;

@@ -33,6 +33,7 @@ class ManageController extends CRUDController
         'Паттерны' => '/receipts/pattern',
         'Продукты' => '/receipts/product',
         'История' => '/receipts/history',
+        'Проверить чеки "На проверке"' => '/receipts/manage/fns-check-receipts',
         'Отчёт по чекам' => '/receipts/report',
     ];
 
@@ -75,6 +76,17 @@ class ManageController extends CRUDController
         $model = $this->findModel($id, Receipt::class);
         if ($model->status != Receipt::STATUS_APPROVED) {
             $model->checkFns();
+        }
+        return $this->redirect(Yii::$app->request->referrer);
+    }
+
+    /**
+     * @return Response
+     */
+    public  function actionFnsCheckReceipts()
+    {
+        foreach (Receipt::find()->where(['status' => Receipt::STATUS_CHEKING])->all() as $receipt) {
+            $receipt->checkFns();
         }
         return $this->redirect(Yii::$app->request->referrer);
     }
