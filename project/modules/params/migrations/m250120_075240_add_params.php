@@ -1,7 +1,5 @@
 <?php
 
-namespace app\modules\params\migrations;
-
 use yii\db\Migration;
 use yii\db\Query;
 
