@@ -23,7 +23,7 @@ use yii\bootstrap4\ActiveForm;
     <?= $form->field($model, 'text')->textarea(['rows' => 6]) ?>
     <?= $form->field($model, 'event_type')->radioList(SenderEventsEnum::list())->label('Тип события') ?>
 
-    <div class="profiles-ids-wrapper">
+    <div class="profiles-ids-wrapper <?= $model->isNewRecord ? 'd-none' : '' ?>">
         <?= $form->field($model, 'profile_ids')->checkboxList(ArrayHelper::map(Profile::find()->all(), 'id', function (Profile $model) {
             if (!empty($model->last_name) && !empty($model->first_name)) {
                 return $model->last_name . ' ' . $model->first_name . " ({$model->telegram_id})";
