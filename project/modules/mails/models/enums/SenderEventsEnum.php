@@ -20,7 +20,7 @@ enum SenderEventsEnum: int
     public function label(): string
     {
         return match ($this) {
-            self::SENDER_EVENT_INACTIVE_TODAY => 'Рассылка участникам, вошедшим в бот сегодня, но не отправившим чек',
+            self::SENDER_EVENT_INACTIVE_TODAY => 'Рассылка участникам которые зарегистрировались, но не отправили чек',
             self::SENDER_EVENT_INACTIVE_THREE_DAYS => 'Рассылка участникам, бездействующим в течении трёх дней',
             self::SENDER_EVENT_CUSTOM => 'Выбор участников для рассылки вручную',
         };
@@ -33,7 +33,6 @@ enum SenderEventsEnum: int
             self::SENDER_EVENT_INACTIVE_TODAY => Profile::find()
                 ->select(['id'])
                 ->where(['status' => Profile::STATUS_ACTIVE])
-                ->andWhere(['>=', 'created_at', date('Y-m-d 00:00:00')])
                 ->andWhere(['NOT IN', 'id', Receipt::find()->select(['profile_id'])->column()])
                 ->column(),
             self::SENDER_EVENT_INACTIVE_THREE_DAYS => Profile::find()
