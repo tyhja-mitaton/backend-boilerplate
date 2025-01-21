@@ -209,7 +209,17 @@ class Feedback extends ActiveRecord implements YesOrNoInterface
                     ],
                     "show" => function ($model, $export = false) {
                         /* @var $model self */
-                        return $model->profile ? Html::a($model->profile->email, Url::toRoute(['/profiles/manage/view', 'id' => $model->profile->id]), ['data-pjax' => 0]) . ' <br/>' . Html::a('Чеки', Url::toRoute(['/receipts/manage/index', 'ReceiptIndex' => ['profile_id' => $model->profile->x5id]]), ['data-pjax' => 0]) : null;
+                        return $model->profile
+                            ? Html::a(
+                                $model->profile->email,
+                                Url::toRoute(['/profiles/manage/view', 'id' => $model->profile->id]),
+                                ['data-pjax' => 0]
+                            ) . ' <br/>' . Html::a(
+                                'Чеки',
+                                Url::toRoute(['/receipts/manage/index', 'ReceiptIndex' => ['profile_id' => $model->profile->email]]),
+                                ['data-pjax' => 0]
+                            )
+                            : null;
                     }
                 ],
             ],
