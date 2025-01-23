@@ -609,7 +609,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 "updatable" => false
             ],
             'promotional_count' => [
-                "type" => "integer",
+                "type" => "string",
                 "customValue" => true,
                 "show" => function ($model, $export = false) {
                     /* @var $model self */
