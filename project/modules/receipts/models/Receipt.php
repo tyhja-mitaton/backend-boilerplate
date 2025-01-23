@@ -610,6 +610,17 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             ],
             'promotional_count' => [
                 "type" => "integer",
+                "customValue" => true,
+                "show" => function ($model, $export = false) {
+                    /* @var $model self */
+                    $quantity = ReceiptProduct::find()
+                        ->select('SUM(`quantity`)')
+                        ->joinWith('pattern pattern')
+                        ->where(['not', ['pattern.group' => null]])
+                        ->andWhere(['receipt_id' => $model->id])
+                        ->scalar();
+                    return (empty($quantity) ? '0' : $quantity) . ' шт.';
+                },
                 "creatable" => false,
                 "updatable" => false
             ],
