@@ -25,7 +25,7 @@ abstract class ReceiptMain extends Receipt
         'minPromotionalProductSum' => 50000, //минимальная сумма в копейках акционного товара для автоматического принятия чека
         'rejectOnRegionNotExists' => false, //отклонить если регион не найден в списке
         'rejectOnStoreNotExists' => true, //отклонить если магазин не найден в списке
-        'rejectOnPrepaid' => false, //отклонить если предоплата
+        'rejectOnPrepaid' => true, //отклонить если предоплата
         'rejectOnDelivery' => false, //отклонить если доставка
     ];
 
