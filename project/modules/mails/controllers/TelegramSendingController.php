@@ -46,7 +46,7 @@ class TelegramSendingController extends CRUDController
 
     public function deletable($model): bool
     {
-        return false;
+        return true;
     }
 
     public function actionCreate(): Response|string
@@ -90,11 +90,6 @@ class TelegramSendingController extends CRUDController
         } else {
             Yii::$app->getSession()->setFlash('error', 'Невозможно изменить рассылку в процессе отправки!');
         }
-        $model->event_type = SenderEventsEnum::SENDER_EVENT_CUSTOM->value;
-        $model->profile_ids = TelegramSendingProfile::find()
-            ->select(['profile_id'])
-            ->where(['telegram_sending_id' => $model->id])
-            ->column();
 
         return $this->render('update', [
             'model' => $model,
@@ -107,6 +102,22 @@ class TelegramSendingController extends CRUDController
     public function actionSend($id)
     {
         \Yii::$app->queue->push(new TelegramSenderJob(['modelId' => $id]));
+        return $this->redirect(Yii::$app->request->referrer);
+    }
+
+    public function  actionStop($id)
+    {
+        $model = $this->findModel($id, $this->model);
+        $model->status = TelegramSending::STATUS_STOPPED;
+        $model->save();
+        return $this->redirect(Yii::$app->request->referrer);
+    }
+
+    public function actionStart($id)
+    {
+        $model = $this->findModel($id, $this->model);
+        $model->status = TelegramSending::STATUS_WAITING;
+        $model->save();
         return $this->redirect(Yii::$app->request->referrer);
     }
 }

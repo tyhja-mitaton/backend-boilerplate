@@ -12,11 +12,11 @@ class TelegramSendingCreate extends TelegramSending
     public function rules(): array
     {
         return [
-            [['text'], 'required'],
+            [['text', 'event'], 'required'],
             [['text'], 'string'],
-            [['status'], 'integer'],
-            [['created_at', 'updated_at'], 'safe'],
-            [['title', 'event_type'], 'string', 'max' => 255],
+            [['status', 'event', 'auto_sending_period'], 'integer'],
+            [['created_at', 'updated_at', 'sending_at'], 'safe'],
+            [['title'], 'string', 'max' => 255],
             ['profile_ids', 'in', 'range' => Profile::find()->select(['id'])->column(), 'allowArray' => true],
         ];
     }

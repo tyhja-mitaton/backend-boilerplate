@@ -6,9 +6,9 @@ use app\components\ActiveRecord;
 use app\components\telegram\CustomMessage;
 use app\extensions\dicr\helper\Html;
 use app\modules\bots\models\bot\Telegram;
+use app\modules\mails\models\enums\SenderEventsEnum;
 use app\modules\mails\models\TelegramSending\TelegramSending;
 use app\modules\profiles\models\Profile;
-use Yii;
 use yii\behaviors\TimestampBehavior;
 
 /**
@@ -18,6 +18,7 @@ use yii\behaviors\TimestampBehavior;
  * @property int $telegram_sending_id ID рассылки
  * @property int $profile_id ID профиля
  * @property int $status Статус
+ * @property int $event Тип рассылки
  * @property string|null $created_at Дата создания
  * @property string|null $updated_at Дата обновления
  *
@@ -63,7 +64,7 @@ class TelegramSendingProfile extends ActiveRecord
     {
         return [
             [['telegram_sending_id', 'profile_id'], 'required'],
-            [['telegram_sending_id', 'profile_id', 'status'], 'integer'],
+            [['telegram_sending_id', 'profile_id', 'status', 'event'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
             [['profile_id'], 'exist', 'skipOnError' => true, 'targetClass' => Profile::class, 'targetAttribute' => ['profile_id' => 'id']],
             [['telegram_sending_id'], 'exist', 'skipOnError' => true, 'targetClass' => TelegramSending::class, 'targetAttribute' => ['telegram_sending_id' => 'id']],
@@ -80,6 +81,7 @@ class TelegramSendingProfile extends ActiveRecord
             'telegram_sending_id' => 'Рассылка',
             'profile_id' => 'Профиль',
             'status' => 'Статус',
+            'event' => 'Тип рассылки',
             'created_at' => 'Дата создания',
             'updated_at' => 'Дата обновления',
         ];
@@ -144,7 +146,16 @@ class TelegramSendingProfile extends ActiveRecord
                 "title" => "Статус",
                 "type" => "array",
                 "format" => "select",
-                "map" => self::STATUS_MAP
+                "map" => self::STATUS_MAP,
+            ],
+            "event" => [
+                "type" => "array",
+                "format" => "select",
+                "customValue" => true,
+                "show" => function (self $model) {
+                    return !empty($model->event) ? SenderEventsEnum::tryFrom($model->event)->badge() : '';
+                },
+                "items" => SenderEventsEnum::list(),
             ],
             "created_at" => [
                 "title" => "Дата создания",

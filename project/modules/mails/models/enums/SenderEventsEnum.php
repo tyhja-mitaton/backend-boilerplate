@@ -2,6 +2,7 @@
 
 namespace app\modules\mails\models\enums;
 
+use app\components\traits\EnumHelper;
 use app\components\traits\EnumToArray;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
@@ -9,6 +10,7 @@ use app\modules\receipts\models\Receipt;
 enum SenderEventsEnum: int
 {
     use EnumToArray;
+    use EnumHelper;
 
     case SENDER_EVENT_ALL = 1;
     case SENDER_EVENT_INACTIVE_TODAY = 2;
@@ -25,6 +27,16 @@ enum SenderEventsEnum: int
             self::SENDER_EVENT_INACTIVE_TODAY => 'Рассылка участникам которые зарегистрировались, но не отправили чек',
             self::SENDER_EVENT_INACTIVE_THREE_DAYS => 'Рассылка участникам, бездействующим в течении трёх дней',
             self::SENDER_EVENT_CUSTOM => 'Выбор участников для рассылки вручную',
+        };
+    }
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::SENDER_EVENT_ALL => 'primary',
+            self::SENDER_EVENT_INACTIVE_TODAY => 'warning',
+            self::SENDER_EVENT_INACTIVE_THREE_DAYS => 'danger',
+            self::SENDER_EVENT_CUSTOM => 'secondary',
         };
     }
 

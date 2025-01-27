@@ -15,8 +15,12 @@ use yii\helpers\Html;
  * @property string|null $title Заголовок
  * @property string $text Текст
  * @property int $status Статус
+ * @property int $auto_sending_period Периодичность авто-рассылки
+ * @property int $event Тип рассылки
+ * @property array $profile_ids Профили
  * @property string|null $created_at Дата создания
  * @property string|null $updated_at Дата обновления
+ * @property string|null $sending_at Дата рассылки
  *
  * @property TelegramSendingProfile[] $telegramSendingProfiles
  */
@@ -27,6 +31,8 @@ class TelegramSending extends ActiveRecord
     const STATUS_ERROR = 3;
     const STATUS_END_SUCCESS = 4;
     const STATUS_END_WITH_ERRORS = 5;
+    const STATUS_WAITING = 6;
+    const STATUS_STOPPED = 7;
 
     const STATUS_MAP = [
         self::STATUS_NEW => 'Новая',
@@ -34,10 +40,9 @@ class TelegramSending extends ActiveRecord
         self::STATUS_ERROR => 'Ошибка',
         self::STATUS_END_SUCCESS => 'Завершена',
         self::STATUS_END_WITH_ERRORS => 'Завершена с ошибками',
+        self::STATUS_WAITING => 'Ожидает следующей отправки',
+        self::STATUS_STOPPED => 'Остановлена',
     ];
-
-    public $profile_ids = [];
-    public $event_type = null;
 
     public function behaviors(): array
     {
@@ -76,10 +81,13 @@ class TelegramSending extends ActiveRecord
             'title' => 'Заголовок',
             'text' => 'Текст',
             'status' => 'Статус',
+            'auto_sending_period' => 'Периодичность авто-рассылки',
+            'event' => 'Тип рассылки',
             'profile_ids' => 'Профили',
             'buttons' => 'Действия',
             'created_at' => 'Дата создания',
             'updated_at' => 'Дата обновления',
+            'sending_at' => 'Дата рассылки',
         ];
     }
 
@@ -107,22 +115,20 @@ class TelegramSending extends ActiveRecord
     public function save($runValidation = true, $attributeNames = null)
     {
         $result = parent::save($runValidation, $attributeNames);
-        $this->profile_ids = SenderEventsEnum::from($this->event_type)->profileIds($this->profile_ids);
-        if ($result && $this->profile_ids) {
-            $this->saveTelegramSendingProfiles();
-        }
+        $this->profile_ids = SenderEventsEnum::from($this->event)->profileIds($this->profile_ids);
         return $result;
     }
 
-    private function saveTelegramSendingProfiles()
+    public function saveTelegramSendingProfiles()
     {
         if (!$this->isNewRecord) {
-            TelegramSendingProfile::deleteAll(['telegram_sending_id' => $this->id]);
+            TelegramSendingProfile::deleteAll(['telegram_sending_id' => $this->id, 'status' => TelegramSendingProfile::STATUS_NEW]);
         }
         foreach ($this->profile_ids as $profileId) {
             $record = new TelegramSendingProfile();
             $record->telegram_sending_id = $this->id;
             $record->profile_id = $profileId;
+            $record->event = $this->event;
             $record->save();
         }
     }
@@ -134,7 +140,13 @@ class TelegramSending extends ActiveRecord
                 "type" => "string",
                 "customValue" => true,
                 "show" => function (self $model) {
-                    return Html::a("Отправить", ["/mails/telegram-sending/send", "id" => $model->id], ['class' => 'btn btn-primary']);
+                    return empty($model->auto_sending_period)
+                        ? Html::a("Отправить", ["/mails/telegram-sending/send", "id" => $model->id], ['class' => 'btn btn-sm btn-primary'])
+                        : ($model->status === self::STATUS_STOPPED
+                            ? Html::a("Возобновить", ["/mails/telegram-sending/start", "id" => $model->id], ['class' => 'btn btn-sm btn-success'])
+                            : ($model->status === self::STATUS_SENDING
+                                ? ""
+                                : Html::a("Остановить", ["/mails/telegram-sending/stop", "id" => $model->id], ['class' => 'btn btn-sm btn-danger'])));
                 }
             ],
             "id" => [
@@ -156,6 +168,18 @@ class TelegramSending extends ActiveRecord
                 "format" => "select",
                 "map" => self::STATUS_MAP
             ],
+            "auto_sending_period" => [
+                "type" => "int",
+            ],
+            "event" => [
+                "type" => "array",
+                "format" => "select",
+                "customValue" => true,
+                "show" => function (self $model) {
+                    return !empty($model->event) ? SenderEventsEnum::tryFrom($model->event)->badge() : '';
+                },
+                "items" => SenderEventsEnum::list(),
+            ],
             "created_at" => [
                 "type" => "string",
                 "format" => "date-time",
@@ -163,6 +187,12 @@ class TelegramSending extends ActiveRecord
                 "updatable" => false
             ],
             "updated_at" => [
+                "type" => "string",
+                "format" => "date-time",
+                "creatable" => false,
+                "updatable" => false
+            ],
+            "sending_at" => [
                 "type" => "string",
                 "format" => "date-time",
                 "creatable" => false,

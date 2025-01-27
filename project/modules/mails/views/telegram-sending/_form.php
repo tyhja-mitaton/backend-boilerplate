@@ -21,7 +21,10 @@ use yii\bootstrap4\ActiveForm;
 
     <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'text')->textarea(['rows' => 6]) ?>
-    <?= $form->field($model, 'event_type')->radioList(SenderEventsEnum::list())->label('Тип события') ?>
+    <?= Html::checkbox('auto_sending', !empty($model->auto_sending_period), ['id' => 'auto_sending', 'disabled' => !$model->isNewRecord])
+        . " Авто-рассылка"
+        . $form->field($model, 'auto_sending_period')->textInput(['maxlength' => true, 'id' => 'auto_sending_period', 'disabled' => true]) ?>
+    <?= $form->field($model, 'event')->radioList(SenderEventsEnum::list())->label('Тип события') ?>
 
     <div class="profiles-ids-wrapper <?= $model->isNewRecord ? 'd-none' : '' ?>">
         <?= $form->field($model, 'profile_ids')->checkboxList(ArrayHelper::map(Profile::find()->all(), 'id', function (Profile $model) {
@@ -48,6 +51,14 @@ $js = <<<JS
             $('.profiles-ids-wrapper').removeClass('d-none');
         } else {
             $('.profiles-ids-wrapper').addClass('d-none');
+        }
+    });
+
+    $('#auto_sending').on('change', function() {
+        if ($(this).is(':checked')) {
+            $('#auto_sending_period').prop('disabled', false);
+        } else {
+            $('#auto_sending_period').prop('disabled', true);
         }
     });
 JS;
