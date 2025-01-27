@@ -273,6 +273,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             'last_name' => 'Фамилия',
             'patronymic' => 'Отчество',
             'email' => 'Email',
+            'is_test_passed' => 'Тест пройден',
             'phone' => 'Телефон',
             'birthday' => 'День рождения',
             'gender' => 'Пол',
@@ -347,6 +348,20 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
                 "type" => "string",
                 "table" => false,
                 "exportable" => false,
+                "creatable" => false,
+                "updatable" => false
+            ],
+            "is_test_passed" => [
+                "type" => "array",
+                "format" => "select",
+                "items" => [0 => YesOrNoInterface::YESORNO_MAP[YesOrNoInterface::YESORNO_NO],
+                    1 => YesOrNoInterface::YESORNO_MAP[YesOrNoInterface::YESORNO_YES]],
+                "customValue" => true,
+                "show" => function ($model, $export = false) {
+                    /* @var $model self */
+                    return YesOrNoInterface::YESORNO_MAP[$model->is_test_passed ? 'yes' : 'no'];
+                },
+                "import" => true,
                 "creatable" => false,
                 "updatable" => false
             ],
