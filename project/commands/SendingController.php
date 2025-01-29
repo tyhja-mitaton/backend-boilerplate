@@ -17,7 +17,11 @@ class SendingController extends Controller
             ->all();
         /** @var TelegramSending $sending */
         foreach ($sendings as $sending) {
-            if (!empty($sending->sending_at) && strtotime($sending->sending_at) + $sending->auto_sending_period * 24 * 60 * 60 > time()) {
+            $nextSendingTime = !empty($sending->sending_at)
+                ? strtotime($sending->sending_at) + ($sending->auto_sending_period * 24 * 60 * 60)
+                : null;
+            $currentTime = time() - (30 * 60);
+            if (!empty($nextSendingTime) && $nextSendingTime > $currentTime) {
                 continue;
             }
             \Yii::$app->queue->push(new TelegramSenderJob(['modelId' => $sending->id]));
