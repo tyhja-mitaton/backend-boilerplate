@@ -83,7 +83,7 @@ class TelegramSending extends ActiveRecord
             'title' => 'Заголовок',
             'text' => 'Текст',
             'status' => 'Статус',
-            'auto_sending_period' => 'Периодичность авто-рассылки',
+            'auto_sending_period' => 'Периодичность авто-рассылки (в днях)',
             'event' => 'Тип рассылки',
             'profile_ids' => 'Профили',
             'buttons' => 'Кнопки',
