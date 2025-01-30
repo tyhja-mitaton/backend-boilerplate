@@ -106,7 +106,6 @@ class TelegramSending extends ActiveRecord
 
     public function beforeSave($insert)
     {
-
         if ($insert) {
             if (empty($this->status)) {
                 $this->status = self::STATUS_NEW;

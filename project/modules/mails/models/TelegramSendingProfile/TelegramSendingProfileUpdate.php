@@ -2,6 +2,7 @@
 
 namespace app\modules\mails\models\TelegramSendingProfile;
 
+use app\modules\mails\models\enums\MessageButtonsEnum;
 use app\modules\mails\models\TelegramSending\TelegramSending;
 use app\modules\profiles\models\Profile;
 

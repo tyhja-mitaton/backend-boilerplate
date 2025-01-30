@@ -176,8 +176,10 @@ class TelegramSendingProfile extends ActiveRecord
         $text = "<b>" . $model->telegramSending->title . "</b>\n\n" . $model->telegramSending->text;
         $message = new CustomMessage(new Telegram(['profile' => $model->profile]));
         $buttons = [];
-        foreach ($this->telegramSending->buttons as $button) {
-            $buttons[] = MessageButtonsEnum::from($button)->button();
+        if (!empty($model->telegramSending->buttons)) {
+            foreach ($this->telegramSending->buttons as $button) {
+                $buttons[] = MessageButtonsEnum::from($button)->button();
+            }
         }
         $message->setButtons($buttons);
         return $message->execute($text, $model->profile->telegram_id);
