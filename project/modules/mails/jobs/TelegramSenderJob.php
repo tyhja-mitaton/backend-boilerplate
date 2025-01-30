@@ -17,8 +17,9 @@ class TelegramSenderJob extends BaseObject implements \yii\queue\JobInterface
     private $model;
 
     /**
+     * @param $queue
      * @return void
-     * @throws \yii\base\InvalidConfigException
+     * @throws Exception
      */
     public function execute($queue): void
     {
@@ -34,7 +35,7 @@ class TelegramSenderJob extends BaseObject implements \yii\queue\JobInterface
 
         /** @var TelegramSendingProfile $sendingProfile */
         foreach ($sendingProfiles as $sendingProfile) {
-            if($sendingProfile->send($sendingProfile)) {
+            if ($sendingProfile->send($sendingProfile)) {
                 $sendingProfile->updateAttributes(['status' => TelegramSendingProfile::STATUS_SUCCESS]);
             } else {
                 $result = false;

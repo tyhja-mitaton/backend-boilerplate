@@ -3,6 +3,7 @@
 namespace app\modules\mails\models\TelegramSending;
 
 use app\components\ActiveRecord;
+use app\modules\mails\models\enums\MessageButtonsEnum;
 use app\modules\mails\models\enums\SenderEventsEnum;
 use app\modules\mails\models\TelegramSendingProfile\TelegramSendingProfile;
 use yii\behaviors\TimestampBehavior;
@@ -18,6 +19,7 @@ use yii\helpers\Html;
  * @property int $auto_sending_period Периодичность авто-рассылки
  * @property int $event Тип рассылки
  * @property array $profile_ids Профили
+ * @property array $buttons Кнопки
  * @property string|null $created_at Дата создания
  * @property string|null $updated_at Дата обновления
  * @property string|null $sending_at Дата рассылки
@@ -84,7 +86,8 @@ class TelegramSending extends ActiveRecord
             'auto_sending_period' => 'Периодичность авто-рассылки',
             'event' => 'Тип рассылки',
             'profile_ids' => 'Профили',
-            'buttons' => 'Действия',
+            'buttons' => 'Кнопки',
+            'actions' => 'Действия',
             'created_at' => 'Дата создания',
             'updated_at' => 'Дата обновления',
             'sending_at' => 'Дата рассылки',
@@ -109,13 +112,13 @@ class TelegramSending extends ActiveRecord
                 $this->status = self::STATUS_NEW;
             }
         }
+        $this->profile_ids = SenderEventsEnum::from($this->event)->profileIds($this->profile_ids);
         return parent::beforeSave($insert);
     }
 
     public function save($runValidation = true, $attributeNames = null)
     {
         $result = parent::save($runValidation, $attributeNames);
-        $this->profile_ids = SenderEventsEnum::from($this->event)->profileIds($this->profile_ids);
         return $result;
     }
 
@@ -136,7 +139,7 @@ class TelegramSending extends ActiveRecord
     public static function entityFields(): array
     {
         return [
-            "buttons" => [
+            "actions" => [
                 "type" => "string",
                 "customValue" => true,
                 "show" => function (self $model) {
@@ -162,6 +165,24 @@ class TelegramSending extends ActiveRecord
             ],
             "text" => [
                 "type" => "string",
+            ],
+            'buttons' => [
+                "type" => "array",
+                "customValue" => true,
+                "show" => function (self $model) {
+                    if (empty($model->buttons)) {
+                        return null;
+                    }
+                    $buttons = "";
+                    foreach ($model->buttons as $button) {
+                        $buttons .= MessageButtonsEnum::tryFrom($button)->badge() . " ";
+                    }
+                    return $buttons;
+                },
+                "items" => MessageButtonsEnum::list(),
+                "format" => "select",
+                "creatable" => false,
+                "updatable" => false
             ],
             "status" => [
                 "type" => "array",

@@ -1,6 +1,7 @@
 <?php
 
 use app\components\helpers\MyHelper;
+use app\modules\mails\models\enums\MessageButtonsEnum;
 use app\modules\mails\models\enums\SenderEventsEnum;
 use app\modules\mails\models\TelegramSending\TelegramSending;
 use app\modules\profiles\models\Profile;
@@ -24,6 +25,7 @@ use yii\bootstrap4\ActiveForm;
     <?= Html::checkbox('auto_sending', !empty($model->auto_sending_period), ['id' => 'auto_sending', 'disabled' => !$model->isNewRecord])
         . " Авто-рассылка"
         . $form->field($model, 'auto_sending_period')->textInput(['maxlength' => true, 'id' => 'auto_sending_period', 'disabled' => true]) ?>
+    <?= $form->field($model, 'buttons')->checkboxList(MessageButtonsEnum::list())->label('Кнопки') ?>
     <?= $form->field($model, 'event')->radioList(SenderEventsEnum::list())->label('Тип события') ?>
 
     <div class="profiles-ids-wrapper <?= $model->isNewRecord ? 'd-none' : '' ?>">

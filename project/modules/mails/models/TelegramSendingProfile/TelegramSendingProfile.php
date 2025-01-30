@@ -6,6 +6,7 @@ use app\components\ActiveRecord;
 use app\components\telegram\CustomMessage;
 use app\extensions\dicr\helper\Html;
 use app\modules\bots\models\bot\Telegram;
+use app\modules\mails\models\enums\MessageButtonsEnum;
 use app\modules\mails\models\enums\SenderEventsEnum;
 use app\modules\mails\models\TelegramSending\TelegramSending;
 use app\modules\profiles\models\Profile;
@@ -173,6 +174,12 @@ class TelegramSendingProfile extends ActiveRecord
     public function send(self $model)
     {
         $text = "<b>" . $model->telegramSending->title . "</b>\n\n" . $model->telegramSending->text;
-        return (new CustomMessage(new Telegram(['profile' => $model->profile])))->execute($text, $model->profile->telegram_id);
+        $message = new CustomMessage(new Telegram(['profile' => $model->profile]));
+        $buttons = [];
+        foreach ($this->telegramSending->buttons as $button) {
+            $buttons[] = MessageButtonsEnum::from($button)->button();
+        }
+        $message->setButtons($buttons);
+        return $message->execute($text, $model->profile->telegram_id);
     }
 }

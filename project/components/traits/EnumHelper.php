@@ -13,7 +13,7 @@ trait EnumHelper
             return '<span class="badge badge-' . $this->color() . '">' . $this->label() . '</span>';
         }
         if (method_exists($this, 'label')) {
-            return $this->label();
+            return '<span class="badge badge-primary">' . $this->label() . '</span>';
         }
         if (method_exists($this, 'color')) {
             return '<span class="badge badge-' . $this->color() . '">&nbsp;</span>';
