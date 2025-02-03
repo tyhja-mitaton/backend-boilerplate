@@ -35,7 +35,7 @@ class TelegramSenderJob extends BaseObject implements \yii\queue\JobInterface
 
         /** @var TelegramSendingProfile $sendingProfile */
         foreach ($sendingProfiles as $sendingProfile) {
-            if ($sendingProfile->send($sendingProfile)) {
+            if ($sendingProfile->send()) {
                 $sendingProfile->updateAttributes(['status' => TelegramSendingProfile::STATUS_SUCCESS]);
             } else {
                 $result = false;

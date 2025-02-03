@@ -6,6 +6,7 @@ use app\components\ActiveRecord;
 use app\modules\mails\models\enums\MessageButtonsEnum;
 use app\modules\mails\models\enums\SenderEventsEnum;
 use app\modules\mails\models\TelegramSendingProfile\TelegramSendingProfile;
+use app\modules\profiles\models\Profile;
 use yii\behaviors\TimestampBehavior;
 use yii\helpers\Html;
 
@@ -79,6 +80,7 @@ class TelegramSending extends ActiveRecord
     public function attributeLabels()
     {
         return [
+            'actions' => 'Действия',
             'id' => 'ID',
             'title' => 'Заголовок',
             'text' => 'Текст',
@@ -87,7 +89,6 @@ class TelegramSending extends ActiveRecord
             'event' => 'Тип рассылки',
             'profile_ids' => 'Профили',
             'buttons' => 'Кнопки',
-            'actions' => 'Действия',
             'created_at' => 'Дата создания',
             'updated_at' => 'Дата обновления',
             'sending_at' => 'Дата рассылки',
@@ -137,18 +138,21 @@ class TelegramSending extends ActiveRecord
 
     public static function entityFields(): array
     {
-        return [
+        $fields = [
             "actions" => [
                 "type" => "string",
                 "customValue" => true,
                 "show" => function (self $model) {
-                    return empty($model->auto_sending_period)
-                        ? Html::a("Отправить", ["/mails/telegram-sending/send", "id" => $model->id], ['class' => 'btn btn-sm btn-primary'])
+                    $buttons = empty($model->auto_sending_period)
+                        ? Html::a("Отправить", ["/mails/telegram-sending/send", "id" => $model->id], ['class' => 'btn btn-sm btn-primary mt-1 ml-1'])
                         : ($model->status === self::STATUS_STOPPED
-                            ? Html::a("Возобновить", ["/mails/telegram-sending/start", "id" => $model->id], ['class' => 'btn btn-sm btn-success'])
+                            ? Html::a("Возобновить", ["/mails/telegram-sending/start", "id" => $model->id], ['class' => 'btn btn-sm btn-success mt-1 ml-1'])
                             : ($model->status === self::STATUS_SENDING
                                 ? ""
-                                : Html::a("Остановить", ["/mails/telegram-sending/stop", "id" => $model->id], ['class' => 'btn btn-sm btn-danger'])));
+                                : Html::a("Остановить", ["/mails/telegram-sending/stop", "id" => $model->id], ['class' => 'btn btn-sm btn-danger mt-1 ml-1'])));
+
+                    $buttons .= Html::a("История", ["/mails/telegram-sending-history/index", "TelegramSendingProfileIndex" => ["telegram_sending_id" => $model->id]], ['class' => 'btn btn-sm btn-info mt-1 ml-1']);
+                    return $buttons;
                 }
             ],
             "id" => [
@@ -200,6 +204,29 @@ class TelegramSending extends ActiveRecord
                 },
                 "items" => SenderEventsEnum::list(),
             ],
+            "profile_ids" => [
+                "type" => "string",
+                "customValue" => true,
+                "show" => function (self $model) {
+                    if (empty($model->profile_ids)) {
+                        return null;
+                    }
+                    $profiles = Profile::find()->where(['id' => $model->profile_ids])->all();
+                    $profileNames = "";
+                    /** @var Profile $profile */
+                    foreach ($profiles as $profile) {
+                        if (!empty($profile->last_name) && !empty($profile->first_name)) {
+                            $profileNames .= $profile->last_name . ' ' . $profile->first_name . " ({$profile->telegram_id}), ";
+                        } else {
+                            $profileNames .= $profile->telegram_id . ", ";
+                        }
+                    }
+                    return substr($profileNames, 0, -2);
+                },
+                "table" => false,
+                "creatable" => false,
+                "updatable" => false,
+            ],
             "created_at" => [
                 "type" => "string",
                 "format" => "date-time",
@@ -219,5 +246,7 @@ class TelegramSending extends ActiveRecord
                 "updatable" => false
             ],
         ];
+
+        return $fields;
     }
 }

@@ -13,6 +13,7 @@ use app\components\helpers\Password;
 use app\components\UniSender;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\game\models\Game;
+use app\modules\mails\models\TelegramSending\TelegramSending;
 use app\modules\prizes\models\Prize;
 use app\modules\receipts\models\Receipt;
 use DateTime;
@@ -25,6 +26,7 @@ use Yii;
 use yii\behaviors\TimestampBehavior;
 use yii\db\ActiveQuery;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\web\IdentityInterface;
 
@@ -315,6 +317,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             'ya_device_category' => 'Я:Тип устройства',
             'ya_window_client_width' => 'Я:Ширина окна',
             'ya_window_client_height' => 'Я:Висота окна',
+            'add_in_sending' => 'Добавить в рассылку',
         ];
     }
 
@@ -372,6 +375,20 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             "phone" => [
                 "type" => "string",
                 "editable" => true
+            ],
+            "add_in_sending" => [
+                "title" => "Добавить в рассылку",
+                "type" => "string",
+                "customValue" => true,
+                "show" => function (self $model, $export = false) {
+                    $form = Html::beginForm(['/mails/telegram-sending/add-profile', 'profileId' => $model->id], 'get', ['class' => 'form-inline']);
+                    $form .= Html::dropDownList('id', null, ArrayHelper::map(TelegramSending::find()->all(), 'id', 'title'), ['class' => 'form-control ml-1']);
+                    return $form . Html::submitButton("Добавить в рассылку", ['class' => 'btn btn-sm btn-primary ml-1']) . Html::endForm();
+                },
+                "editable" => false,
+                "import" => false,
+                "creatable" => false,
+                "updatable" => false
             ],
             "fingerprint" => [
                 "type" => "string",

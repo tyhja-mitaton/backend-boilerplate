@@ -120,4 +120,17 @@ class TelegramSendingController extends CRUDController
         $model->save();
         return $this->redirect(Yii::$app->request->referrer);
     }
+
+    public function actionAddProfile($id, $profileId)
+    {
+        /** @var  $model TelegramSending */
+        $model = $this->findModel($id, $this->createModel);
+        if (!in_array($profileId, $model->profile_ids)) {
+            $profiles = $model->profile_ids;
+            $profiles[] = $profileId;
+            $model->profile_ids = $profiles;
+            $model->save(false);
+        }
+        return $this->redirect(Yii::$app->request->referrer);
+    }
 }

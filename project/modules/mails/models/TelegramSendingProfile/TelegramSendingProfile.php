@@ -10,6 +10,7 @@ use app\modules\mails\models\enums\MessageButtonsEnum;
 use app\modules\mails\models\enums\SenderEventsEnum;
 use app\modules\mails\models\TelegramSending\TelegramSending;
 use app\modules\profiles\models\Profile;
+use Longman\TelegramBot\Entities\ServerResponse;
 use yii\behaviors\TimestampBehavior;
 
 /**
@@ -78,6 +79,7 @@ class TelegramSendingProfile extends ActiveRecord
     public function attributeLabels()
     {
         return [
+            'actions' => 'Действия',
             'id' => 'ID',
             'telegram_sending_id' => 'Рассылка',
             'profile_id' => 'Профиль',
@@ -122,6 +124,16 @@ class TelegramSendingProfile extends ActiveRecord
     public static function entityFields(): array
     {
         return [
+            "actions" => [
+                "type" => "string",
+                "customValue" => true,
+                "show" => function (self $model) {
+                    if ($model->status == self::STATUS_NEW) {
+                        return null;
+                    }
+                    return Html::a("Отправить еще раз", ["/mails/telegram-sending-history/resend", "id" => $model->id], ['class' => 'btn btn-sm btn-primary']);
+                }
+            ],
             "id" => [
                 "title" => "ID",
                 "type" => "integer",
@@ -171,17 +183,20 @@ class TelegramSendingProfile extends ActiveRecord
         ];
     }
 
-    public function send(self $model)
+    /**
+     * @return bool|ServerResponse|string
+     */
+    public function send()
     {
-        $text = "<b>" . $model->telegramSending->title . "</b>\n\n" . $model->telegramSending->text;
-        $message = new CustomMessage(new Telegram(['profile' => $model->profile]));
+        $text = "<b>" . $this->telegramSending->title . "</b>\n\n" . $this->telegramSending->text;
+        $message = new CustomMessage(new Telegram(['profile' => $this->profile]));
         $buttons = [];
-        if (!empty($model->telegramSending->buttons)) {
+        if (!empty($this->telegramSending->buttons)) {
             foreach ($this->telegramSending->buttons as $button) {
                 $buttons[] = MessageButtonsEnum::from($button)->button();
             }
         }
         $message->setButtons($buttons);
-        return $message->execute($text, $model->profile->telegram_id);
+        return $message->execute($text, $this->profile->telegram_id);
     }
 }

@@ -35,7 +35,16 @@ use yii\bootstrap4\ActiveForm;
             } else {
                 return $model->telegram_id;
             }
-        }))->label('Профили') ?>
+        }),  [
+            'item' => function ($index, $label, $name, $checked, $value) {
+                return "<div class='custom-control custom-checkbox col-md-3'>
+                    <input type='checkbox' id='i{$index}' class='custom-control-input' name='{$name}' value='{$value}' " . ($checked ? "checked" : "") . ">
+                    <label class='custom-control-label' for='i{$index}'>{$label}</label>
+                </div>";
+            },
+            'class' => 'row',
+            'style' => 'margin-left: 0px;'
+        ])->label('Профили') ?>
     </div>
 
     <div class="form-group">

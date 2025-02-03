@@ -50,10 +50,28 @@ class TelegramSendingHistoryController extends CRUDController
     }
 
     /**
-     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @param $id
+     * @return \yii\web\Response
+     * @throws \yii\db\Exception
+     * @throws \yii\web\NotFoundHttpException
      */
-    public function actionResend()
+    public function actionResend($id)
     {
+        $model = TelegramSendingProfile::findOne($id);
+        if (!$model) {
+            throw new \yii\web\NotFoundHttpException();
+        }
+        $newModel = new TelegramSendingProfile();
+        $newModel->attributes = $model->attributes;
+        $newModel->status = TelegramSendingProfile::STATUS_NEW;
+        $newModel->save();
+        if ($newModel->send()) {
+            $newModel->updateAttributes(['status' => TelegramSendingProfile::STATUS_SUCCESS]);
+        } else {
+            $newModel->updateAttributes(['status' => TelegramSendingProfile::STATUS_ERROR]);
+        }
+        $newModel->save();
 
+        return $this->redirect(Yii::$app->request->referrer);
     }
 }
