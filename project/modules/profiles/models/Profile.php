@@ -381,9 +381,10 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
                 "type" => "string",
                 "customValue" => true,
                 "show" => function (self $model, $export = false) {
+                    $sendingList = ArrayHelper::map(TelegramSending::find()->all(), 'id', 'title');
                     $form = Html::beginForm(['/mails/telegram-sending/add-profile', 'profileId' => $model->id], 'get', ['class' => 'form-inline']);
-                    $form .= Html::dropDownList('id', null, ArrayHelper::map(TelegramSending::find()->all(), 'id', 'title'), ['class' => 'form-control ml-1']);
-                    return $form . Html::submitButton("Добавить в рассылку", ['class' => 'btn btn-sm btn-primary ml-1']) . Html::endForm();
+                    $form .= Html::dropDownList('id', false, $sendingList, ['class' => 'form-control form-control-sm ml-1 mb-1', 'prompt'=>'[No selected]']);
+                    return $form . Html::submitButton("Добавить в рассылку", ['class' => 'btn btn-sm btn-primary ml-1 mb-1']) . Html::endForm();
                 },
                 "editable" => false,
                 "import" => false,
