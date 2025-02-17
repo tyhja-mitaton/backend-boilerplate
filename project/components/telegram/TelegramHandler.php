@@ -232,6 +232,12 @@ class TelegramHandler extends Component
         if(preg_match("/dog_test(\d+)/", $messageText, $matches)) {
             return (new DogTest($this->telegram))->execute($matches[1]);
         }
+        if($messageText === 'my_poll') {
+            return (new MyPoll($this->telegram))->execute();
+        }
+        if($messageText === 'poll_question1') {
+            return (new PollQuestion($this->telegram))->execute(1, null);
+        }
 
         /*$textTypes = [
             //'receipt_requirement' => null,//???
@@ -258,6 +264,9 @@ class TelegramHandler extends Component
 
         if (!$callback_query_text && $lastType === 'feedback_welcome') {
             return $this->createFeedback($profile, $messageText);
+        }
+        if(!$callback_query_text && preg_match("/poll_question(\d+)/", $lastType, $matches)) {
+            return (new PollQuestion($this->telegram))->execute((int)$matches[1] + 1, $messageText);
         }
 
         /*if ($lastType === 'receipt_photo_welcome' || $lastType === 'receipt_photo_bad') {
