@@ -14,6 +14,7 @@ enum MessageButtonsEnum: int
 
     case ADD_RECEIPT = 1;
     case BACK_TO_MAIN_MENU = 2;
+    case START_POLL = 3;
 
     /**
      * @return string
@@ -23,6 +24,7 @@ enum MessageButtonsEnum: int
         return match ($this) {
             self::ADD_RECEIPT => 'Зарегистрировать чек',
             self::BACK_TO_MAIN_MENU => 'Вернуться в меню',
+            self::START_POLL => 'Пройти опрос',
         };
     }
 
@@ -31,6 +33,7 @@ enum MessageButtonsEnum: int
         return match ($this) {
             self::ADD_RECEIPT => [['text' => $this->label(), 'web_app' => ['url' => '{{miniAppUrl}}']]],
             self::BACK_TO_MAIN_MENU => [['text' => $this->label(), 'callback_data' => 'main_menu']],
+            self::START_POLL => [['text' => $this->label(), 'callback_data' => 'poll_question1']],
         };
     }
 }
