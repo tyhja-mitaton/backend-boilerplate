@@ -2,7 +2,7 @@
 
 namespace app\modules\prizes\models;
 
-use app\components\telegram\SendPrizes;
+use app\components\telegram\messages\MyPrizes;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\receipts\models\Receipt;
 use yii\base\Model;
@@ -56,7 +56,7 @@ class AddPrizeForm extends Model
                 $prize->updateAttributes(['status' => Prize::STATUS_APPROVED]);
                 $telegram = new Telegram();
                 $telegram->profile = $receipt->profile;
-                (new SendPrizes($telegram))->execute();
+                (new MyPrizes($telegram))->execute();
                 return true;
             }
         }

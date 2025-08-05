@@ -4,20 +4,46 @@ namespace app\components\telegram;
 
 use app\components\DeveloperTG;
 use app\components\helpers\MyHelper;
+use app\components\telegram\messages\AgreeRulesWelcome;
+use app\components\telegram\messages\EnterCity;
+use app\components\telegram\messages\EnterEmail;
+use app\components\telegram\messages\EnterName;
+use app\components\telegram\messages\EnterPhone;
+use app\components\telegram\messages\EnterUncorrected;
+use app\components\telegram\messages\FAQQuestion;
+use app\components\telegram\messages\FAQWelcome;
+use app\components\telegram\messages\FeedbackFinish;
+use app\components\telegram\messages\FeedbackWelcome;
+use app\components\telegram\messages\MainMenu;
+use app\components\telegram\messages\MaxReceiptsPerDay;
+use app\components\telegram\messages\NotFound;
+use app\components\telegram\messages\PromoFinish;
+use app\components\telegram\messages\PromoNotStart;
+use app\components\telegram\messages\PurchaseIncorrect;
+use app\components\telegram\messages\Purchases;
+use app\components\telegram\messages\PurchasesAdd;
+use app\components\telegram\messages\PurchasesRequirements;
+use app\components\telegram\messages\PurchaseSuccessful;
+use app\components\telegram\messages\ReceiptFinish;
+use app\components\telegram\messages\ReceiptFnWelcome;
+use app\components\telegram\messages\ReceiptPhotoWelcome;
+use app\components\telegram\messages\ReceiptRequirement;
+use app\components\telegram\messages\MyPrizes;
+use app\components\telegram\messages\SendReceipts;
+use app\components\telegram\messages\SendRejectReceipts;
+use app\components\telegram\messages\Suspended1day;
+use app\components\telegram\messages\SuspendedPermanently;
+use app\components\telegram\messages\SuspendedTillValidation;
+use app\components\telegram\messages\Welcome;
 use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\bots\models\BotTelegram;
 use app\modules\feedbacks\models\Feedback;
-use app\modules\game\models\Game;
-use app\modules\logs\models\Log;
-use app\modules\mails\models\Mail;
 use app\modules\params\models\Param;
-use app\modules\prizes\models\Prize;
 use app\modules\profiles\models\Profile;
 use app\modules\profiles\models\ProfileCreate;
+use app\modules\purchase\models\Purchase;
 use app\modules\receipts\models\Receipt;
-use app\modules\receipts\models\ReceiptHistory;
-use app\modules\receipts\models\ReceiptProduct;
 use yii\base\Component;
 use yii\helpers\Inflector;
 use yii\helpers\Json;
@@ -69,6 +95,8 @@ class TelegramHandler extends Component
             $first_name = $data['callback_query']['from']['first_name'];
             $username = ArrayHelper::getValue($data, 'callback_query.from.username');
             $callback_query_text = true;
+        } elseif (ArrayHelper::keyExists('edited_message', $data)) {
+            return true;
         } elseif (ArrayHelper::keyExists('my_chat_member', $data)) {
             return true;
         } else {
@@ -84,57 +112,13 @@ class TelegramHandler extends Component
         $profile = Profile::findOne(['telegram_id' => $messageChatId]);
         $botMessageIN = BotTelegram::create($profile?->id, $messageText, $messageChatId, $messageId, 'in_text', 'in', $first_name, $username);
 
-        $promocode = substr($messageText, 7);
-
-        if (strlen($promocode) !== 8) {
-            $promocode = '11111111';
-        }
-        //если
-        $profileByPromocode = Profile::findOne([
-            'promocode' => $promocode,
+        $profile = Profile::findOne([
+            'telegram_id' => $messageChatId,
         ]);
-
-        if ($profile && $profileByPromocode && !$profileByPromocode->telegram_id) {
-            BotTelegram::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-            Receipt::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-            Feedback::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-            Log::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-            Mail::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-            Game::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-            Prize::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-            ReceiptHistory::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-            ReceiptProduct::updateAll(['profile_id' => $profileByPromocode->id], ['profile_id' => $profile->id]);
-
-            $profile->delete();
-            $profileByPromocode->updateAttributes([
-                'telegram_id' => $messageChatId,
-            ]);
-            $profile = $profileByPromocode;
-            $this->telegram->profile = $profile;
-            return (new SuccessConnect($this->telegram))->execute();
-        } else {
-            $profile = Profile::findOne([
-                'telegram_id' => $messageChatId,
-            ]);
-            if (!$profile) {
-                $promocode = substr($messageText, 7);
-                if (strlen($promocode) !== 8) {
-                    $promocode = '11111111';
-                }
-
-                $profile = Profile::findOne([
-                    'promocode' => $promocode,
-                ]);
-
-                $profile?->updateAttributes([
-                    'telegram_id' => $messageChatId,
-                ]);
-
-                if (!$profile) {
-                    $profile = ProfileCreate::create('yes', $messageChatId . '@tg.bot', $messageChatId);
-                }
-            }
+        if (!$profile) {
+            $profile = ProfileCreate::create('yes', $messageChatId . '@tg.bot', $messageChatId);
         }
+
         \Yii::$app->user->identity = $profile;
         $this->telegram->profile = $profile;
         $paramPromoStartDateTime = Param::findOne(['param' => 'promoStartDateTime']);
@@ -153,13 +137,31 @@ class TelegramHandler extends Component
             'profile_id' => $profile->id
         ]);
         $lastType = $this->telegram->getLastType();
-        $newReceipt = true;
         if (!in_array($lastType, ['receipt_photo_welcome', 'receipt_photo_bad']) && ($messagePhoto || $messageDocument)) {
             $lastType = 'receipt_photo_welcome';
-            $newReceipt = false;
         }
-        if ($messageText === 'agree_rules_welcome') {
-            return (new AgreeRulesWelcome($this->telegram))->execute();
+
+        if (ArrayHelper::isIn($messageText, ['main_menu', '/start']) || preg_match("/\/start [a-zA-Z0-9]+/", $messageText)) {
+            if ($profile->isAgreeOtherAndRulesYes() && !empty($profile->first_name) && !empty($profile->city) && !empty($profile->email) && !empty($profile->phone) && !str_contains($profile->email, '@tg.bot')) {
+                return (new MainMenu($this->telegram))->execute();
+            } else {
+                if ($messageText != 'main_menu') {
+                    (new Welcome($this->telegram))->execute();
+                }
+                if (empty($profile->first_name)) {
+                    return (new EnterName($this->telegram))->execute();
+                } elseif (empty($profile->city)) {
+                    return (new EnterCity($this->telegram))->execute();
+                } elseif (empty($profile->email) || str_contains($profile->email, '@tg.bot')) {
+                    return (new EnterEmail($this->telegram))->execute();
+                } elseif (empty($profile->phone)) {
+                    return (new EnterPhone($this->telegram))->execute();
+                } elseif (!$profile->isAgreeOtherAndRulesYes()) {
+                    return (new AgreeRulesWelcome($this->telegram))->execute();
+                }
+
+                return (new MainMenu($this->telegram))->execute();
+            }
         }
 
         if (($lastType === 'agree_other_welcome' || $lastType === 'agree_rules_welcome') && $messageText === 'agreement') {
@@ -167,15 +169,6 @@ class TelegramHandler extends Component
                 $profile->updateAttributes(['agree_rules' => 'yes', 'agree_other' => 'yes']);
             }
             return (new MainMenu($this->telegram))->execute();
-        }
-
-        if (ArrayHelper::isIn($messageText, ['main_menu', '/start']) || preg_match("/\/start [a-zA-Z0-9]+/", $messageText)) {
-            if (!$profile->isAgreeOtherAndRulesYes()) {
-                //return (new AgreeOtherWelcome($this->telegram))->execute();
-                return (new AgreeRulesWelcome($this->telegram))->execute();
-            } else {
-                return (new MainMenu($this->telegram))->execute();
-            }
         }
 
         if ($messageText === 'my_receipts' || $messageText === '/s' || $messageText === '/status') {
@@ -186,8 +179,20 @@ class TelegramHandler extends Component
             return (new SendRejectReceipts($this->telegram))->execute();
         }
 
+        if ($messageText === 'my_purchases') {
+            return (new Purchases($this->telegram))->execute();
+        }
+
+        if ($messageText === 'purchase_add') {
+            return (new PurchasesAdd($this->telegram))->execute();
+        }
+
+        if ($messageText === 'purchase_requirements') {
+            return (new PurchasesRequirements($this->telegram))->execute();
+        }
+
         if ($messageText === 'my_prizes') {
-            return (new SendPrizes($this->telegram))->execute();
+            return (new MyPrizes($this->telegram))->execute();
         }
 
         if($messageText === 'receipt_requirement') {
@@ -206,54 +211,6 @@ class TelegramHandler extends Component
             return (new ReceiptPhotoWelcome($this->telegram))->execute();
         }
 
-        if($messageText === 'my_petcoins') {
-            return (new MyPetcoins($this->telegram))->execute();
-        }
-
-        if($messageText === 'my_test') {
-            return (new MyTest($this->telegram))->execute();
-        }
-
-        if(preg_match("/cat_test(\d+)_(\d+)/", $messageText, $matches)) {
-            return (new CatTest($this->telegram))->execute($matches[1], $matches[2]);
-        }
-        if(preg_match("/cat_test(\d+)/", $messageText, $matches)) {
-            return (new CatTest($this->telegram))->execute($matches[1]);
-        }
-        if(preg_match("/catdog_test(\d+)_(\d+)/", $messageText, $matches)) {
-            return (new CatdogTest($this->telegram))->execute($matches[1], $matches[2]);
-        }
-        if(preg_match("/catdog_test(\d+)/", $messageText, $matches)) {
-            return (new CatdogTest($this->telegram))->execute($matches[1]);
-        }
-        if(preg_match("/dog_test(\d+)_(\d+)/", $messageText, $matches)) {
-            return (new DogTest($this->telegram))->execute($matches[1], $matches[2]);
-        }
-        if(preg_match("/dog_test(\d+)/", $messageText, $matches)) {
-            return (new DogTest($this->telegram))->execute($matches[1]);
-        }
-        if($messageText === 'my_poll') {
-            return (new MyPoll($this->telegram))->execute();
-        }
-        if($messageText === 'poll_question1') {
-            return (new PollQuestion($this->telegram))->execute(1, null);
-        }
-
-        /*$textTypes = [
-            //'receipt_requirement' => null,//???
-            //'faq_welcome' => null,
-            'req_receipt' => null,
-            //'feedback_welcome' => null,
-            //'agree_rules_welcome' => null,//???
-            //'register_receipt_photo' => 'receipt_photo_welcome',
-        ];
-        foreach($textTypes as $textType => $messageType) {
-            $returnData = $this->checkSendMessage($messageText, $textType, $messageType);
-            if(!empty($returnData)) {
-                return $returnData;
-            }
-        }*/
-
         $i = 1;
         foreach (FAQWelcome::$questions as $question) {
             if ($messageText === 'faq_question' . $i) {
@@ -262,25 +219,55 @@ class TelegramHandler extends Component
             $i++;
         }
 
+        if (!$callback_query_text && $lastType === 'enter_name') {
+            if (preg_match("/^([а-яёА-ЯЁ]+(?:-[а-яёА-ЯЁ]+)?)(?: ([а-яёА-ЯЁ]+(?:-[а-яёА-ЯЁ]+)?)){0,2}$/u", $messageText)) {
+                $profile->updateAttributes(['first_name' => $messageText]);
+                return (new EnterCity($this->telegram))->execute();
+            }
+            (new EnterUncorrected($this->telegram))->execute(EnterUncorrected::UNCORRECTED_TYPE_NAME);
+            return (new EnterName($this->telegram))->execute();
+        }
+        if (!$callback_query_text && $lastType === 'enter_city') {
+            if (preg_match("/^([а-яёА-ЯЁ]+(?:[- ][а-яёА-ЯЁ]+)*)$/u", $messageText)) {
+                $profile->updateAttributes(['city' => $messageText]);
+                return (new EnterEmail($this->telegram))->execute();
+            }
+            (new EnterUncorrected($this->telegram))->execute(EnterUncorrected::UNCORRECTED_TYPE_CITY);
+            return (new EnterCity($this->telegram))->execute();
+        }
+        if (!$callback_query_text && $lastType === 'enter_email') {
+            if (filter_var($messageText, FILTER_VALIDATE_EMAIL)) {
+                $profile->updateAttributes(['email' => $messageText]);
+                return (new EnterPhone($this->telegram))->execute();
+            }
+            (new EnterUncorrected($this->telegram))->execute(EnterUncorrected::UNCORRECTED_TYPE_EMAIL);
+            return (new EnterEmail($this->telegram))->execute();
+        }
+        if (!$callback_query_text && $lastType === 'enter_phone') {
+            if (preg_match("/^9\d{9}$/", $messageText)) {
+                $profile->updateAttributes(['phone' => $messageText]);
+                return (new AgreeRulesWelcome($this->telegram))->execute();
+            }
+            (new EnterUncorrected($this->telegram))->execute(EnterUncorrected::UNCORRECTED_TYPE_PHONE);
+            return (new EnterPhone($this->telegram))->execute();
+        }
+
+        if (!$callback_query_text && $lastType === 'add_purchase') {
+            if (preg_match("/^[0-9]{9}$/", $messageText)) {
+                $purchase = new Purchase();
+                $purchase->number = $messageText;
+                $purchase->profile_id = $profile->id;
+                $purchase->is_valid = 'no';
+                if ($purchase->save()) {
+                    return (new PurchaseSuccessful($this->telegram))->execute();
+                }
+            }
+            return (new PurchaseIncorrect($this->telegram))->execute();
+        }
+
         if (!$callback_query_text && $lastType === 'feedback_welcome') {
             return $this->createFeedback($profile, $messageText);
         }
-        if(!$callback_query_text && preg_match("/poll_question(\d+)/", $lastType, $matches)) {
-            return (new PollQuestion($this->telegram))->execute((int)$matches[1] + 1, $messageText);
-        }
-
-        /*if ($lastType === 'receipt_photo_welcome' || $lastType === 'receipt_photo_bad') {
-            if ($messagePhoto || $messageDocument) {
-                $fileId = $messagePhoto ?: $messageDocument;
-                $result = $this->telegram->request('getFile', ['file_id' => $fileId])->getResult();
-                $result = Json::decode($result);
-                if ($result && is_array($result) && strlen($result['file_path']) > 1) {
-                    $images = [];
-                    Receipt::processPhoto(true, [], null, $images, $this->telegram, $result, $profile, $newReceipt, $this->devTg);
-                }
-            }
-            return true;//(new ReceiptPhotoBad($this->telegram))->execute();
-        }*/
 
         $patterns = [
             "/^[0-9]{16}$/" => ['fn', 'receipt_fd_welcome'],

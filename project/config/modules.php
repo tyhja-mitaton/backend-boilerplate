@@ -52,7 +52,7 @@ return [
     'game' => [
         'class' => app\modules\game\Module::class,
     ],
-    'poll' => [
-        'class' => app\modules\poll\Module::class,
+    'purchase' => [
+        'class' => app\modules\purchase\Module::class,
     ],
 ];
