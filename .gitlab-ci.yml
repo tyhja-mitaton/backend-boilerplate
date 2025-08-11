@@ -7,8 +7,8 @@ stages:
 
 variables:
   IP_ADDR: 158.160.139.146
-  DOMAIN_NAME: byt-vmeste-v-ashan.mnbvcx.ru
-  PROJECT_NAME: byt-vmeste-v-ashan
+  DOMAIN_NAME: royal-canin-v-petshop-2.mnbvcx.ru
+  PROJECT_NAME: 2025-adv-mars-petcare-13-royal-canin-v-petshop-2
   DB_NAME: ${DB_NAME}
   DB_USER: ${DB_USER}
   DB_PASSWORD: ${DB_PASSWORD}

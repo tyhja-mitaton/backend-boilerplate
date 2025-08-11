@@ -4,7 +4,7 @@ services:
     build:
       dockerfile: docker/php/Dockerfile
       context: 'project'
-    container_name: byt-vmeste-v-ashan
+    container_name: 2025-adv-mars-petcare-13-royal-canin-v-petshop-2
     env_file:
       - ./project/.env
     volumes:
