@@ -1,16 +1,20 @@
 .PHONY:  check_dir create_env create_db create_db_user make-dns update_caddy compose_deploy migrate_db stage_raffle
 
+
+REPO_NAME := cr.yandex/crpldn46qe0f228827ui
+IMAGE_NAME := 2025-adv-mars-petcare-13-royal-canin-v-petshop-2
+IMAGE_TAG := $(CI_COMMIT_SHORT_SHA)-$(CI_COMMIT_BRANCH)
 CADDYFILE_PATH := /opt/caddy/Caddyfile
 PROJECT_DIR := /var/www/docker/$(PROJECT_NAME)
+DOCKEFILE_PATH := $(PROJECT_DIR)/docker/php/Dockerfile
 DOMAIN_NAME := $(DOMAIN_NAME)
 IP_ADDR := $(IP_ADDR)
-CONTAINER_NAME := 2025-adv-mars-petcare-13-royal-canin-v-petshop-2
+CONTAINER_NAME := royal-canin-v-petshop-2-$(CI_COMMIT_BRANCH)
 DBS_NAME := $(DB_NAME)
 DBS_USER := $(DB_USER)
 DBS_PASSWORD := $(DB_PASSWORD)
 DNS_ZONE := "mnbvcx.ru"
 CADDY_CONTAINER_NAME := caddy
-BRANCH := $(CI_COMMIT_BRANCH)
 
 info:
 	@echo "DOMAIN_NAME: $(DOMAIN_NAME)"
@@ -27,10 +31,19 @@ check_dir:
 	fi
 
 create_env: check_dir
-	@if [ -f "$(PROJECT_DIR)/project/.env" ]; then \
+
+	git checkout $(CI_COMMIT_BRANCH)
+	git pull origin $(CI_COMMIT_BRANCH)
+	rsync -au ./ /var/www/docker/$(PROJECT_NAME)
+
+	@if [ -f "$(PROJECT_DIR)/.env" ]; then \
 		echo ".env file exist, removing"; \
-		rm $(PROJECT_DIR)/project/.env; \
+		rm $(PROJECT_DIR)/.env; \
 	fi
+	cd $(PROJECT_DIR) && \
+	echo "CONTAINER_NAME=$(CONTAINER_NAME)" > .env && \
+	echo "BACKEND_IMAGE=$(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG)" >> .env && \
+	echo "HOSTNAME=$(CONTEXT)" >> .env && \
 	export IAM_TOKEN_JSON=`curl --silent --header "Metadata-Flavor: Google" http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token` && \
 	export TOKEN=`echo $IAM_TOKEN_JSON | jq -rMc '.access_token'` && \
 	curl --silent -header "Authorization: Bearer $TOKEN" https://payload.lockbox.api.cloud.yandex.net/lockbox/v1/secrets/$SECRET_ID/payload && \
@@ -59,6 +72,17 @@ create_db_user: create_db
 	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql user create $(DBS_USER) --cluster-id c9qhb2purs09ftfug5qn --password $(DBS_PASSWORD) && \
 	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql user grant-permission "$(DBS_USER)""  --cluster-id c9qhb2purs09ftfug5qn  --database $(DBS_NAME) --permissions ALL
 
+registry_login:
+	docker login -u $(CI_REGISTRY_USER) -p $(CI_REGISTRY_PASSWORD) $(CI_REGISTRY)
+	echo $(OAUTH_TOKEN) | docker login --username oauth --password-stdin cr.yandex
+
+backend-build: create_env
+	cd $(PROJECT_DIR) && \
+	docker build -f $(DOCKEFILE_PATH) --platform=linux/amd64 -t $(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG) .
+
+push: registry_login
+	docker push $(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG)
+
 make_dns:
 ifndef DOMAIN_NAME
 	@echo "Set DOMAIN_NAME variable."
@@ -77,16 +101,22 @@ update_caddy: make_dns
 		echo "${DOMAIN_NAME} added to Caddy."; \
 	fi
 
-compose_deploy: create_env
-	git checkout $(BRANCH) && \
-	git pull origin $(BRANCH) && \
-	rsync -au  ./ /var/www/docker/$(PROJECT_NAME) && \
-	cd /var/www/docker/$(PROJECT_NAME) && \
-	docker compose -f docker-compose.yml up -d --build --remove-orphans
+backend-deploy: registry_login
+	@echo "Starting deployment..."
+	git checkout $(CI_COMMIT_BRANCH)
+	git pull origin $(CI_COMMIT_BRANCH)
+	rsync -au ./ /var/www/docker/$(PROJECT_NAME)
+	echo "$(CONTAINER_NAME) is starting..."
+	docker pull $(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG)
+	cd $(PROJECT_DIR) && docker compose -f docker-compose.yml up -d --remove-orphans
+	@echo "Deployment completed"
 
 migrate_db:
 	cd /var/www/docker/$(PROJECT_NAME) && \
 	docker compose exec -T php php yii migrate --interactive=0
+	cd /var/www/docker/$(PROJECT_NAME) && chmod 777 web/assets
+	cd /var/www/docker/$(PROJECT_NAME) && chmod 777 web/uploads
+	cd /var/www/docker/$(PROJECT_NAME) && chmod 777 web/uploads/report
 
 stage_raffle:
 	cd /var/www/docker/$(PROJECT_NAME) && \

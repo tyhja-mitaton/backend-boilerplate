@@ -1,21 +1,23 @@
+before_script:
+  - docker context use default
+
 stages:
   - make-dns
+  - build
+  - push
   - deploy
   - migrate-db
   - raffle
-  - init-db
+  - command
 
 variables:
   IP_ADDR: 158.160.139.146
-  DOMAIN_NAME: royal-canin-v-petshop-2.mnbvcx.ru
-  PROJECT_NAME: 2025-adv-mars-petcare-13-royal-canin-v-petshop-2
-  DB_NAME: ${DB_NAME}
-  DB_USER: ${DB_USER}
-  DB_PASSWORD: ${DB_PASSWORD}
-  STICKER_RECEIPT_APPROVED: ${STICKER_RECEIPT_APPROVED}
-  STICKER_RECEIPT_REJECTED: ${STICKER_RECEIPT_REJECTED}
-  STICKER_PETCOINS_COUNT: ${STICKER_PETCOINS_COUNT}
-  STICKER_PRIZE: ${STICKER_PRIZE}
+  DOMAIN_NAME: royal-canin-v-petshop-2
+  PROJECT_NAME_STAGE: royal-canin-v-petshop-2
+  PROJECT_NAME_PROD: royal-canin-v-petshop-2-prod
+  CONTEXT_STAGE: frontend-runner
+  CONTEXT_PROD: nuri-prod
+
 
 yandex-dns:
   stage: make-dns
@@ -27,22 +29,14 @@ yandex-dns:
     - frontend
   when: manual
 
-create-db:
-  stage: init-db
-  before_script:
-    - docker context use default
-  script:
-    - make create_db_user
-  only:
-    - develop
-  tags:
-    - frontend
-  when: manual
-
 bootstrap-db-stage:
   stage: migrate-db
-  before_script:
-    - docker context use default
+  variables:
+    ENV: stage
+    PROJECT_NAME: $PROJECT_NAME_STAGE
+    DB_NAME: $DB_NAME_STAGE
+    DB_USER: $DB_USER_STAGE
+    DB_PASSWORD: $DB_PASSWORD_STAGE
   script:
     - make migrate_db
   only:
@@ -50,67 +44,155 @@ bootstrap-db-stage:
   tags:
     - frontend
   when: manual
-
-stage-raffle:
-  stage: raffle
-  before_script:
-    - docker context use default
-  script:
-    - make stage_raffle
-  only:
-    - develop
-  tags:
-    - frontend
-  when: manual
-
-
-build-and-deploy-stage:
-  stage: deploy
-  before_script:
-    - docker context use default
-  script:
-    - make compose_deploy
-  only:
-    - develop
-  tags:
-    - frontend
-
 
 bootstrap-db-prod:
   stage: migrate-db
+  variables:
+    ENV: prod
+    PROJECT_NAME: $PROJECT_NAME_PROD
+    DB_NAME: $DB_NAME_PROD
+    DB_USER: $DB_USER_PROD
+    DB_PASSWORD: $DB_PASSWORD_PROD
   before_script:
-    - docker context use nuri-prod
+    - docker context use mars-breeder
   script:
     - make migrate_db
-  after_script:
-    - docker context use default
   only:
     - main
   tags:
     - frontend
   when: manual
 
-stage-raffle-prod:
+raffle-stage:
   stage: raffle
+  variables:
+    ENV: stage
+    PROJECT_NAME: $PROJECT_NAME_STAGE
+    DB_NAME: $DB_NAME_STAGE
+    DB_USER: $DB_USER_STAGE
+    DB_PASSWORD: $DB_PASSWORD_STAGE
+  script:
+    - make stage_raffle
+  only:
+    - develop
+  tags:
+    - frontend
+  when: manual
+
+raffle-prod:
+  stage: raffle
+  variables:
+    ENV: prod
+    PROJECT_NAME: $PROJECT_NAME_PROD
+    DB_NAME: $DB_NAME_PROD
+    DB_USER: $DB_USER_PROD
+    DB_PASSWORD: $DB_PASSWORD_PROD
   before_script:
-    - docker context use nuri-prod
+    - docker context use mars-breeder
   script:
     - make stage_raffle
   only:
     - main
-  after_script:
-    - docker context use default
   tags:
     - frontend
   when: manual
 
-
-build-and-deploy-prod:
-  stage: deploy
-  before_script:
-    - docker context use nuri-prod
+build-backend-stage:
+  stage: build
+  variables:
+    ENV: stage
+    CONTEXT: $CONTEXT_STAGE
+    PROJECT_NAME: $PROJECT_NAME_STAGE
+    DB_NAME: $DB_NAME_STAGE
+    DB_USER: $DB_USER_STAGE
+    DB_PASSWORD: $DB_PASSWORD_STAGE
   script:
-    - make compose_deploy
+    - make backend-build
+  only:
+    - develop
+  tags:
+    - frontend
+
+build-backend-prod:
+  stage: build
+  variables:
+    ENV: prod
+    CONTEXT: $CONTEXT_PROD
+    PROJECT_NAME: $PROJECT_NAME_PROD
+    DB_NAME: $DB_NAME_PROD
+    DB_USER: $DB_USER_PROD
+    DB_PASSWORD: $DB_PASSWORD_PROD
+  script:
+    - make backend-build
+  only:
+    - main
+  tags:
+    - frontend
+
+push-image:
+  stage: push
+  script:
+    - make push
+  tags:
+    - frontend
+
+command-execute-stage:
+  stage: command
+  variables:
+    ENV: stage
+    PROJECT_NAME: $PROJECT_NAME_STAGE
+    DB_NAME: $DB_NAME_STAGE
+    DB_USER: $DB_USER_STAGE
+    DB_PASSWORD: $DB_PASSWORD_STAGE
+  script:
+    - make command_execute
+  only:
+    - develop
+  tags:
+    - frontend
+  when: manual
+
+command-execute-prod:
+  stage: command
+  variables:
+    ENV: prod
+    PROJECT_NAME: $PROJECT_NAME_PROD
+    DB_NAME: $DB_NAME_PROD
+    DB_USER: $DB_USER_PROD
+    DB_PASSWORD: $DB_PASSWORD_PROD
+  script:
+    - make command_execute
+  before_script:
+    - docker context use mars-breeder
+  only:
+    - main
+  tags:
+    - frontend
+  when: manual
+
+deploy-backend-stage:
+  stage: deploy
+  variables:
+    ENV: stage
+    PROJECT_NAME: $PROJECT_NAME_STAGE
+    CONTEXT: $CONTEXT_STAGE
+  script:
+    - make backend-deploy
+  only:
+    - develop
+  tags:
+    - frontend
+
+deploy-backend-prod:
+  stage: deploy
+  variables:
+    ENV: prod
+    PROJECT_NAME: $PROJECT_NAME_PROD
+    CONTEXT: $CONTEXT_PROD
+  before_script:
+    - docker context use mars-breeder
+  script:
+    - make backend-deploy
   after_script:
     - docker context use default
   only:
