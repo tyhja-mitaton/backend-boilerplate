@@ -46,14 +46,14 @@ create_env: check_dir
 	echo "HOSTNAME=$(CONTEXT)" >> .env && \
 	export IAM_TOKEN_JSON=`curl --silent --header "Metadata-Flavor: Google" http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token` && \
 	export TOKEN=`echo $IAM_TOKEN_JSON | jq -rMc '.access_token'` && \
-	curl --silent -header "Authorization: Bearer $TOKEN" https://payload.lockbox.api.cloud.yandex.net/lockbox/v1/secrets/$SECRET_ID/payload && \
-	export SECRET_JSON=`curl --silent --header "Authorization: Bearer $TOKEN" https://payload.lockbox.api.cloud.yandex.net/lockbox/v1/secrets/$SECRET_ID/payload` && \
-	export VALUE_OF_MY_SECRET=`echo $SECRET_JSON | jq -rMc '.entries[] | select(.key | contains("DB_PASSWORD_PROD")) | .textValue'` && \
+	curl --silent -header "Authorization: Bearer $(TOKEN)" https://payload.lockbox.api.cloud.yandex.net/lockbox/v1/secrets/$(SECRET_ID)/payload && \
+	export SECRET_JSON=`curl --silent --header "Authorization: Bearer $(TOKEN)" https://payload.lockbox.api.cloud.yandex.net/lockbox/v1/secrets/$(SECRET_ID)/payload` && \
+	export VALUE_OF_MY_SECRET=`echo $(SECRET_JSON) | jq -rMc '.entries[] | select(.key | contains("DB_PASSWORD_PROD")) | .textValue'` && \
 	cd $(PROJECT_DIR)/project && \
 	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> .env && \
 	echo "MARIADB_DATABASE=$(DBS_NAME)" >> .env && \
 	echo "MARIADB_USER=$(DBS_USER)" >> .env && \
-	echo "MARIADB_PASSWORD=$VALUE_OF_MY_SECRET" >> .env && \
+	echo "MARIADB_PASSWORD=$(VALUE_OF_MY_SECRET)" >> .env && \
 	echo "MARIADB_SSL=yes" >> .env && \
 	echo "DADATA_TOKEN=$(DADATA_TOKEN)" >> .env && \
 	echo "GRAYLOG_HOST=158.160.139.122" >> .env && \
