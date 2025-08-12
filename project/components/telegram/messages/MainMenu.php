@@ -12,6 +12,7 @@ use yii\helpers\Url;
 class MainMenu extends Command
 {
     use UtilsTrait;
+
     const TYPE = 'main_menu';
     protected string $text = 'Спасибо, что вы с нами!
 Чтобы получить шанс стать обладателем призов, загрузите, пожалуйста, фото чека  с покупкой или номер интернет-заказа. Каждая покупка или интернет-заказ увеличат ваши шансы на выигрыш!

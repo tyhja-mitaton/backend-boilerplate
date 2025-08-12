@@ -3,10 +3,13 @@
 namespace app\components\telegram\messages;
 
 use app\components\telegram\Command;
+use app\components\telegram\UtilsTrait;
 use Longman\TelegramBot\Entities\ServerResponse;
 
 class ReceiptApproved extends Command
 {
+    use UtilsTrait;
+
     const TYPE = 'receipt_approved';
     const IMAGE_PATH = '/images/success.webm';
 
@@ -17,7 +20,7 @@ class ReceiptApproved extends Command
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
         [['text' => 'Загрузить ещё один чек', 'callback_data' => 'main_menu']],
-        [['text' => 'Мои призы', 'callback_data' => 'my_prizes']],
+        [['text' => 'Мои призы', 'web_app' => ['url' => '{{receiptMiniAppUrl}}']]],
     ];
 
     public function execute(...$params)
@@ -31,7 +34,8 @@ class ReceiptApproved extends Command
         if (!$this->chatId) {
             return false;
         }
-        $buttons = $this->buttons; $this->buttons = [];
+        $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
+        $buttons = $body['buttons']; $this->buttons = [];
         $this->sendSticker(\Yii::$app->params['telegram']['stickerReceiptApproved']);//Url::to([self::IMAGE_PATH], 'https')
         $this->buttons = $buttons;
         $telegramResponse = $this->sendMessage();
