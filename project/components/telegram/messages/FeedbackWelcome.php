@@ -8,8 +8,10 @@ use Longman\TelegramBot\Entities\ServerResponse;
 class FeedbackWelcome extends Command
 {
     const TYPE = 'feedback_welcome';
-    protected string $text = 'Мы любим решать задачки и с радостью вам поможем.  
-Напишите здесь вопрос, и мы тут же начнем с ним работать.    
+    protected string $text = 'Техподдержка готова вам помочь.
+
+<b>Оставьте здесь свой вопрос, и мы сразу же начнем работать над решением вашей проблемы.</b>gi
+
 Если вы попали сюда случайно, можно вернуться на шаг назад или выйти в главное меню.';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu'], ['text' => 'Назад', 'callback_data' => 'main_menu']],
