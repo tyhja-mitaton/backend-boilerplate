@@ -103,7 +103,7 @@ backend-deploy: registry_login
 	rsync -au ./ /var/www/docker/$(PROJECT_NAME)
 	echo "$(CONTAINER_NAME) is starting..."
 	docker pull $(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG)
-	cd $(PROJECT_DIR) && docker compose -f docker-compose.yml up -d --remove-orphans
+	cd $(PROJECT_DIR) && docker compose -f ../docker-compose.yml up -d --remove-orphans
 	@echo "Deployment completed"
 
 migrate_db:
