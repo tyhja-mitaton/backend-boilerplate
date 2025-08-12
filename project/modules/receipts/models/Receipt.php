@@ -750,7 +750,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             //PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
         }
         if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
-            $this->profile->sendTelegramMessage('app\components\telegram\Receipt' . ucfirst($status));
+            $this->profile->sendTelegramMessage('app\components\telegram\messages\Receipt' . ucfirst($status));
             $this->sendReceiptStatusEmail($status);
         }
     }
