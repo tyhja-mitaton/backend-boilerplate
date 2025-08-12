@@ -54,7 +54,7 @@ bootstrap-db-prod:
     DB_USER: $DB_USER_PROD
     DB_PASSWORD: $DB_PASSWORD_PROD
   before_script:
-    - docker context use mars-breeder
+    - docker context use nuri-prod
   script:
     - make migrate_db
   only:
@@ -88,7 +88,7 @@ raffle-prod:
     DB_USER: $DB_USER_PROD
     DB_PASSWORD: $DB_PASSWORD_PROD
   before_script:
-    - docker context use mars-breeder
+    - docker context use nuri-prod
   script:
     - make stage_raffle
   only:
@@ -163,7 +163,7 @@ command-execute-prod:
   script:
     - make command_execute
   before_script:
-    - docker context use mars-breeder
+    - docker context use nuri-prod
   only:
     - main
   tags:
@@ -190,7 +190,7 @@ deploy-backend-prod:
     PROJECT_NAME: $PROJECT_NAME_PROD
     CONTEXT: $CONTEXT_PROD
   before_script:
-    - docker context use mars-breeder
+    - docker context use nuri-prod
   script:
     - make backend-deploy
   after_script:
