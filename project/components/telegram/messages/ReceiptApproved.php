@@ -11,7 +11,7 @@ class ReceiptApproved extends Command
     const IMAGE_PATH = '/images/success.webm';
 
     protected string $text = 'Ваш чек проверен и принят! Это значит, что вам будут гарантировано начислены 150 бонусов Petshop, а так же вы уже участвуете в розыгрыше классных призов.
-Не пропустите розыгрыш! Он проходит еженедельно в период с 18 августа по 30 сентября 2025 г., где разыгрываются напольные весы XIAOMI и внешние аккумулятора Xiaomi!После 30 сентября среди всех участников будут разыгран суперприз –Робот-пылесос iPhone 16 Pro Max!
+Не пропустите розыгрыш! Он проходит еженедельно в период с 18 августа по 30 сентября 2025 г., где разыгрываются напольные весы XIAOMI и внешние аккумуляторы Xiaomi! После 30 сентября среди всех участников будет разыгран суперприз – iPhone 16 Pro Max!
 Победители будут опубликованы на сайте интернет-магазина Petshop.ru на сайте _____________
 Желаем удачи!';
     protected array $buttons = [
@@ -31,11 +31,11 @@ class ReceiptApproved extends Command
         if (!$this->chatId) {
             return false;
         }
-        $btns = $this->buttons; $this->buttons = [];
+        $buttons = $this->buttons; $this->buttons = [];
         $this->sendSticker(\Yii::$app->params['telegram']['stickerReceiptApproved']);//Url::to([self::IMAGE_PATH], 'https')
+        $this->buttons = $buttons;
         $telegramResponse = $this->sendMessage();
-        //$telegramResponse = $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
-        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $btns], $telegramResponse);
+        $this->telegram->saveRequest(self::TYPE, ['text' => $this->text, 'buttons' => $buttons], $telegramResponse);
 
         return $telegramResponse;
     }
