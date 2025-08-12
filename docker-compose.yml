@@ -1,10 +1,8 @@
 version: '3.3'
 services:
   php:
-    build:
-      dockerfile: docker/php/Dockerfile
-      context: 'project'
-    container_name: byt-vmeste-v-ashan
+    image: ${BACKEND_IMAGE}
+    container_name: ${CONTAINER_NAME}
     env_file:
       - ./project/.env
     volumes:
