@@ -70,6 +70,16 @@ trait UtilsTrait
             }
         }
 
+        if (stripos($text, '{{receiptMiniAppUrl}}') !== false) {
+            if (!empty($this->telegram->profile) && !empty($this->telegram->receiptMiniAppUrl)) {
+                $receiptMiniAppUrl = $this->telegram->receiptMiniAppUrl;
+                $text = str_replace('{{receiptMiniAppUrl}}', $receiptMiniAppUrl, $text);
+                $text .= '&token=' . $this->telegram->profile->authKeyForFront();
+            } else {
+                return false;
+            }
+        }
+
         foreach ($this->templates as $template => $value) {
             if (stripos($text, '{{'. $template .'}}') !== false) {
                 if (empty($value) && $value !== 0) {

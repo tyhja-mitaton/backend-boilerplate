@@ -574,7 +574,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             $token = Yii::$app->jwt->getParser()->parse($token);
 
             if ($token->isExpired(new DateTimeImmutable())) {
-                //return null;
+                return null;
             }
             $profile = self::find()
                 ->where(['auth_key' => $token->toString()])

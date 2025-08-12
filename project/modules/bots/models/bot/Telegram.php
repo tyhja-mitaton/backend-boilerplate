@@ -32,6 +32,9 @@ class Telegram extends BotTelegram
     /** @var string */
     public $miniAppUrl;
 
+    /** @var string */
+    public $receiptMiniAppUrl;
+
 
     /**
      * @throws TelegramException
@@ -49,13 +52,21 @@ class Telegram extends BotTelegram
             $this->working = false;
         }
         $this->frontendUrl = Param::findOne(['param' => 'frontendUrl']);
-        $params = [
-            'baseApi' => Param::findOne(['param' => Param::PARAM_API_URL])->value ?? '',
+        $baseApi = Param::findOne(['param' => Param::PARAM_API_URL])->value ?? '';
+        $paramsMiniAppUrl = [
+            'baseApi' => $baseApi,
             'endpointWidget' => Param::findOne(['param' => Param::PARAM_ADD_RECEIPT_TELEGRAM_ENDPOINT])->value ?? '',
             'i18nSuccessTitle' => Param::findOne(['param' => Param::PARAM_ADD_RECEIPT_TELEGRAM_SUCCESS_TITLE])->value ?? '',
             'i18nSuccessSubTitle' => Param::findOne(['param' => Param::PARAM_ADD_RECEIPT_TELEGRAM_SUCCESS_SUBTITLE])->value ?? '',
         ];
-        $this->miniAppUrl = 'https://webapp-receipt-widget.mnbvcx.ru?' . http_build_query($params);
+        $this->miniAppUrl = 'https://webapp-receipt-widget.mnbvcx.ru?' . http_build_query($paramsMiniAppUrl);
+
+        $paramsReceiptMiniAppUrl = [
+            'baseApi' => $baseApi,
+            'prizes' => Param::findOne(['param' => Param::PARAM_GET_PRIZES_TELEGRAM_ENDPOINT])->value ?? '',
+            'checks' => Param::findOne(['param' => Param::PARAM_GET_RECEIPTS_TELEGRAM_ENDPOINT])->value ?? '',
+        ];
+        $this->receiptMiniAppUrl = 'https://orbit-vebapp-chekov-i-prizov.mnbvcx.ru?' . http_build_query($paramsReceiptMiniAppUrl);
     }
 
     public function getLastType()
