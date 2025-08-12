@@ -109,9 +109,6 @@ backend-deploy: registry_login
 migrate_db:
 	cd /var/www/docker/$(PROJECT_NAME) && \
 	docker compose exec -T php php yii migrate --interactive=0
-	cd /var/www/docker/$(PROJECT_NAME) && chmod 777 web/assets
-	cd /var/www/docker/$(PROJECT_NAME) && chmod 777 web/uploads
-	cd /var/www/docker/$(PROJECT_NAME) && chmod 777 web/uploads/report
 
 stage_raffle:
 	cd /var/www/docker/$(PROJECT_NAME) && \
