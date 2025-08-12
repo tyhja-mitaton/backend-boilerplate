@@ -1,12 +1,11 @@
 .PHONY:  check_dir create_env create_db create_db_user make-dns update_caddy compose_deploy migrate_db stage_raffle
 
-
 REPO_NAME := cr.yandex/crpldn46qe0f228827ui
 IMAGE_NAME := 2025-adv-mars-petcare-13-royal-canin-v-petshop-2
 IMAGE_TAG := $(CI_COMMIT_SHORT_SHA)-$(CI_COMMIT_BRANCH)
 CADDYFILE_PATH := /opt/caddy/Caddyfile
-PROJECT_DIR := /var/www/docker/$(PROJECT_NAME)/project
-DOCKEFILE_PATH := $(PROJECT_DIR)/docker/php/Dockerfile
+PROJECT_DIR := /var/www/docker/$(PROJECT_NAME)
+DOCKEFILE_PATH := $(PROJECT_DIR)/project/docker/php/Dockerfile
 DOMAIN_NAME := $(DOMAIN_NAME)
 IP_ADDR := $(IP_ADDR)
 CONTAINER_NAME := royal-canin-v-petshop-2-$(CI_COMMIT_BRANCH)
@@ -36,15 +35,14 @@ create_env: check_dir
 	git pull origin $(CI_COMMIT_BRANCH)
 	rsync -au ./ /var/www/docker/$(PROJECT_NAME)
 
-	@if [ -f "$(PROJECT_DIR)/.env" ]; then \
+	@if [ -f "$(PROJECT_DIR)/project/.env" ]; then \
 		echo ".env file exist, removing"; \
-		rm $(PROJECT_DIR)/.env; \
+		rm $(PROJECT_DIR)/project/.env; \
 	fi
-
 	cd $(PROJECT_DIR) && \
-	echo "CONTAINER_NAME=$(CONTAINER_NAME)" > .env && \
-	echo "BACKEND_IMAGE=$(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG)" >> .env && \
-	echo "HOSTNAME=$(CONTEXT)" >> .env && \
+	echo "BACKEND_IMAGE=$(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG)" > .env && \
+	echo "CONTAINER_NAME=$(CONTAINER_NAME)" >> .env && \
+	cd $(PROJECT_DIR)/project && \
 	echo "MARIADB_HOST=rc1d-jjtuh9dd05eck7qt.mdb.yandexcloud.net" >> .env && \
 	echo "MARIADB_DATABASE=$(DBS_NAME)" >> .env && \
 	echo "MARIADB_USER=$(DBS_USER)" >> .env && \
@@ -54,11 +52,15 @@ create_env: check_dir
 	echo "GRAYLOG_HOST=158.160.139.122" >> .env && \
 	echo "GRAYLOG_PORT=12201" >> .env && \
 	echo "GRAYLOG_SOURCE=$(CONTAINER_NAME)" >> .env && \
-	echo "TELEGRAM_LOG_BOT_TOKEN=$(TELEGRAM_LOG_BOT_TOKEN)" >> .env && \
 	echo "STICKER_RECEIPT_APPROVED=$(STICKER_RECEIPT_APPROVED)" >> .env && \
 	echo "STICKER_RECEIPT_REJECTED=$(STICKER_RECEIPT_REJECTED)" >> .env && \
-	echo "STICKER_PETCOINS_COUNT=$(STICKER_PETCOINS_COUNT)" >> .env && \
-	echo "STICKER_PRIZE=$(STICKER_PRIZE)" >> .env
+	echo "STICKER_RECEIPT_WINNER=$(STICKER_RECEIPT_WINNER)" >> .env && \
+	echo "APP_DEBUG=$(APP_DEBUG)" >> .env && \
+	echo "YII_ENV=$(YII_ENV)" >> .env && \
+	echo "REFERENCE_CENTER_API_URL=$(REFERENCE_CENTER_API_URL)" >> .env && \
+	echo "REFERENCE_CENTER_API_TOKEN=$(REFERENCE_CENTER_API_TOKEN)" >> .env && \
+	echo "TELEGRAM_LOG_CHAT_ID=$(TELEGRAM_LOG_CHAT_ID)" >> .env && \
+	echo "TELEGRAM_LOG_BOT_TOKEN=$(TELEGRAM_LOG_BOT_TOKEN)" >> .env
 
 create_db:
 	/home/gitlab-runner/yandex-cloud/bin/yc managed-mysql database create $(DBS_NAME) --cluster-id c9qhb2purs09ftfug5qn
@@ -72,7 +74,7 @@ registry_login:
 	echo $(OAUTH_TOKEN) | docker login --username oauth --password-stdin cr.yandex
 
 backend-build: create_env
-	cd $(PROJECT_DIR) && \
+	cd $(PROJECT_DIR)/project && \
 	docker build -f $(DOCKEFILE_PATH) --platform=linux/amd64 -t $(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG) .
 
 push: registry_login
@@ -103,7 +105,7 @@ backend-deploy: registry_login
 	rsync -au ./ /var/www/docker/$(PROJECT_NAME)
 	echo "$(CONTAINER_NAME) is starting..."
 	docker pull $(REPO_NAME)/$(IMAGE_NAME):$(IMAGE_TAG)
-	cd $(PROJECT_DIR) && docker compose -f ../docker-compose.yml up -d --remove-orphans
+	cd $(PROJECT_DIR) && docker compose -f docker-compose.yml up -d --remove-orphans
 	@echo "Deployment completed"
 
 migrate_db:

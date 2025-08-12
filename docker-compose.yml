@@ -4,19 +4,13 @@ services:
     image: ${BACKEND_IMAGE}
     container_name: ${CONTAINER_NAME}
     env_file:
-      - .env
+      - ./project/.env
     volumes:
       - php_uploads:/app/html/uploads
       - php_data:/app/data
     restart: always
     networks:
       - caddy-network
-    logging:
-      driver: fluentd
-      options:
-        fluentd-address: graylog:24224
-        tag: "${HOSTNAME}.app.web"
-        labels: "container_name=${CONTAINER_NAME}"
 
 volumes:
   php_uploads:
