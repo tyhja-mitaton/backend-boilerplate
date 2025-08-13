@@ -43,7 +43,7 @@ class UploadPurchasesForm extends Model
                 if ($i > 0) {
                     $model = Purchase::findOne($data[0]);
                     $profile = $model->profile;
-                    if ($model && $model->is_valid == 'no' && $data[4] != 'Нет' && $profile->phone == $data[2] && $model->number == $data[3]) {
+                    if ($model && $profile && $model->is_valid == 'no' && $data[4] != 'Нет' && $profile->phone == $data[2] && $model->number == $data[3]) {
                         $model->is_valid = 'yes';
                         if ($model->save(false) && count($profile->prizes) < 6) {
                             $prize = new Prize();
