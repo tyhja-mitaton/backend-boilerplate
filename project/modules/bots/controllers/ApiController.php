@@ -4,6 +4,8 @@ namespace app\modules\bots\controllers;
 
 use app\components\MainApiController;
 use app\modules\bots\models\api\Send;
+use app\modules\prizes\models\Prize;
+use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use Yii;
 use yii\data\ArrayDataProvider;
@@ -70,7 +72,24 @@ class ApiController extends MainApiController
      */
     public function actionGetPrizes()
     {
-
+        $prizes = [];
+        $profile = Profile::findOne(Yii::$app->user->id);
+        foreach ($profile->prizes as $prize) {
+            $prizes[] = [
+                'prize_id' => $prize->id,
+//                'prize_link' => ('https://' || NULL),
+//                'prize_code' => ($prize->cert->code || NULL),
+//                'prize_img' => ('https://' || NULL),
+                'prize_name' => $prize->data,
+                'prize_needInfo' => false,
+                'desc' => '',
+                'desc2' => $prize->category == Prize::CATEGORY_GUARANTEED ? 'Приз получен' : 'Приз ожидает выдачи',
+            ];
+        }
+        return [
+            'result' => true,
+            'data' => $prizes
+        ];
     }
 
     /**

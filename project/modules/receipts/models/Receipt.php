@@ -283,9 +283,6 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
-        if ($this->status == self::STATUS_APPROVED) {
-            PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
-        }
     }
 
     public function getProfile(): ActiveQuery|Profile
@@ -746,8 +743,16 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         $this->updateAttributes($fields);
         $this->saveHistory(ReceiptHistory::ACTION_STATUS, array_keys($fields));
         if ($this->status == self::STATUS_APPROVED) {
-            $this->profile->updateCounters(['petcoin_count' => 3]);
-            //PrizeDistribution::addDigitalPrizeForProfile($this->profile_id, $this->id);
+            if (count($this->profile->prizes) < 6) {
+                $prize = new Prize();
+                $prize->profile_id = $this->profile_id;
+                $prize->receipt_id = $this->id;
+                $prize->type = Prize::TYPE_BONUS_150;
+                $prize->category = Prize::CATEGORY_GUARANTEED;
+                $prize->status = Prize::STATUS_APPROVED;
+                $prize->data = Prize::TYPE_MAP[$prize->type];
+                $prize->save(false);
+            }
         }
         if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
             $this->profile->sendTelegramMessage('app\components\telegram\messages\Receipt' . ucfirst($status));

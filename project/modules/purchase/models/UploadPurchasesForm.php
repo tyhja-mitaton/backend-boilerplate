@@ -2,6 +2,7 @@
 
 namespace app\modules\purchase\models;
 
+use app\modules\prizes\models\Prize;
 use yii\base\Model;
 
 class UploadPurchasesForm extends Model
@@ -41,9 +42,19 @@ class UploadPurchasesForm extends Model
             while ($data = fgetcsv($file, 0, ';')) {
                 if ($i > 0) {
                     $model = Purchase::findOne($data[0]);
-                    if ($model && $data[4] != 'Нет' && $model->profile->phone == $data[2] && $model->number == $data[3]) {
+                    $profile = $model->profile;
+                    if ($model && $model->is_valid == 'no' && $data[4] != 'Нет' && $profile->phone == $data[2] && $model->number == $data[3]) {
                         $model->is_valid = 'yes';
-                        $model->save(false);
+                        if ($model->save(false) && count($profile->prizes) < 6) {
+                            $prize = new Prize();
+                            $prize->profile_id = $profile->id;
+                            $prize->purchase_id = $model->id;
+                            $prize->type = Prize::TYPE_BONUS_300;
+                            $prize->category = Prize::CATEGORY_GUARANTEED;
+                            $prize->status = Prize::STATUS_APPROVED;
+                            $prize->data = Prize::TYPE_MAP[$prize->type];
+                            $prize->save(false);
+                        }
                     }
                 }
                 $i++;

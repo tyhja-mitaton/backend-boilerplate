@@ -74,16 +74,10 @@ class ManageController extends CRUDController
             return "ID чека: " . $data['rid'] . ", Email: " . $data['email'] . ", Телефон: " . $data['phone'];
         });
 
-        $prizeList = [
-            PrizeDistribution::CODE_PRIZE_AUCHAN_PHOTO => 'Еженедельный приз - Фотосессия с питомцем',
-            PrizeDistribution::CODE_PRIZE_AUCHAN_MOVIE => 'Еженедельный приз - Мини-фильм о питомце',
-            PrizeDistribution::CODE_PRIZE_AUCHAN_100K => 'Главный приз – 100 000 (Сто тысяч) рублей',
-        ];
-
         return $this->render('add', [
             'addPrizeForm' => $addPrizeForm,
             'receiptList' => $receiptList,
-            'prizeList' => $prizeList
+            'prizeList' => Prize::TYPE_MAP
         ]);
     }
 }
