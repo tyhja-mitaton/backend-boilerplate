@@ -32,17 +32,16 @@ class UploadPurchasesForm extends Model
             $i = 0;
             /**
              * [0] => "ID"
-             * [1] => "Дата регистрации"
-             * [2] => "Участник"
-             * [3] => "Карта лояльности"
-             * [4] => "Дата покупки"
-             * [5] => "Подтвержденная покупка"
-             * [6] => "Дата создания"
+             * [1] => "Участник"
+             * [2] => "Телефон участника"
+             * [3] => "Номер заказа"
+             * [4] => "Подтвержденная покупка"
+             * [5] => "Дата добавления"
              */
             while ($data = fgetcsv($file, 0, ';')) {
                 if ($i > 0) {
                     $model = Purchase::findOne($data[0]);
-                    if ($model && $data[5] != 'Нет') {
+                    if ($model && $data[4] != 'Нет' && $model->profile->phone == $data[2] && $model->number == $data[3]) {
                         $model->is_valid = 'yes';
                         $model->save(false);
                     }

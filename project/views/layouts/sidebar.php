@@ -45,7 +45,7 @@
                     ['label' => 'Участники', 'icon' => 'users', 'url' => ['/profiles/manage']],
                     ['label' => 'Чеки ', 'icon' => 'receipt', 'url' => ['/receipts/manage']],
                     ['label' => 'Призы', 'icon' => 'gift', 'url' => ['/prizes/manage']],
-                    ['label' => 'Опрос', 'icon' => 'comments', 'url' => ['/poll/manage']],
+                    ['label' => 'Заказы', 'icon' => 'receipt', 'url' => ['/purchase/manage']],
                     ['label' => 'Отчёты', 'icon' => 'table', 'items' => [
                         ['label' => 'Шаблоны', 'icon' => 'download', 'url' => ['/reports/reports-template/index']],
                         ['label' => 'Сгенерировать Главный', 'icon' => 'download', 'url' => ['/users/manage/main-report']],
