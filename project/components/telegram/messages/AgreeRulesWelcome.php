@@ -14,9 +14,9 @@ class AgreeRulesWelcome extends Command
     use UtilsTrait;
 
     const TYPE = 'agree_rules_welcome';
-    const RULES_FILE = '/docs/rules.pdf';
+    const RULES_FILE = '/docs/rules.pdf?v=1.0';
 
-    protected string $text = 'Для участия в акции необходимо <a href="{{docsLinkRules}}?v=1.0">ознакомиться с правилами акции и дать согласие на обработку персональных данных</a>.';
+    protected string $text = 'Для участия в акции необходимо <a href="{{docsLinkRules}}">ознакомиться с правилами акции и дать согласие на обработку персональных данных</a>.';
     protected array $buttons = [
         [['text' => 'Частые вопросы', 'callback_data' => 'faq_welcome']],
         [['text' => 'Правила акции', 'url' => '{{docsLinkRules}}']],
