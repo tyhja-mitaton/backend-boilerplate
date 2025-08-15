@@ -39,6 +39,8 @@ class Param extends ActiveRecord
     const PARAM_ADD_RECEIPT_TELEGRAM_SUCCESS_TITLE = 'addReceiptTelegramSuccessTitle';
     const PARAM_ADD_RECEIPT_TELEGRAM_SUCCESS_SUBTITLE = 'addReceiptTelegramSuccessSubtitle';
     const PARAM_ADDED_ALL_PATTERNS = 'addedAllPatterns';
+    const PARAM_GET_PRIZES_TELEGRAM_ENDPOINT = 'getPrizesTelegramEndpoint';
+    const PARAM_GET_RECEIPTS_TELEGRAM_ENDPOINT = 'getReceiptsTelegramEndpoint';
 
     public function behaviors(): array
     {

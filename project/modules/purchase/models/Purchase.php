@@ -11,8 +11,8 @@ use yii\behaviors\TimestampBehavior;
  *
  * @property int $id
  * @property int $profile_id Участник
- * @property int $number Номер покупки
- * @property string $is_valid Подтвержденная покупка
+ * @property int $number Номер заказа
+ * @property string $is_valid Подтвержденный заказ
  * @property string $created_at Дата создания записи
  *
  * @property Profile $profile
@@ -70,9 +70,10 @@ class Purchase extends ActiveRecord
         return [
             'id' => 'ID',
             'profile_id' => 'Участник',
-            'number' => 'Номер покупки',
-            'is_valid' => 'Подтвержденная покупка',
-            'created_at' => 'Дата создания',
+            'profile_number' => 'Телефон участника',
+            'number' => 'Номер заказа',
+            'is_valid' => 'Подтвержденный заказ',
+            'created_at' => 'Дата добавления',
         ];
     }
 

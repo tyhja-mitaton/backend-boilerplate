@@ -12,6 +12,7 @@ use yii\helpers\Url;
 class MainMenu extends Command
 {
     use UtilsTrait;
+
     const TYPE = 'main_menu';
     protected string $text = 'Спасибо, что вы с нами!
 Чтобы получить шанс стать обладателем призов, загрузите, пожалуйста, фото чека  с покупкой или номер интернет-заказа. Каждая покупка или интернет-заказ увеличат ваши шансы на выигрыш!
@@ -22,10 +23,10 @@ class MainMenu extends Command
         [['text' => 'Частые вопросы', 'callback_data' => 'faq_welcome']],
         [['text' => 'Зарегистрировать чек', 'web_app' => ['url' => '{{miniAppUrl}}']]],
         [['text' => 'Зарегистрировать номер интернет заказа', 'callback_data' => 'purchase_add']],
-        [['text' => 'Мои чеки', 'callback_data' => 'my_receipts']],
+        [['text' => 'Мои чеки', 'web_app' => ['url' => '{{receiptMiniAppUrl}}']]],
         [['text' => 'Мои номера интернет заказов', 'callback_data' => 'my_purchases']],
 //        [['text' => 'Правила акции', 'url' => '{{docsLinkRules}}']],
-        [['text' => 'Мои призы', 'callback_data' => 'my_prizes']],
+        [['text' => 'Мои призы', 'web_app' => ['url' => '{{receiptMiniAppUrl}}']]],
         [['text' => 'Обратиться в техническую поддержку', 'callback_data' => 'feedback_welcome']],
     ];
     private $frontendUrl;

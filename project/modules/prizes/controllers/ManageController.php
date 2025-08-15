@@ -9,6 +9,7 @@ use app\modules\prizes\models\PrizeCreate;
 use app\modules\prizes\models\PrizeDistribution;
 use app\modules\prizes\models\PrizeIndex;
 use app\modules\prizes\models\PrizeUpdate;
+use app\modules\purchase\models\Purchase;
 use app\modules\receipts\models\Receipt;
 use yii\helpers\ArrayHelper;
 
@@ -74,16 +75,19 @@ class ManageController extends CRUDController
             return "ID чека: " . $data['rid'] . ", Email: " . $data['email'] . ", Телефон: " . $data['phone'];
         });
 
-        $prizeList = [
-            PrizeDistribution::CODE_PRIZE_AUCHAN_PHOTO => 'Еженедельный приз - Фотосессия с питомцем',
-            PrizeDistribution::CODE_PRIZE_AUCHAN_MOVIE => 'Еженедельный приз - Мини-фильм о питомце',
-            PrizeDistribution::CODE_PRIZE_AUCHAN_100K => 'Главный приз – 100 000 (Сто тысяч) рублей',
-        ];
+        $purchaseList = Purchase::find()->select(['purchase.id pid', 'email', 'phone'])
+            ->joinWith('profile')
+            ->andWhere(['purchase.is_valid' => 'yes'])
+            ->indexBy('pid')->asArray()->all();
+        $purchaseList = ArrayHelper::map($purchaseList, 'pid', function ($data) {
+            return "ID заказа: " . $data['pid'] . ", Email: " . $data['email'] . ", Телефон: " . $data['phone'];
+        });
 
         return $this->render('add', [
             'addPrizeForm' => $addPrizeForm,
             'receiptList' => $receiptList,
-            'prizeList' => $prizeList
+            'purchaseList' => $purchaseList,
+            'prizeList' => Prize::TYPE_MAP
         ]);
     }
 }

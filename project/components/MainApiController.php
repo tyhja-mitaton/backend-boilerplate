@@ -34,6 +34,11 @@ class MainApiController extends Controller
         'collectionEnvelope' => 'items',
     ];
 
+    private static mixed $actionsRequireAuth = [
+        'getReceipts',
+        'getPrizes',
+    ];
+
     /**
      * @throws BadRequestHttpException|Exception
      */
@@ -102,7 +107,12 @@ class MainApiController extends Controller
         $behaviors['authenticator'] = [
             'class' => CompositeAuth::class,
             'authMethods' => [
-                HttpBearerAuth::class
+                HttpBearerAuth::class,
+                [
+                    'class' => \app\components\ApiAuth::class,
+                    //  actions, для которых авторизация является обязательной
+                    'required' => self::$actionsRequireAuth,
+                ]
             ],
             //'except' => ['options', 'login']
         ];

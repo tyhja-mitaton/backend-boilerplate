@@ -3,6 +3,7 @@
 namespace app\modules\profiles\models;
 
 use app\components\ActiveRecord;
+use app\components\DeveloperTG;
 use app\components\graylog\GrayLogger;
 use app\components\interfaces\GenderInterface;
 use app\components\interfaces\LangInterface;
@@ -73,7 +74,7 @@ use yii\web\IdentityInterface;
  * @property string $email_confirm [varchar(3)]
  * @property string $email_confirm_at [datetime]
  * @property string $ip [varchar(100)]
- * @property-read ActiveQuery|Prize $prizes
+ * @property-read Prize[] $prizes
  * @property-read string $secretEmail
  * @property-read Receipt|ActiveQuery $receipts
  * @property-read string $secretPhone
@@ -574,7 +575,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             $token = Yii::$app->jwt->getParser()->parse($token);
 
             if ($token->isExpired(new DateTimeImmutable())) {
-                //return null;
+                return null;
             }
             $profile = self::find()
                 ->where(['auth_key' => $token->toString()])

@@ -16,13 +16,13 @@ use app\modules\purchase\models\UploadPurchasesForm;
 class ManageController extends CRUDController
 {
     public array $words = [
-        0 => 'Список покупок', //Список
-        1 => 'Покупку', //добавить запись
-        2 => 'Покупки', //добавление записи
+        0 => 'Список заказов', //Список
+        1 => 'Заказ', //добавить запись
+        2 => 'Заказа', //добавление записи
     ];
 
     public array $topButtons = [
-        'Загрузить подтвержденные покупки' => '/purchase/manage/upload-purchases',
+        'Загрузить подтвержденные заказы' => '/purchase/manage/upload-purchases',
     ];
 
     public string $model = Purchase::class;

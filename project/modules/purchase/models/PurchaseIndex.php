@@ -67,6 +67,21 @@ class PurchaseIndex extends Purchase
                     }
                 ],
             ],
+            "profile_number" => [
+                "type" => "string",
+                "format" => "relation",
+                "relationData" => [
+                    "className" => Profile::class,
+                    "table" => "profile",
+                    "searchFields" => [
+                        'id' => '=', 'phone' => 'like'
+                    ],
+                    "show" => function ($model, $export = false) {
+                        /* @var $model self */
+                        return Html::a($model->profile?->phone, Url::toRoute(['/profiles/manage/view', 'id' => $model->profile?->id]), ['data-pjax' => 0]);
+                    }
+                ],
+            ],
             "number" => [
                 "type" => "integer",
                 "format" => "int64",

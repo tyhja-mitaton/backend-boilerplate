@@ -3,6 +3,8 @@
 namespace app\components\telegram;
 
 use app\extensions\dicr\helper\ArrayHelper;
+use DateTimeImmutable;
+use Yii;
 
 trait UtilsTrait
 {
@@ -65,6 +67,21 @@ trait UtilsTrait
             if (!empty($this->telegram->profile) && !empty($this->telegram->miniAppUrl)) {
                 $miniAppUrl = $this->telegram->miniAppUrl;
                 $text = str_replace('{{miniAppUrl}}', $miniAppUrl, $text);
+            } else {
+                return false;
+            }
+        }
+
+        if (stripos($text, '{{receiptMiniAppUrl}}') !== false) {
+            if (!empty($this->telegram->profile) && !empty($this->telegram->receiptMiniAppUrl)) {
+                $receiptMiniAppUrl = $this->telegram->receiptMiniAppUrl;
+                $text = str_replace('{{receiptMiniAppUrl}}', $receiptMiniAppUrl, $text);
+                $token = $this->telegram->profile->authKeyForFront();
+                $tokenObject = Yii::$app->jwt->getParser()->parse($token);
+                if (!$tokenObject || ($tokenObject && $tokenObject->isExpired(new DateTimeImmutable()))) {
+                    $this->telegram->profile->auth_key = '';
+                }
+                $text .= '&token=' . $this->telegram->profile->authKeyForFront();
             } else {
                 return false;
             }

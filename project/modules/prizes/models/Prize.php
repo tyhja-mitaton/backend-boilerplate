@@ -29,6 +29,7 @@ use yii\helpers\Url;
  * @property string $reject_reason [varchar(255)]
  * @property-read Profile $profile
  * @property int $receipt_id [int(11)]
+ * @property int $purchase_id [int(11)]
  * @property string $type [varchar(20)]
  * @property string $code [varchar(100)]
  * @property string $data
@@ -48,9 +49,11 @@ class Prize extends ActiveRecord implements YesOrNoInterface
 {
     use FirstOrCreate;
 
-    const TYPE_AUCHAN_PHOTO = 1;
-    const TYPE_AUCHAN_MOVIE = 2;
-    const TYPE_AUCHAN_100K = 3;
+    const TYPE_BONUS_150 = 1;
+    const TYPE_BONUS_300 = 2;
+    const TYPE_SCALE = 3;
+    const TYPE_POWERBANK = 4;
+    const TYPE_IPHONE = 5;
 
     public const STATUS_NONE = 'none';
     public const STATUS_CHECKING = 'checking';
@@ -76,41 +79,45 @@ class Prize extends ActiveRecord implements YesOrNoInterface
         self::CATEGORY_GUARANTEED => 'Гарантированный',
         //self::CATEGORY_DAY => 'Ежедневный',
         self::CATEGORY_WEEK => 'Еженедельный',
-        self::CATEGORY_SPEC => 'Специальный',
-        self::CATEGORY_GAME => 'Игровой',
+//        self::CATEGORY_SPEC => 'Специальный',
+//        self::CATEGORY_GAME => 'Игровой',
         self::CATEGORY_MAIN => 'Главный',
-        self::CATEGORY_MONTH => 'Ежемесячный',
+//        self::CATEGORY_MONTH => 'Ежемесячный',
     ];
 
     public const CATEGORY_MAP_TELEGRAM_BOT = [
         self::CATEGORY_GUARANTEED => 'Гарантированный',
         //self::CATEGORY_DAY => 'Ежедневный',
         self::CATEGORY_WEEK => 'Еженедельного',
-        self::CATEGORY_SPEC => 'Специального',
-        self::CATEGORY_GAME => 'Специального',
+//        self::CATEGORY_SPEC => 'Специального',
+//        self::CATEGORY_GAME => 'Специального',
         self::CATEGORY_MAIN => 'Главного',
-        self::CATEGORY_MONTH => 'Ежемесячного',
+//        self::CATEGORY_MONTH => 'Ежемесячного',
     ];
 
     public const CATEGORY_TYPES = [
         self::CATEGORY_GUARANTEED,
         self::CATEGORY_MAIN,
         self::CATEGORY_WEEK,
-        self::CATEGORY_SPEC,
-        self::CATEGORY_MONTH,
-        self::CATEGORY_GAME,
+//        self::CATEGORY_SPEC,
+//        self::CATEGORY_MONTH,
+//        self::CATEGORY_GAME,
     ];
 
     public const TYPE_MAP = [
-        self::TYPE_AUCHAN_PHOTO => 'Еженедельный приз - Фотосессия с питомцем',
-        self::TYPE_AUCHAN_MOVIE => 'Еженедельный приз - Мини-фильм о питомце',
-        self::TYPE_AUCHAN_100K => 'Главный приз – 100 000 (Сто тысяч) рублей',
+        self::TYPE_BONUS_150 => '150 бонусных баллов Petshop',
+        self::TYPE_BONUS_300 => '300 бонусных баллов Petshop',
+        self::TYPE_SCALE => 'Напольные весы XIAOMI Mi Smart Scale 2',
+        self::TYPE_POWERBANK => 'Внешний аккумулятор Xiaomi Fast Charge',
+        self::TYPE_IPHONE => 'IPhone 16 Pro Max',
     ];
 
     public const TYPE_MAP_TELEGRAM_BOT = [
-        self::TYPE_AUCHAN_PHOTO => 'Еженедельный приз - Фотосессия с питомцем',
-        self::TYPE_AUCHAN_MOVIE => 'Еженедельный приз - Мини-фильм о питомце',
-        self::TYPE_AUCHAN_100K => 'Главный приз – 100 000 (Сто тысяч) рублей',
+        self::TYPE_BONUS_150 => '150 бонусных баллов Petshop',
+        self::TYPE_BONUS_300 => '300 бонусных баллов Petshop',
+        self::TYPE_SCALE => 'Напольные весы XIAOMI Mi Smart Scale 2',
+        self::TYPE_POWERBANK => 'Внешний аккумулятор Xiaomi Fast Charge',
+        self::TYPE_IPHONE => 'IPhone 16 Pro Max',
     ];
 
     public const CERTIFICATE_PATH = '@app/html/prizes/';
@@ -194,6 +201,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
             'id' => 'ID',
             'profile_id' => 'Участник',
             'receipt_id' => 'Чек',
+            'purchase_id' => 'Заказ',
             'type' => 'Тип',
             'category' => 'Категория',
             'code' => 'Код',
