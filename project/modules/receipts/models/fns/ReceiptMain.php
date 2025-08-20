@@ -22,7 +22,7 @@ abstract class ReceiptMain extends Receipt
         'rejectOnReceiptTinNotExists' => true, //отклонить если ИНН не найден в списке
         'autoActionOnBlackProduct' => 'none', //автоматическое действие при нахождении продукта из черного списка, none-ничего не делать reject-отклонить frod-отметить как фрод
         'minPromotionalProductCount' => 0.001, //минимально кол-во акционного товара для автоматического принятия чека
-        'minPromotionalProductSum' => 50000, //минимальная сумма в копейках акционного товара для автоматического принятия чека
+        'minPromotionalProductSum' => 100000, //минимальная сумма в копейках акционного товара для автоматического принятия чека
         'rejectOnRegionNotExists' => false, //отклонить если регион не найден в списке
         'rejectOnStoreNotExists' => true, //отклонить если магазин не найден в списке
         'rejectOnPrepaid' => true, //отклонить если предоплата
@@ -317,28 +317,31 @@ abstract class ReceiptMain extends Receipt
 //            $this->changeStatus(self::STATUS_REJECTED, self::REJECT_REASON_12);
 //            return false;
 //        }
-        if ($this->checkRules['rejectOnDelivery'] && $this->delivery === 'yes') {
-            $this->changeStatus(self::STATUS_REJECTED, 'Доставка');
-            return false;
-        }
-        //если имеется хотябы один акиционный продукт (товар партнера) принимаем чек вне зависимости от суммы чека
-        //$promotionalProductExists
-        //имеется хотя бы 3 акционных продукта
-        if ($promotionalProductCount >= 3) {
-            $this->changeStatus(self::STATUS_APPROVED, null);
-            return true;
-        } else {
+//        if ($this->checkRules['rejectOnDelivery'] && $this->delivery === 'yes') {
+//            $this->changeStatus(self::STATUS_REJECTED, 'Доставка');
+//            return false;
+//        }
+        //если в чеке нет акционного продукта, то либо отклоняем, либо оставляем на проверке, в зависимости от настроек
+        if ($promotionalProductCount < 1) {
             if (!empty(Param::getParam(Param::PARAM_ADDED_ALL_PATTERNS)->value)) {
                 $this->changeStatus(self::STATUS_REJECTED, 'В чеке нет акционного продукта');
             } else {
                 $this->changeStatus(self::STATUS_CHEKING, null);
             }
+        } else {
+            //Сумма покупки в чеке не соответствует правилам
+            if ($this->promotional_sum < $this->checkRules['minPromotionalProductSum']) {
+                if (!empty(Param::getParam(Param::PARAM_ADDED_ALL_PATTERNS)->value)) {
+                    $this->changeStatus(self::STATUS_REJECTED, 'Сумма покупки в чеке не соответствует правилам');
+                    return false;
+                } else {
+                    $this->changeStatus(self::STATUS_CHEKING, null);
+                }
+            } else {
+                $this->changeStatus(self::STATUS_APPROVED, null);
+                return true;
+            }
         }
-        //Сумма покупки в чеке не соответствует правилам
-//        if ($this->promotional_sum < $this->checkRules['minPromotionalProductSum']) {
-//            $this->changeStatus(self::STATUS_REJECTED, 'Сумма покупки в чеке не соответствует правилам');
-//            return false;
-//        }
         //ограничение на количество акционных товаров от - minPromotionalProductCount
         //ограничение на сумму акционных товаров от - minPromotionalProductSum
 //        if ($this->promotional_count >= $this->checkRules['minPromotionalProductCount'] && $this->promotional_sum >= $this->checkRules['minPromotionalProductSum']) {

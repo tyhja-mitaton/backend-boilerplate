@@ -60,15 +60,7 @@ class ReceiptPattern extends ActiveRecord implements YesOrNoInterface
     }
 
     public const GROUP_MAP = [
-        1 => "PEDIGREE",
-        2 => "CESAR",
-        3 => "CHAPPI",
-        4 => "PERFECT FIT",
-        5 => "NATURE’S TABLE",
-        6 => "WHISKAS",
-        7 => "SHEBA",
-        8 => "DREAMIES",
-        9 => "KITEKAT",
+        1 => "ROYAL CANIN",
     ];
 
     public function behaviors(): array
