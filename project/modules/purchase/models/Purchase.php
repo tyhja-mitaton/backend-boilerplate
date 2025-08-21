@@ -48,10 +48,9 @@ class Purchase extends ActiveRecord
     public function rules()
     {
         return [
-            [['profile_id', 'number', 'is_valid'], 'required'],
+            [['profile_id', 'number'], 'required'],
             [['profile_id', 'number'], 'integer'],
             [['is_valid'], 'string'],
-            [['is_valid'], 'default', 'value' => 'no'],
             [['created_at'], 'safe'],
             [['profile_id'], 'exist', 'skipOnError' => true, 'targetClass' => Profile::class, 'targetAttribute' => ['profile_id' => 'id']],
         ];
@@ -69,11 +68,15 @@ class Purchase extends ActiveRecord
     {
         return [
             'id' => 'ID',
-            'profile_id' => 'Участник',
-            'profile_number' => 'Телефон участника',
+            'profile_id' => 'Пользователь',
+            'profile_email' => 'Email',
+            'profile_number' => 'Телефон',
             'number' => 'Номер заказа',
+            'city' => 'Город',
+            'result' => 'Результат',
             'is_valid' => 'Подтвержденный заказ',
-            'created_at' => 'Дата добавления',
+            'purchase_date' => 'Дата заказа',
+            'created_at' => 'Дата загрузки',
         ];
     }
 

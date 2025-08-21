@@ -86,7 +86,7 @@ class PrizeDistribution extends PrizeAuchan
         'date' => '2025-01-15'
     ];
 
-    public const LIMIT_DATE_CREATE_PROFILE = '2025-02-21 23:59:59';
+    public const LIMIT_DATE_CREATE_PROFILE = '2025-09-30 23:59:59';
 
 
     /**

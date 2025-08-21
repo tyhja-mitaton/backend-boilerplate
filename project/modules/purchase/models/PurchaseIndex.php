@@ -52,6 +52,12 @@ class PurchaseIndex extends Purchase
                 "creatable" => false,
                 "updatable" => false
             ],
+            "created_at" => [
+                "type" => "string",
+                "format" => "date-time",
+                "creatable" => false,
+                "updatable" => false
+            ],
             'profile_id' => [
                 "type" => "string",
                 "format" => "relation",
@@ -61,11 +67,28 @@ class PurchaseIndex extends Purchase
                     "searchFields" => [
                         'id' => '=', 'telegram_id' => 'like'
                     ],
-                    "show" => function ($model, $export = false) {
+                    "show" => function ($model, $export = true) {
                         /* @var $model self */
-                        return Html::a($model->profile?->telegram_id, Url::toRoute(['/profiles/manage/view', 'id' => $model->profile?->id]), ['data-pjax' => 0]);
+                        return $model->profile?->telegram_id
+                            ? Html::a($model->profile?->telegram_id . '@tg.bot', Url::toRoute(['/profiles/manage/view', 'id' => $model->profile?->id]), ['data-pjax' => 0])
+                            : Html::a($model->profile?->email, Url::toRoute(['/profiles/manage/view', 'id' => $model->profile?->id]), ['data-pjax' => 0]);
                     }
                 ],
+            ],
+            "profile_email" => [
+                "type" => "string",
+                "format" => "relation",
+                "relationData" => [
+                    "className" => Profile::class,
+                    "table" => "profile",
+                    "searchFields" => [
+                        'id' => '=', 'email' => 'like'
+                    ],
+                    "show" => function ($model, $export = true) {
+                        /* @var $model self */
+                        return Html::a($model->profile?->email, Url::toRoute(['/profiles/manage/view', 'id' => $model->profile?->id]), ['data-pjax' => 0]);
+                    }
+                ]
             ],
             "profile_number" => [
                 "type" => "string",
@@ -76,7 +99,7 @@ class PurchaseIndex extends Purchase
                     "searchFields" => [
                         'id' => '=', 'phone' => 'like'
                     ],
-                    "show" => function ($model, $export = false) {
+                    "show" => function ($model, $export = true) {
                         /* @var $model self */
                         return Html::a($model->profile?->phone, Url::toRoute(['/profiles/manage/view', 'id' => $model->profile?->id]), ['data-pjax' => 0]);
                     }
@@ -88,16 +111,33 @@ class PurchaseIndex extends Purchase
                 "creatable" => false,
                 "updatable" => false
             ],
-            "is_valid" => [
+            "city" => [
+                "type" => "string",
+                "format" => "relation",
+                "relationData" => [
+                    "className" => Profile::class,
+                    "table" => "profile",
+                    "searchFields" => [
+                        'id' => '=', 'city' => 'like'
+                    ],
+                    "show" => function ($model, $export = true) {
+                        /* @var $model self */
+                        return $model->profile?->city;
+                    }
+                ],
+            ],
+            "result" => [
                 "type" => "array",
                 "format" => "select",
-                "items" => YesOrNoInterface::YESORNO_MAP
-            ],
-            "created_at" => [
-                "type" => "string",
-                "format" => "date-time",
-                "creatable" => false,
-                "updatable" => false
+                "items" => ['На проверке', 'Подтверждён', 'Отклонён'],
+                "customValue" => true,
+                "show" => function ($model, $export = false) {
+                    /* @var $model self */
+                    if ($model->is_valid === null) {
+                        return 'На проверке';
+                    }
+                    return $model->is_valid == 'yes' ? 'Подтверждён' : 'Отклонён';
+                }
             ],
         ];
     }

@@ -6,6 +6,8 @@ use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
 use app\modules\reports\models\subparagraphs\NumberParticipantsRegisteredReceipt;
 use app\modules\reports\models\subparagraphs\NumberProductsInReceipts;
 use app\modules\reports\models\subparagraphs\ParticipantsByRegion;
+use app\modules\reports\models\subparagraphs\ParticipantsRegistered;
+use app\modules\reports\models\subparagraphs\ParticipantsStartBot;
 use app\modules\reports\models\subparagraphs\PetcoinsByProfile;
 use app\modules\reports\models\subparagraphs\PrizesGivenAward;
 use app\modules\reports\models\subparagraphs\ReasonRejectingCheck;
@@ -16,6 +18,9 @@ use app\modules\reports\models\subparagraphs\SplitByProducts;
 use app\modules\reports\models\subparagraphs\SplitGeoTop10;
 use app\modules\reports\models\subparagraphs\TotalAnsweredCorrectly;
 use app\modules\reports\models\subparagraphs\TotalPlayedGame;
+use app\modules\reports\models\subparagraphs\TotalPurchases;
+use app\modules\reports\models\subparagraphs\TotalPurchasesApproved;
+use app\modules\reports\models\subparagraphs\TotalPurchasesChecking;
 use app\modules\reports\models\subparagraphs\TotalReceipts;
 use app\modules\reports\models\subparagraphs\TotalReceiptsApproved;
 use app\modules\reports\models\subparagraphs\TotalReceiptsRejected;
@@ -23,6 +28,7 @@ use app\modules\reports\models\subparagraphs\TotalReceiptTestPassed;
 use app\modules\reports\models\subparagraphs\TotalTestPassed;
 use app\modules\reports\models\subparagraphs\TotalUniqueParticipants;
 use app\modules\reports\models\subparagraphs\TotalUniqueParticipantsOneReceipt;
+use app\modules\reports\models\subparagraphs\TotalUniqueParticipantsOneReceiptOrPurchase;
 use yii\di\Instance;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Inflector;
@@ -64,24 +70,24 @@ class ReportsTemplate extends \yii\db\ActiveRecord
     const SUBPARAGRAPHS = [
         ParticipantsByRegion::class,
         ReceiptByRegion::class,
+        ParticipantsStartBot::class,
+        ParticipantsRegistered::class,
+        TotalUniqueParticipantsOneReceiptOrPurchase::class,
         TotalUniqueParticipantsOneReceipt::class,
         TotalUniqueParticipants::class,
-        RegisteredViaWebsite::class,
-        RegisteredViaBot::class,
+//        RegisteredViaBot::class,
         TotalReceipts::class,
         TotalReceiptsApproved::class,
         TotalReceiptsRejected::class,
-        TotalPlayedGame::class,
-        TotalAnsweredCorrectly::class,
+        TotalPurchases::class,
+        TotalPurchasesApproved::class,
+        TotalPurchasesChecking::class,
         PrizesGivenAward::class,
         SplitByProducts::class,
         SplitGeoTop10::class,
         NumberProductsInReceipts::class,
         NumberParticipantsRegisteredReceipt::class,
         ReasonRejectingCheck::class,
-        PetcoinsByProfile::class,
-        TotalTestPassed::class,
-        TotalReceiptTestPassed::class,
     ];
 
 

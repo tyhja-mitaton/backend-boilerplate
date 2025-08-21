@@ -257,7 +257,6 @@ class TelegramHandler extends Component
                 $purchase = new Purchase();
                 $purchase->number = $messageText;
                 $purchase->profile_id = $profile->id;
-                $purchase->is_valid = 'no';
                 if ($purchase->save()) {
                     return (new PurchaseSuccessful($this->telegram))->execute();
                 }

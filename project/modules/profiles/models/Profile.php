@@ -16,6 +16,7 @@ use app\modules\bots\models\bot\Telegram;
 use app\modules\game\models\Game;
 use app\modules\mails\models\TelegramSending\TelegramSending;
 use app\modules\prizes\models\Prize;
+use app\modules\purchase\models\Purchase;
 use app\modules\receipts\models\Receipt;
 use DateTime;
 use DateTimeImmutable;
@@ -255,6 +256,11 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     public function getReceipts(): ActiveQuery|array
     {
         return $this->hasMany(Receipt::class, ['profile_id' => 'id']);
+    }
+
+    public function getPurchases(): ActiveQuery|array
+    {
+        return $this->hasMany(Purchase::class, ['profile_id' => 'id']);
     }
 
     /**
