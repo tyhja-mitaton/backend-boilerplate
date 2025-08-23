@@ -33,17 +33,29 @@ class UploadPurchasesForm extends Model
             $i = 0;
             /**
              * [0] => "ID"
-             * [1] => "Участник"
-             * [2] => "Телефон участника"
-             * [3] => "Номер заказа"
-             * [4] => "Подтвержденная покупка"
-             * [5] => "Дата добавления"
+             * [1] => "Дата загрузки"
+             * [2] => "Участник"
+             * [3] => "Телефон"
+             * [4] => "Номер заказа"
+             * [5] => "Дата заказа"
+             * [6] => "Город"
+             * [7] => "Статус"
+             * [8] => "Причина отказа"
+             * [9] => "Номер чека"
+             * [10] => "Сумма заказа"
+             * [11] => "Комментарий"
+             * [12] => "Бонусы"
              */
             while ($data = fgetcsv($file, 0, ';')) {
                 if ($i > 0) {
-                    $model = Purchase::findOne($data[0]);
-                    $profile = $model->profile;
-                    if ($model && $profile && $model->is_valid == 'no' && $data[4] != 'Нет' && $profile->phone == $data[2] && $model->number == $data[3]) {
+                    $model = Purchase::findOne(['number' => $data[4]]);
+                    $profile = $model?->profile;
+                    if ($model
+                        && $profile
+                        && $model->is_valid != 'yes'
+                        && ($data[11] == 'Да' || $data[11] == 'К начислению')
+                        && $profile->phone == $data[3]
+                    ) {
                         $model->is_valid = 'yes';
                         if ($model->save(false) && count($profile->prizes) < 6) {
                             $prize = new Prize();
