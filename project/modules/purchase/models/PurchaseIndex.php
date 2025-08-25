@@ -142,6 +142,14 @@ class PurchaseIndex extends Purchase
         ];
     }
 
+    public function getResult()
+    {
+        if ($this->is_valid === null) {
+            return 'На проверке';
+        }
+        return $this->is_valid == 'yes' ? 'Подтверждён' : 'Отклонён';
+    }
+
     /**
      * Creates data provider instance with search query applied
      *
