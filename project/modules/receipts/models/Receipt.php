@@ -424,6 +424,21 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                     }
                 ],
             ],
+            'phone' => [
+                "type" => "string",
+                "format" => "relation",
+                "relationData" => [
+                    "className" => Profile::class,
+                    "table" => "profile",
+                    "searchFields" => [
+                        'id' => '=', 'phone' => 'like'
+                    ],
+                    "show" => function ($model, $export = false) {
+                        /* @var $model self */
+                        return Html::a($model->profile?->phone, Url::toRoute(['/profiles/manage/view', 'id' => $model->profile_id]), ['data-pjax' => 0]);
+                    }
+                ],
+            ],
             'product_names' => [
                 "type" => "string",
                 "customValue" => true,
