@@ -330,6 +330,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             'id' => 'ID',
             'buy_at' => 'Дата покупки',
             'profile_id' => 'Участник',
+            'phone' => 'Телефон',
             'qr' => 'QR',
             'status' => 'Статус',
             'status_at' => 'Дата статуса',
