@@ -362,6 +362,7 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
             'retail_address' => 'Адрес магазина',
             'qr_gen' => 'Cгенерированный чек',
             'city' => 'Город',
+            'receipt_number' => 'Номер чека',
         ];
     }
 
