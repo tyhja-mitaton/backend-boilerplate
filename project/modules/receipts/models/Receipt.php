@@ -440,6 +440,21 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                     }
                 ],
             ],
+            'receipt_number' => [
+                "type" => "string",
+                "customValue" => true,
+                "show" => function ($model, $export = false) {
+                    /* @var $model self */
+                    $file = $model->getFnsDataFile();
+                    if (file_exists($file)) {
+                        $fnsData = file_get_contents($file);
+                        /** @var GetTicketResult $fnsResult */
+                        $fnsResult = unserialize($fnsData, [GetTicketResult::class]);
+                        return $fnsResult?->Ticket['content']['requestNumber'] ?? null;
+                    }
+                    return null;
+                }
+            ],
             'product_names' => [
                 "type" => "string",
                 "customValue" => true,
@@ -1263,5 +1278,13 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         } else {
             return 0;
         }
+    }
+
+    /**
+     * @return string
+     */
+    public function getFnsDataFile()
+    {
+        return Yii::getAlias('@app') . '/data/serialize/fns_data/' . $this->id . '.srz';
     }
 }

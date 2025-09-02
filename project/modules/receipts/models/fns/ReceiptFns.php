@@ -91,12 +91,4 @@ class ReceiptFns extends ReceiptMain
         }
         return $fnsResult;
     }
-
-    /**
-     * @return string
-     */
-    private function getFnsDataFile()
-    {
-        return Yii::getAlias('@app') . '/data/serialize/fns_data/' . $this->id . '.srz';
-    }
 }
