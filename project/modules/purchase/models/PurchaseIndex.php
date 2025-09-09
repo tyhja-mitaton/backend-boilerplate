@@ -41,6 +41,13 @@ class PurchaseIndex extends Purchase
         return Model::scenarios();
     }
 
+    public function attributeLabels()
+    {
+        return ArrayHelper::merge(parent::attributeLabels(), [
+            'is_valid' => 'Результат'
+        ]);
+    }
+
     public static function entityFields(): array
     {
         return [
@@ -105,6 +112,12 @@ class PurchaseIndex extends Purchase
                     }
                 ],
             ],
+            "is_valid" => [
+                "type" => "array",
+                "format" => "select",
+                "items" => ['yes' => 'Подтверждён', 'no' => 'Отклонён'],
+                "editable" => true
+            ],
             "number" => [
                 "type" => "integer",
                 "format" => "int64",
@@ -125,19 +138,6 @@ class PurchaseIndex extends Purchase
                         return $model->profile?->city;
                     }
                 ],
-            ],
-            "result" => [
-                "type" => "array",
-                "format" => "select",
-                "items" => ['На проверке', 'Подтверждён', 'Отклонён'],
-                "customValue" => true,
-                "show" => function ($model, $export = false) {
-                    /* @var $model self */
-                    if ($model->is_valid === null) {
-                        return 'На проверке';
-                    }
-                    return $model->is_valid == 'yes' ? 'Подтверждён' : 'Отклонён';
-                }
             ],
         ];
     }

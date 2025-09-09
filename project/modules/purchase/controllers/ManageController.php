@@ -27,6 +27,7 @@ class ManageController extends CRUDController
 
     public string $model = Purchase::class;
     public string $indexModel = PurchaseIndex::class;
+    public string $editableModel = PurchaseEditable::class;
 
     public function creatable(): bool
     {
@@ -45,7 +46,7 @@ class ManageController extends CRUDController
 
     public function editable($model): bool
     {
-        return false;
+        return true;
     }
 
     public function viewable($model): bool

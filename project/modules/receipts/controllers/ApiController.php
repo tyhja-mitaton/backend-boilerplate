@@ -2,23 +2,14 @@
 
 namespace app\modules\receipts\controllers;
 
-use app\components\helpers\MyHelper;
 use app\components\MainApiController;
-use app\modules\params\models\Param;
 use app\modules\receipts\models\api\ProfileReceipt;
 use app\modules\receipts\models\api\WidgetReceipt;
-use app\modules\profiles\models\Profile;
-use app\modules\receipts\models\Receipt;
 use GuzzleHttp\Exception\GuzzleException;
 use Yii;
 use yii\data\ActiveDataFilter;
 use yii\db\ActiveQuery;
 use yii\filters\AccessControl;
-use yii\helpers\ArrayHelper;
-use yii\helpers\Json;
-use yii\helpers\Url;
-use yii\imagine\Image;
-use yii\log\Logger;
 use yii\rest\IndexAction;
 
 /**
