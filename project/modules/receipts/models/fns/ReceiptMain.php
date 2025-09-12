@@ -119,14 +119,14 @@ abstract class ReceiptMain extends Receipt
         }
         //Если есть предоплата в чеке, записываем это в причину отклонения и проверяем дальше
         if ($this->checkRules['rejectOnPrepaid'] && $content['prepaidSum'] > 0) {
-//            $this->changeStatus(self::STATUS_REJECTED, 'Обратитесь в техническую поддержку', [
-//                'frod' => 'yes',
-//                'frod_desc' => 'Предоплата'
-//            ]);
-            $this->updateAttributes([
-                'status' => self::STATUS_CHEKING,
-                'checking_reason' => 'Предоплата в чеке'
+            $this->changeStatus(self::STATUS_REJECTED, 'В чеке присутствует предоплата', [
+                'frod' => 'yes',
+                'frod_desc' => 'Предоплата'
             ]);
+//            $this->updateAttributes([
+//                'status' => self::STATUS_CHEKING,
+//                'checking_reason' => 'Предоплата в чеке'
+//            ]);
             return false;
         }
         /*if (@strlen($content['userInn']) > 0) {
