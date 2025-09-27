@@ -16,19 +16,16 @@ use app\components\telegram\messages\FeedbackFinish;
 use app\components\telegram\messages\FeedbackWelcome;
 use app\components\telegram\messages\MainMenu;
 use app\components\telegram\messages\MaxReceiptsPerDay;
+use app\components\telegram\messages\MyPrizes;
 use app\components\telegram\messages\NotFound;
 use app\components\telegram\messages\PromoFinish;
 use app\components\telegram\messages\PromoNotStart;
-use app\components\telegram\messages\PurchaseIncorrect;
-use app\components\telegram\messages\Purchases;
 use app\components\telegram\messages\PurchasesAdd;
 use app\components\telegram\messages\PurchasesRequirements;
-use app\components\telegram\messages\PurchaseSuccessful;
 use app\components\telegram\messages\ReceiptFinish;
 use app\components\telegram\messages\ReceiptFnWelcome;
 use app\components\telegram\messages\ReceiptPhotoWelcome;
 use app\components\telegram\messages\ReceiptRequirement;
-use app\components\telegram\messages\MyPrizes;
 use app\components\telegram\messages\SendReceipts;
 use app\components\telegram\messages\SendRejectReceipts;
 use app\components\telegram\messages\Suspended1day;
@@ -42,7 +39,6 @@ use app\modules\feedbacks\models\Feedback;
 use app\modules\params\models\Param;
 use app\modules\profiles\models\Profile;
 use app\modules\profiles\models\ProfileCreate;
-use app\modules\purchase\models\Purchase;
 use app\modules\receipts\models\Receipt;
 use yii\base\Component;
 use yii\helpers\Inflector;
@@ -179,10 +175,6 @@ class TelegramHandler extends Component
             return (new SendRejectReceipts($this->telegram))->execute();
         }
 
-        if ($messageText === 'my_purchases') {
-            return (new Purchases($this->telegram))->execute();
-        }
-
         if ($messageText === 'purchase_add') {
             return (new PurchasesAdd($this->telegram))->execute();
         }
@@ -250,18 +242,6 @@ class TelegramHandler extends Component
             }
             (new EnterUncorrected($this->telegram))->execute(EnterUncorrected::UNCORRECTED_TYPE_PHONE);
             return (new EnterPhone($this->telegram))->execute();
-        }
-
-        if (!$callback_query_text && $lastType === 'add_purchase') {
-            if (preg_match("/^[0-9]{9}$/", $messageText)) {
-                $purchase = new Purchase();
-                $purchase->number = $messageText;
-                $purchase->profile_id = $profile->id;
-                if ($purchase->save()) {
-                    return (new PurchaseSuccessful($this->telegram))->execute();
-                }
-            }
-            return (new PurchaseIncorrect($this->telegram))->execute();
         }
 
         if (!$callback_query_text && $lastType === 'feedback_welcome') {

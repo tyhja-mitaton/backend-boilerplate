@@ -6,7 +6,6 @@ use yii\bootstrap4\ActiveForm;
 /* @var $form yii\bootstrap4\ActiveForm */
 /* @var $addPrizeForm \app\modules\prizes\models\AddPrizeForm */
 /* @var $receiptList array */
-/* @var $purchaseList array */
 /* @var $prizeList array */
 ?>
 
@@ -14,7 +13,6 @@ use yii\bootstrap4\ActiveForm;
     <?php $form = ActiveForm::begin(); ?>
     <?= $form->errorSummary($addPrizeForm) ?>
     <?= $form->field($addPrizeForm, 'receipt')->dropdownList($receiptList, ['prompt' => '']) ?>
-    <?= $form->field($addPrizeForm, 'purchase')->dropdownList($purchaseList, ['prompt' => '']) ?>
     <?= $form->field($addPrizeForm, 'prize')->dropdownList($prizeList) ?>
 
     <div class="form-group">

@@ -12,10 +12,7 @@ use app\modules\profiles\models\Profile;
 use app\modules\profiles\models\ProfileCreate;
 use app\modules\profiles\models\ProfileIndex;
 use app\modules\profiles\models\ProfileUpdate;
-use app\modules\purchase\models\Purchase;
 use app\modules\receipts\models\Receipt;
-use yii\helpers\Url;
-use yii\web\NotFoundHttpException;
 
 /**
  * CRUD actions for Profile model.
@@ -64,7 +61,6 @@ class ManageController extends CRUDController
         Mail::deleteAll(['profile_id' => $id]);
         Prize::deleteAll(['profile_id' => $id]);
         Receipt::deleteAll(['profile_id' => $id]);
-        Purchase::deleteAll(['profile_id' => $id]);
         $profile->delete();
         return $this->redirect(['index']);
     }

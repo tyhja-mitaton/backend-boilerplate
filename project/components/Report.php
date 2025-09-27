@@ -4,7 +4,6 @@ namespace app\components;
 
 use app\components\interfaces\ReceiptRegionInterface;
 use app\models\SystemParametr;
-use app\modules\game\models\Game;
 use app\modules\prizes\models\Prize;
 use app\modules\prizes\models\PrizeDistribution;
 use app\modules\profiles\models\Profile;
@@ -128,32 +127,6 @@ class Report extends Component
                     ->scalar();
                 return $sum && $count ? round(($sum / $count) / 100, 2) : 0;
             }), ';');*/
-            fputcsv($fp, $this->row('ТЕСТ-ИГРА'));
-            fputcsv($fp, $this->row('Кол-во участников сыгравших в игру', static function ($start, $finish) {
-                $allProfiles = Game::find()
-                    ->select(['profile_id'])
-                    ->where(['between', 'created_at', $start, $finish])
-                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
-                    ->groupBy('profile_id')
-                    ->column();
-                return count($allProfiles);
-            }), ';');
-            fputcsv($fp, $this->row('Кол-во участников, которые правильно ответили на вопрос', static function ($start, $finish) {
-                $allProfiles = Game::find()
-                    ->select(['profile_id'])
-                    ->where(['between', 'created_at', $start, $finish])
-                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
-                    ->groupBy(['profile_id'])
-                    ->column();
-                $incorrectAnswerProfiles = Game::find()
-                    ->select(['profile_id'])
-                    ->where(['between', 'created_at', $start, $finish])
-                    ->andWhere(['is_correct_answer' => 0])
-                    ->andWhere(['not in', 'profile_id', Report::getLimitCreatedProfileByDate()])
-                    ->groupBy(['profile_id'])
-                    ->column();
-                return count($allProfiles) - count($incorrectAnswerProfiles);
-            }), ';');
 
             fputcsv($fp, $this->row('КОЛИЧЕСТВО УЧАСТНИКОВ'));
             for ($i = 1; $i <= 5; $i++) {

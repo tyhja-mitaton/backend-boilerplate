@@ -49,10 +49,4 @@ return [
     'files' => [
         'class' => app\modules\files\Module::class,
     ],
-    'game' => [
-        'class' => app\modules\game\Module::class,
-    ],
-    'purchase' => [
-        'class' => app\modules\purchase\Module::class,
-    ],
 ];

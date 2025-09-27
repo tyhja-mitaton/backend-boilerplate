@@ -4,9 +4,7 @@ namespace app\modules\prizes\models;
 
 
 use app\components\helpers\MyHelper;
-use app\components\UniSender;
 use app\extensions\dicr\helper\ArrayHelper;
-use app\modules\game\models\Game;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use yii\helpers\Json;
@@ -225,25 +223,6 @@ class PrizeDistribution extends PrizeAuchan
     public static function isNeedAddLimitCreateProfile(): bool
     {
         return !empty(PrizeDistribution::LIMIT_DATE_CREATE_PROFILE);
-    }
-
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public static function gamePrizeRaffle(): \yii\db\ActiveQuery
-    {
-        $subQuery = Game::find()
-            ->alias('g')
-            ->select(['g.profile_id'])
-            ->having(['>=', 'SUM(g.is_correct_answer)', 30])
-            ->andWhere(['not', ['g.profile_id' => self::getQueryProfileWinner()]])
-            ->groupBy(['g.profile_id']);
-
-        $query = Profile::find()->andWhere(['id' => $subQuery]);
-        if (self::isNeedAddLimitCreateProfile()) {
-            $query->andWhere(['not in', 'id', self::getLimitCreatedProfileByDate()]);
-        }
-        return $query;
     }
 
     /**

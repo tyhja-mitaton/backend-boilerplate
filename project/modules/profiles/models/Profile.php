@@ -3,20 +3,17 @@
 namespace app\modules\profiles\models;
 
 use app\components\ActiveRecord;
-use app\components\DeveloperTG;
 use app\components\graylog\GrayLogger;
+use app\components\helpers\Password;
 use app\components\interfaces\GenderInterface;
 use app\components\interfaces\LangInterface;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
 use app\components\traits\FirstOrCreate;
-use app\components\helpers\Password;
 use app\components\UniSender;
 use app\modules\bots\models\bot\Telegram;
-use app\modules\game\models\Game;
 use app\modules\mails\models\TelegramSending\TelegramSending;
 use app\modules\prizes\models\Prize;
-use app\modules\purchase\models\Purchase;
 use app\modules\receipts\models\Receipt;
 use DateTime;
 use DateTimeImmutable;
@@ -123,7 +120,6 @@ use yii\web\IdentityInterface;
  *
  * @property-read int $age
  *
- * @property-read Game[] $games
  */
 class Profile extends ActiveRecord implements IdentityInterface, GenderInterface, YesOrNoInterface, LangInterface, ReceiptRegionInterface
 {
@@ -256,19 +252,6 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     public function getReceipts(): ActiveQuery|array
     {
         return $this->hasMany(Receipt::class, ['profile_id' => 'id']);
-    }
-
-    public function getPurchases(): ActiveQuery|array
-    {
-        return $this->hasMany(Purchase::class, ['profile_id' => 'id']);
-    }
-
-    /**
-     * @return ActiveQuery|Game[]
-     */
-    public function getGames(): ActiveQuery|array
-    {
-        return $this->hasMany(Game::class, ['profile_id' => 'id']);
     }
 
     /**
