@@ -8,7 +8,9 @@ use Longman\TelegramBot\Entities\ServerResponse;
 class NotFound extends Command
 {
     const TYPE = 'not_found';
-    protected string $text = 'Чат-бот не может распознать текст. Пожалуйста, воспользуйтесь кнопками для навигации внизу.';
+    protected string $text = 'Кажется мне пора сделать паузу — не могу разобрать этот набор символов. 
+
+Пожалуйста, воспользуйтесь кнопками для навигации внизу.';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
     ];

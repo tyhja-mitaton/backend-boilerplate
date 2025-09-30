@@ -127,7 +127,7 @@ class TelegramHandler extends Component
             (new PromoFinish($this->telegram))->execute();
             return true;
         }
-        //удаляем лишные кнопки с сообщений
+        //удаляем лишние кнопки с сообщений
         $this->removeRedundantButtons($profile);
         $botMessageIN->updateAttributes([
             'profile_id' => $profile->id
@@ -141,18 +141,7 @@ class TelegramHandler extends Component
             if ($profile->isAgreeOtherAndRulesYes() && !empty($profile->first_name) && !empty($profile->city) && !empty($profile->email) && !empty($profile->phone) && !str_contains($profile->email, '@tg.bot')) {
                 return (new MainMenu($this->telegram))->execute();
             } else {
-                if ($messageText != 'main_menu') {
-                    (new Welcome($this->telegram))->execute();
-                }
-                if (empty($profile->first_name)) {
-                    return (new EnterName($this->telegram))->execute();
-                } elseif (empty($profile->city)) {
-                    return (new EnterCity($this->telegram))->execute();
-                } elseif (empty($profile->email) || str_contains($profile->email, '@tg.bot')) {
-                    return (new EnterEmail($this->telegram))->execute();
-                } elseif (empty($profile->phone)) {
-                    return (new EnterPhone($this->telegram))->execute();
-                } elseif (!$profile->isAgreeOtherAndRulesYes()) {
+                if (!$profile->isAgreeOtherAndRulesYes()) {
                     return (new AgreeRulesWelcome($this->telegram))->execute();
                 }
 

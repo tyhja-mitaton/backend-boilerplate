@@ -14,9 +14,13 @@ class AgreeRulesWelcome extends Command
     use UtilsTrait;
 
     const TYPE = 'agree_rules_welcome';
-    const RULES_FILE = '/docs/rules.pdf?v=1.0';
+    const RULES_FILE = '/docs/rules.pdf?v=2.0';
 
-    protected string $text = 'Для участия в акции необходимо <a href="{{docsLinkRules}}">ознакомиться с правилами акции и дать согласие на обработку персональных данных</a>.';
+    const IMAGE_PATH = '/images/message.png';
+    const IMAGE_PROMO_PATH = '/images/promo_items.png';
+    const IMAGE_PRIZES_PATH = '/images/prizes_ad.png';
+
+    protected string $text = 'Для участия в акции нужно согласиться с <a href="{{docsLinkRules}}">правилами акции</a>.';
     protected array $buttons = [
         [['text' => 'Частые вопросы', 'callback_data' => 'faq_welcome']],
         [['text' => 'Правила акции', 'url' => '{{docsLinkRules}}']],
@@ -26,6 +30,8 @@ class AgreeRulesWelcome extends Command
     ];
     private $frontendUrl;
     private array $templates = [];
+    private string $extraText = "Добрый день!  До получения призов остался всего один шаг!
+Покупайте продукцию PEDIGREE®, CESAR®, CHAPPI™, PERFECT FIT™, NATURE’S TABLE™, WHISKAS®, SHEBA®, DREAMIES™, KITEKAT™ от 300 рублей. Загружайте сюда чеки и воспользуйтесь шансом получить ценные призы!";
 
     public function __construct(Telegram $telegram)
     {
@@ -47,8 +53,13 @@ class AgreeRulesWelcome extends Command
         if (!$this->chatId) {
             return false;
         }
-
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
+        $this->text = ''; $this->buttons = [];
+        $this->sendPhoto(Url::to([self::IMAGE_PATH, 't' => time()], 'https'));
+        $this->text = $this->extraText;
+        $this->sendPhoto(Url::to([self::IMAGE_PROMO_PATH, 't' => time()], 'https'));
+        $this->text = '';
+        $this->sendPhoto(Url::to([self::IMAGE_PRIZES_PATH, 't' => time()], 'https'));
         $this->text = $body['text'];
         $this->buttons = $body['buttons'];
         $telegramResponse = $this->sendMessage();

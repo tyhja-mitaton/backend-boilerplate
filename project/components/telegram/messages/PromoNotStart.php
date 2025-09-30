@@ -9,9 +9,7 @@ use Longman\TelegramBot\Entities\ServerResponse;
 class PromoNotStart extends Command
 {
     const TYPE = 'promo_not_start';
-    protected string $text = 'Здравствуйте! Добро пожаловать в наш чат-бот.
-Акция «Формула здоровья» ещё не началась.
-Акция начнется 18 августа 2025г. в 00:00:00.';
+    protected string $text = 'Добрый день! Добро пожаловать в наш чат-бот. Акция ещё не началась. Дата начала акции: 6 октября 2025';
     protected array $buttons = [];
 
     public function execute(...$params)

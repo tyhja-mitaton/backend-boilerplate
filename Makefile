@@ -54,7 +54,7 @@ create_env: check_dir
 	echo "GRAYLOG_SOURCE=$(CONTAINER_NAME)" >> .env && \
 	echo "STICKER_RECEIPT_APPROVED=$(STICKER_RECEIPT_APPROVED)" >> .env && \
 	echo "STICKER_RECEIPT_REJECTED=$(STICKER_RECEIPT_REJECTED)" >> .env && \
-	echo "STICKER_RECEIPT_WINNER=$(STICKER_RECEIPT_WINNER)" >> .env && \
+	echo "STICKER_PRIZE=$(STICKER_PRIZE)" >> .env && \
 	echo "APP_DEBUG=$(APP_DEBUG)" >> .env && \
 	echo "YII_ENV=$(YII_ENV)" >> .env && \
 	echo "REFERENCE_CENTER_API_URL=$(REFERENCE_CENTER_API_URL)" >> .env && \
