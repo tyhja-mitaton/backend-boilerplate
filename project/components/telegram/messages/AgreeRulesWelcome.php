@@ -15,6 +15,7 @@ class AgreeRulesWelcome extends Command
 
     const TYPE = 'agree_rules_welcome';
     const RULES_FILE = '/docs/rules.pdf?v=2.0';
+    const AGREEMENT_FILE = '/docs/agreement.pdf?v=2.0';
 
     const IMAGE_PATH = '/images/message.png';
     const IMAGE_PROMO_PATH = '/images/promo_items.png';
@@ -24,7 +25,8 @@ class AgreeRulesWelcome extends Command
     protected array $buttons = [
         [['text' => 'Частые вопросы', 'callback_data' => 'faq_welcome']],
         [['text' => 'Правила акции', 'url' => '{{docsLinkRules}}']],
-        [['text' => 'Согласен с правилами и обработкой перс. данных', 'callback_data' => 'agreement']],
+        [['text' => 'Согласие на обработку персональных данных', 'url' => '{{docsLinkAgreement}}']],
+        [['text' => 'Согласен с правилами акции', 'callback_data' => 'agreement']],
         [['text' => 'Обратиться в техническую поддержку', 'callback_data' => 'feedback_welcome']],
         //[['text' => 'Перейти в личный кабинет на сайте', 'url' => '{{frontendUrl}}']],
     ];
@@ -38,6 +40,7 @@ class AgreeRulesWelcome extends Command
         $this->frontendUrl = Param::findOne(['param' => 'frontendUrl']);
         $this->templates = [
             'docsLinkRules' => Url::to([self::RULES_FILE], 'https'),
+            'docsLinkAgreement' => Url::to([self::AGREEMENT_FILEgi], 'https'),
         ];
         parent::__construct($telegram);
     }
