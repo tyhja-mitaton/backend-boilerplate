@@ -10,6 +10,7 @@ use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
 use app\components\telegram\messages\AgreeOtherWelcome;
 use app\components\telegram\messages\MaxReceiptsPerDay;
+use app\components\telegram\messages\PrizeNotification;
 use app\components\telegram\messages\ReceiptFinish;
 use app\components\telegram\messages\ReceiptPhotoBad;
 use app\components\telegram\messages\Suspended1day;
@@ -774,21 +775,27 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
         ], $attributes);
         $this->updateAttributes($fields);
         $this->saveHistory(ReceiptHistory::ACTION_STATUS, array_keys($fields));
-        if ($this->status == self::STATUS_APPROVED) {
-            if (count($this->profile->prizes) < 6) {
+
+        if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
+            $this->profile->sendTelegramMessage('app\components\telegram\messages\Receipt' . ucfirst($status));
+//            $this->sendReceiptStatusEmail($status);
+        }
+
+        if ($this->status == self::STATUS_APPROVED && !Prize::find()->where(['receipt_id' => $this->id, 'status' => Prize::STATUS_APPROVED])->exists()) {
+            if (Prize::find()->where(['profile_id' => $this->profile_id, 'category' => Prize::CATEGORY_GUARANTEED, 'status' => Prize::STATUS_APPROVED])->count() < 3) {
                 $prize = new Prize();
                 $prize->profile_id = $this->profile_id;
                 $prize->receipt_id = $this->id;
-                $prize->type = Prize::TYPE_BONUS_150;
+                $prize->type = Prize::TYPE_COUPON;
                 $prize->category = Prize::CATEGORY_GUARANTEED;
                 $prize->status = Prize::STATUS_APPROVED;
                 $prize->data = Prize::TYPE_MAP[$prize->type];
-                $prize->save(false);
+                if ($prize->save(false)) {
+                    $telegram = new Telegram();
+                    $telegram->profile = $this->profile;
+                    (new PrizeNotification($telegram))->execute($prize->id);
+                }
             }
-        }
-        if ($this->profile && in_array($status, [self::STATUS_APPROVED, self::STATUS_REJECTED], true)) {
-            $this->profile->sendTelegramMessage('app\components\telegram\messages\Receipt' . ucfirst($status));
-            $this->sendReceiptStatusEmail($status);
         }
     }
 

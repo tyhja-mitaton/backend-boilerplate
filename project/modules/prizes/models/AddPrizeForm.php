@@ -2,7 +2,7 @@
 
 namespace app\modules\prizes\models;
 
-use app\components\telegram\messages\MyPrizes;
+use app\components\telegram\messages\PrizeNotification;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\receipts\models\Receipt;
 use yii\base\Model;
@@ -32,11 +32,9 @@ class AddPrizeForm extends Model
         $receipt = Receipt::findOne($this->receipt);
         if (($receipt && $receipt->status == Receipt::STATUS_APPROVED)) {
             $category = match ((int)$this->prize) {
-                Prize::TYPE_BONUS_150,
-                Prize::TYPE_BONUS_300 => Prize::CATEGORY_GUARANTEED,
-                Prize::TYPE_SCALE,
-                Prize::TYPE_POWERBANK => Prize::CATEGORY_WEEK,
-                Prize::TYPE_IPHONE => Prize::CATEGORY_MAIN,
+                Prize::TYPE_COUPON => Prize::CATEGORY_GUARANTEED,
+                Prize::TYPE_DISH => Prize::CATEGORY_WEEK,
+                Prize::TYPE_MAIN_300000 => Prize::CATEGORY_MAIN,
             };
 
             $prize = new Prize();
@@ -54,7 +52,7 @@ class AddPrizeForm extends Model
                 $prize->updateAttributes(['status' => Prize::STATUS_APPROVED]);
                 $telegram = new Telegram();
                 $telegram->profile = $receipt->profile;
-                (new MyPrizes($telegram))->execute($prize->id);
+                (new PrizeNotification($telegram))->execute($prize->id);
                 return true;
             }
         }

@@ -15,14 +15,10 @@ class ReceiptApproved extends Command
 
     public array $templates = [];
 
-    protected string $text = 'Ваш чек проверен и принят! Это значит, что вам будут гарантировано начислены 150 бонусов Petshop, а так же вы уже участвуете в розыгрыше классных призов.
-Не пропустите розыгрыш! Он проходит еженедельно в период с 18 августа по 30 сентября 2025 г., где разыгрываются напольные весы XIAOMI и внешние аккумуляторы Xiaomi! После 30 сентября среди всех участников будет разыгран суперприз – iPhone 16 Pro Max!
-Победители будут опубликованы на сайте интернет-магазина Petshop.ru на сайте https://www.petshop.ru/selection/Royal_Canin_Prize_Draw/
-Желаем удачи!';
+    protected string $text = 'Поздравляем, ваш чек прошел модерацию!';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
         [['text' => 'Загрузить ещё один чек', 'callback_data' => 'main_menu']],
-        [['text' => 'Мои призы', 'web_app' => ['url' => '{{receiptMiniAppUrl}}']]],
     ];
 
     public function execute(...$params)

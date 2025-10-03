@@ -16,12 +16,9 @@ use app\components\telegram\messages\FeedbackFinish;
 use app\components\telegram\messages\FeedbackWelcome;
 use app\components\telegram\messages\MainMenu;
 use app\components\telegram\messages\MaxReceiptsPerDay;
-use app\components\telegram\messages\MyPrizes;
 use app\components\telegram\messages\NotFound;
 use app\components\telegram\messages\PromoFinish;
 use app\components\telegram\messages\PromoNotStart;
-use app\components\telegram\messages\PurchasesAdd;
-use app\components\telegram\messages\PurchasesRequirements;
 use app\components\telegram\messages\ReceiptFinish;
 use app\components\telegram\messages\ReceiptFnWelcome;
 use app\components\telegram\messages\ReceiptPhotoWelcome;
@@ -31,7 +28,6 @@ use app\components\telegram\messages\SendRejectReceipts;
 use app\components\telegram\messages\Suspended1day;
 use app\components\telegram\messages\SuspendedPermanently;
 use app\components\telegram\messages\SuspendedTillValidation;
-use app\components\telegram\messages\Welcome;
 use app\extensions\dicr\helper\ArrayHelper;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\bots\models\BotTelegram;
@@ -162,18 +158,6 @@ class TelegramHandler extends Component
 
         if ($messageText === 'reject_receipts') {
             return (new SendRejectReceipts($this->telegram))->execute();
-        }
-
-        if ($messageText === 'purchase_add') {
-            return (new PurchasesAdd($this->telegram))->execute();
-        }
-
-        if ($messageText === 'purchase_requirements') {
-            return (new PurchasesRequirements($this->telegram))->execute();
-        }
-
-        if ($messageText === 'my_prizes') {
-            return (new MyPrizes($this->telegram))->execute();
         }
 
         if($messageText === 'receipt_requirement') {

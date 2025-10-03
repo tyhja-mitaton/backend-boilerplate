@@ -10,11 +10,11 @@ class ReceiptRejected extends Command
     const TYPE = 'receipt_rejected';
     const IMAGE_PATH = '/images/declined.webm';
 
-    protected string $text = 'Ваш чек отклонен.
-Попробуйте проверить чек на соответствие требованиям.
+    protected string $text = 'Упс, чек отклонен. 
+Попробуйте проверить чек на соответствие требованиям.   
 
-Чтобы увеличить шансы на выигрыш, можно сделать еще одну покупку и загрузить еще один чек.
-Желаем удачи!';
+Чтобы увеличить шансы на получение  приза , можно загрузить еще один чек. 
+Уверены, вам обязательно повезет!';
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
         [['text' => 'Загрузить ещё один чек', 'callback_data' => 'main_menu']],

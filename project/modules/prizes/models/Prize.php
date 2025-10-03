@@ -49,11 +49,9 @@ class Prize extends ActiveRecord implements YesOrNoInterface
 {
     use FirstOrCreate;
 
-    const TYPE_BONUS_150 = 1;
-    const TYPE_BONUS_300 = 2;
-    const TYPE_SCALE = 3;
-    const TYPE_POWERBANK = 4;
-    const TYPE_IPHONE = 5;
+    const TYPE_COUPON = 1;
+    const TYPE_DISH = 2;
+    const TYPE_MAIN_300000 = 3;
 
     public const STATUS_NONE = 'none';
     public const STATUS_CHECKING = 'checking';
@@ -105,19 +103,15 @@ class Prize extends ActiveRecord implements YesOrNoInterface
     ];
 
     public const TYPE_MAP = [
-        self::TYPE_BONUS_150 => '150 бонусных баллов Petshop',
-        self::TYPE_BONUS_300 => '300 бонусных баллов Petshop',
-        self::TYPE_SCALE => 'Напольные весы XIAOMI Mi Smart Scale 2',
-        self::TYPE_POWERBANK => 'Внешний аккумулятор Xiaomi Fast Charge',
-        self::TYPE_IPHONE => 'IPhone 16 Pro Max',
+        self::TYPE_COUPON => 'Напольные весы XIAOMI Mi Smart Scale 2',
+        self::TYPE_DISH => 'Внешний аккумулятор Xiaomi Fast Charge',
+        self::TYPE_MAIN_300000 => 'IPhone 16 Pro Max',
     ];
 
     public const TYPE_MAP_TELEGRAM_BOT = [
-        self::TYPE_BONUS_150 => '150 бонусных баллов Petshop',
-        self::TYPE_BONUS_300 => '300 бонусных баллов Petshop',
-        self::TYPE_SCALE => 'Напольные весы XIAOMI Mi Smart Scale 2',
-        self::TYPE_POWERBANK => 'Внешний аккумулятор Xiaomi Fast Charge',
-        self::TYPE_IPHONE => 'IPhone 16 Pro Max',
+        self::TYPE_COUPON => 'Напольные весы XIAOMI Mi Smart Scale 2',
+        self::TYPE_DISH => 'Внешний аккумулятор Xiaomi Fast Charge',
+        self::TYPE_MAIN_300000 => 'IPhone 16 Pro Max',
     ];
 
     public const CERTIFICATE_PATH = '@app/html/prizes/';
