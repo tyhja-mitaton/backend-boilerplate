@@ -117,8 +117,11 @@ abstract class ReceiptMain extends Receipt
             ]);
             return false;
         }
+
+        $this->refresh();
+
         //Если есть предоплата в чеке, записываем это в причину отклонения и проверяем дальше
-        if ($this->checkRules['rejectOnPrepaid'] && $content['prepaidSum'] > 0) {
+        if ($this->checkRules['rejectOnPrepaid'] && $content['prepaidSum'] > 0 && $this->tin != 9705118142) {
             $this->changeStatus(self::STATUS_REJECTED, 'В чеке присутствует предоплата', [
                 'frod' => 'yes',
                 'frod_desc' => 'Предоплата'
@@ -275,7 +278,7 @@ abstract class ReceiptMain extends Receipt
             /* @var $rProduct ReceiptProduct */
             foreach ($receiptPatterns as $receiptPattern) {
                 $pos = $rProduct->patternCheck($receiptPattern);
-                if ($pos !== false && $rProduct->payment_type == 4) {
+                if ($pos !== false && ($rProduct->payment_type == 4 || $this->tin == 9705118142)) {
                     $promotionalProductSum += $rProduct->sum;
                     //если количество позиции более 1, то плюсуем их
                     if ((int)$rProduct->quantity > 1) {
@@ -324,7 +327,7 @@ abstract class ReceiptMain extends Receipt
         //если в чеке нет акционного продукта, то либо отклоняем, либо оставляем на проверке, в зависимости от настроек
         if ($promotionalProductCount < 1) {
             if (!empty(Param::getParam(Param::PARAM_ADDED_ALL_PATTERNS)->value)) {
-                $this->changeStatus(self::STATUS_REJECTED, 'В чеке нет акционного продукта');
+                $this->changeStatus(self::STATUS_REJECTED, 'В чеке нет акционного продукта или присутствует предоплата');
             } else {
                 $this->changeStatus(self::STATUS_CHEKING, null);
             }
