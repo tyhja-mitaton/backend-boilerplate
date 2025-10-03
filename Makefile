@@ -1,14 +1,14 @@
 .PHONY:  check_dir create_env create_db create_db_user make-dns update_caddy compose_deploy migrate_db stage_raffle
 
 REPO_NAME := cr.yandex/crpldn46qe0f228827ui
-IMAGE_NAME := 2025-adv-mars-petcare-13-royal-canin-v-petshop-2
+IMAGE_NAME := 2025-adv-mars-petcare-16-poraduyte-pitomca-izyskannym-menyu
 IMAGE_TAG := $(CI_COMMIT_SHORT_SHA)-$(CI_COMMIT_BRANCH)
 CADDYFILE_PATH := /opt/caddy/Caddyfile
 PROJECT_DIR := /var/www/docker/$(PROJECT_NAME)
 DOCKEFILE_PATH := $(PROJECT_DIR)/project/docker/php/Dockerfile
 DOMAIN_NAME := $(DOMAIN_NAME)
 IP_ADDR := $(IP_ADDR)
-CONTAINER_NAME := royal-canin-v-petshop-2-$(CI_COMMIT_BRANCH)
+CONTAINER_NAME := poraduyte-pitomca-izyskannym-$(CI_COMMIT_BRANCH)
 DBS_NAME := $(DB_NAME)
 DBS_USER := $(DB_USER)
 DBS_PASSWORD := $(DB_PASSWORD)

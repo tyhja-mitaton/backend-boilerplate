@@ -12,9 +12,9 @@ stages:
 
 variables:
   IP_ADDR: 158.160.139.146
-  DOMAIN_NAME: 2025-adv-mars-petcare-13-royal-canin-v-petshop-2
-  PROJECT_NAME_STAGE: royal-canin-v-petshop-2
-  PROJECT_NAME_PROD: royal-canin-v-petshop-2-prod
+  DOMAIN_NAME: poraduyte-pitomca-izyskannym
+  PROJECT_NAME_STAGE: poraduyte-pitomca-izyskannym
+  PROJECT_NAME_PROD: poraduyte-pitomca-izyskannym-prod
 
 yandex-dns:
   stage: make-dns
@@ -51,7 +51,7 @@ bootstrap-db-prod:
     DB_USER: $DB_USER_PROD
     DB_PASSWORD: $DB_PASSWORD_PROD
   before_script:
-    - docker context use nuri-prod
+    - docker context use mars-breeder
   script:
     - make migrate_db
   only:
@@ -85,7 +85,7 @@ raffle-prod:
     DB_USER: $DB_USER_PROD
     DB_PASSWORD: $DB_PASSWORD_PROD
   before_script:
-    - docker context use nuri-prod
+    - docker context use mars-breeder
   script:
     - make stage_raffle
   only:
@@ -158,7 +158,7 @@ command-execute-prod:
   script:
     - make command_execute
   before_script:
-    - docker context use nuri-prod
+    - docker context use mars-breeder
   only:
     - main
   tags:
@@ -183,7 +183,7 @@ deploy-backend-prod:
     ENV: prod
     PROJECT_NAME: $PROJECT_NAME_PROD
   before_script:
-    - docker context use nuri-prod
+    - docker context use mars-breeder
   script:
     - make backend-deploy
   after_script:
