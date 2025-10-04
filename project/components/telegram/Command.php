@@ -55,4 +55,30 @@ abstract class Command
             )),
         ]);
     }
+
+    protected function sendVideo($url)
+    {
+        return $this->telegram->request('sendVideo', [
+            'chat_id' => $this->chatId,
+            "caption" => $this->text,
+            'video' => $url,
+            'parse_mode' => "html",
+            'reply_markup' => Json::encode([
+                'inline_keyboard' => $this->buttons
+            ]),
+        ]);
+    }
+
+    protected function sendFile($url)
+    {
+        return $this->telegram->request('sendDocument', [
+            'chat_id' => $this->chatId,
+            "caption" => $this->text,
+            'document' => $url,
+            'parse_mode' => "html",
+            'reply_markup' => Json::encode(array(
+                'inline_keyboard' => $this->buttons
+            )),
+        ]);
+    }
 }

@@ -14,8 +14,8 @@ class AgreeRulesWelcome extends Command
     use UtilsTrait;
 
     const TYPE = 'agree_rules_welcome';
-    const RULES_FILE = '/docs/rules.pdf?v=3.0';
-    const AGREEMENT_FILE = '/docs/agreement.pdf?v=3.0';
+    const RULES_FILE = '/docs/rules.pdf';
+    const AGREEMENT_FILE = '/docs/agreement.pdf';
 
     const IMAGE_PATH = '/images/message.png';
     const IMAGE_PROMO_PATH = '/images/promo_items.png';
@@ -39,8 +39,8 @@ class AgreeRulesWelcome extends Command
     {
         $this->frontendUrl = Param::findOne(['param' => 'frontendUrl']);
         $this->templates = [
-            'docsLinkRules' => Url::to([self::RULES_FILE], 'https'),
-            'docsLinkAgreement' => Url::to([self::AGREEMENT_FILE], 'https'),
+            'docsLinkRules' => Url::to([self::RULES_FILE, 't' => time()], 'https'),
+            'docsLinkAgreement' => Url::to([self::AGREEMENT_FILE, 't' => time()], 'https'),
         ];
         parent::__construct($telegram);
     }
