@@ -10,12 +10,13 @@ use yii\base\Model;
 class AddPrizeForm extends Model
 {
     public $prize;
-    public $receipt;
+    public $receipts;
 
     public function rules()
     {
         return [
-            [['receipt', 'prize'], 'integer'],
+            [['prize'], 'integer'],
+            [['receipts'], 'safe'],
         ];
     }
 
@@ -23,40 +24,39 @@ class AddPrizeForm extends Model
     {
         return [
             'prize' => 'Приз',
-            'receipt' => 'Чек',
+            'receipts' => 'Чеки',
         ];
     }
 
     public function save()
     {
-        $receipt = Receipt::findOne($this->receipt);
-        if (($receipt && $receipt->status == Receipt::STATUS_APPROVED)) {
-            $category = match ((int)$this->prize) {
-                Prize::TYPE_COUPON => Prize::CATEGORY_GUARANTEED,
-                Prize::TYPE_DISH => Prize::CATEGORY_WEEK,
-                Prize::TYPE_MAIN_300000 => Prize::CATEGORY_MAIN,
-            };
+        $receipts = Receipt::find()->where(['id' => $this->receipts])->all();
+        foreach ($receipts as $receipt) {
+            if (($receipt->status == Receipt::STATUS_APPROVED)) {
+                $category = match ((int)$this->prize) {
+                    Prize::TYPE_COUPON => Prize::CATEGORY_GUARANTEED,
+                    Prize::TYPE_DISH => Prize::CATEGORY_SPEC,
+                    Prize::TYPE_MAIN_300000 => Prize::CATEGORY_MAIN,
+                };
 
-            $prize = new Prize();
-            $prize->profile_id = $receipt->profile_id;
-            if ($receipt) {
-                $prize->receipt_id = $receipt->id;
-            }
-            $prize->type = $this->prize;
-            $prize->category = $category;
-            $prize->status = Prize::STATUS_APPROVED;
-            $prize->data = Prize::TYPE_MAP[$this->prize];
-            $prize->save(false);
+                $prize = new Prize();
+                $prize->profile_id = $receipt->profile_id;
+                if ($receipt) {
+                    $prize->receipt_id = $receipt->id;
+                }
+                $prize->type = $this->prize;
+                $prize->category = $category;
+                $prize->status = Prize::STATUS_APPROVED;
+                $prize->data = Prize::TYPE_MAP[$this->prize];
+                $prize->save(false);
 
-            if ($prize && $receipt?->profile?->telegram_id) {
-                $prize->updateAttributes(['status' => Prize::STATUS_APPROVED]);
-                $telegram = new Telegram();
-                $telegram->profile = $receipt->profile;
-                (new PrizeNotification($telegram))->execute($prize->id);
-                return true;
+                if ($prize && $receipt?->profile?->telegram_id) {
+                    $telegram = new Telegram();
+                    $telegram->profile = $receipt->profile;
+                    (new PrizeNotification($telegram))->execute($prize->id);
+                }
             }
         }
-        return false;
     }
 
 }

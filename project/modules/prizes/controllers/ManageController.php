@@ -62,21 +62,13 @@ class ManageController extends CRUDController
     {
         $addPrizeForm = new AddPrizeForm();
 
-        if ($addPrizeForm->load(\Yii::$app->request->post()) && $addPrizeForm->validate() && $addPrizeForm->save()) {
+        if ($addPrizeForm->load(\Yii::$app->request->post()) && $addPrizeForm->validate()) {
+            $addPrizeForm->save();
             return $this->redirect('index');
         }
 
-        $receiptList = Receipt::find()->select(['receipt.id rid', 'email', 'phone'])
-            ->joinWith('profile')
-            ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED])
-            ->indexBy('rid')->asArray()->all();
-        $receiptList = ArrayHelper::map($receiptList, 'rid', function ($data) {
-            return "ID чека: " . $data['rid'] . ", Email: " . $data['email'] . ", Телефон: " . $data['phone'];
-        });
-
         return $this->render('add', [
             'addPrizeForm' => $addPrizeForm,
-            'receiptList' => $receiptList,
             'prizeList' => Prize::TYPE_MAP
         ]);
     }

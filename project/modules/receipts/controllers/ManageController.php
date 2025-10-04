@@ -14,6 +14,7 @@ use GuzzleHttp\Exception\GuzzleException;
 use Yii;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
+use yii\db\Query;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
@@ -108,5 +109,30 @@ class ManageController extends CRUDController
             return $this->render('qr', ['model' => $model, 'result' => $result]);
         }
         return 'Нет ответа от ФНС';
+    }
+
+    public function actionReceiptList($q = null, $id = null)
+    {
+        \Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        $out = ['results' => ['id' => '', 'text' => '']];
+        if (!is_null($q)) {
+            $query = new Query;
+            $query->select('r.id AS receipt_id, p.email AS email')
+                ->from('receipt r')
+                ->leftJoin('profile p', 'p.id = r.profile_id')
+                ->where(['r.status' => Receipt::STATUS_APPROVED])
+                ->andWhere('email LIKE "%' . $q . '%" OR telegram_id LIKE "%' . $q . '%" OR r.id LIKE "%' . $q . '%"')
+                ->limit(100);
+            $command = $query->createCommand();
+            $data = $command->queryAll();
+            $out['results'] = \yii\helpers\ArrayHelper::getColumn($data, function ($item) {
+                return ['id' => $item['receipt_id'], 'text' => 'Чек ID:' . $item['receipt_id'] . ', от ' . $item['email']];
+            });
+        } elseif ($id > 0) {
+            $receipt = Receipt::findOne($id);
+            $email = $receipt->profile->email;
+            $out['results'] = ['id' => $id, 'text' => 'Чек ID:' . $id . ', от ' . $email];
+        }
+        return $out;
     }
 }
