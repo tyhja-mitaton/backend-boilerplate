@@ -103,15 +103,15 @@ class Prize extends ActiveRecord implements YesOrNoInterface
     ];
 
     public const TYPE_MAP = [
-        self::TYPE_COUPON => 'Напольные весы XIAOMI Mi Smart Scale 2',
-        self::TYPE_DISH => 'Внешний аккумулятор Xiaomi Fast Charge',
-        self::TYPE_MAIN_300000 => 'IPhone 16 Pro Max',
+        self::TYPE_COUPON => 'Гид с изысканными рецептами и купон на 50 руб.',
+        self::TYPE_DISH => 'Миска для вступивших в ЗООКЛУБ',
+        self::TYPE_MAIN_300000 => 'Главный приз - 300000 руб.',
     ];
 
     public const TYPE_MAP_TELEGRAM_BOT = [
-        self::TYPE_COUPON => 'Напольные весы XIAOMI Mi Smart Scale 2',
-        self::TYPE_DISH => 'Внешний аккумулятор Xiaomi Fast Charge',
-        self::TYPE_MAIN_300000 => 'IPhone 16 Pro Max',
+        self::TYPE_COUPON => 'Гид с изысканными рецептами и купон на 50 руб.',
+        self::TYPE_DISH => 'Миска для вступивших в ЗООКЛУБ',
+        self::TYPE_MAIN_300000 => 'Главный приз - 300000 руб.',
     ];
 
     public const CERTIFICATE_PATH = '@app/html/prizes/';
