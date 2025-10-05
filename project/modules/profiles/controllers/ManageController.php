@@ -13,6 +13,7 @@ use app\modules\profiles\models\ProfileCreate;
 use app\modules\profiles\models\ProfileIndex;
 use app\modules\profiles\models\ProfileUpdate;
 use app\modules\receipts\models\Receipt;
+use Yii;
 
 /**
  * CRUD actions for Profile model.
@@ -61,6 +62,7 @@ class ManageController extends CRUDController
         Mail::deleteAll(['profile_id' => $id]);
         Prize::deleteAll(['profile_id' => $id]);
         Receipt::deleteAll(['profile_id' => $id]);
+        @unlink(Yii::getAlias('@app/html') . $profile->avatar);
         $profile->delete();
         return $this->redirect(['index']);
     }
