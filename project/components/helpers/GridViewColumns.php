@@ -188,6 +188,9 @@ class GridViewColumns
                         'attribute' => $field,
                         'format' => 'raw',
                         'value' => function ($model) use ($items, $field) {
+                            if (empty($model->$field)) {
+                                return null;
+                            }
                             return  Html::a('Посмотреть', Url::to([$model->$field]), [
                                 'class' => 'btn btn-sm btn-primary fancybox thumbnail',
                                 'rel' => $field . '-' . $model->id . '-img',
