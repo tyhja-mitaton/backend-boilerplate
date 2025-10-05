@@ -79,7 +79,7 @@ class ApiController extends MainApiController
         foreach ($profile->prizes as $prize) {
             $prizes[] = [
                 'prize_id' => $prize->id,
-                'prize_link' => $prize->type = Prize::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
+                'prize_link' => $prize->type == Prize::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
 //                'prize_code' => ($prize->cert->code || NULL),
                 'prize_img' => Url::to([Prize::IMAGES[$prize->type], 't' => time()], 'https'),
                 'prize_name' => $prize->data,
@@ -142,16 +142,24 @@ class ApiController extends MainApiController
                 'bad' => 'Отклонён',
             };
             if (!empty($receipt->prizes)) {
-                $status = [
-                    'type' => 'win',
-                    'text' => 'Выигравший',
-                    'prize_id' => isset($receipt->prizes[0]) ? $receipt->prizes[0]->id : null,
-                    'prize_link' => isset($receipt->prizes[0]) && $receipt->prizes[0]->type = Prize::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
-//                    'prize_code' => ($receipt->prize->cert->code || NULL),
-                    'prize_img'=> isset($receipt->prizes[0]) ? Url::to([Prize::IMAGES[$receipt->prizes[0]->type], 't' => time()], 'https') : null,
-//                    'prize_name' => $receipt->prize->name,
-//                    'prize_needInfo' => false,
-                ];
+                if (count($receipt->prizes) > 1) {
+                    $prize = $receipt->prizes[count($receipt->prizes) - 1];
+                } else {
+                    $prize = $receipt->prizes[0] ?? null;
+                }
+                /** @var $prize Prize  */
+                if ($prize->id) {
+                    $status = [
+                        'type' => 'win',
+                        'text' => 'Выигравший',
+                        'prize_id' => $prize->id,
+                        'prize_link' => $prize->type == Prize::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
+//                        'prize_code' => ($receipt->prize->cert->code || NULL),
+                        'prize_img'=> Url::to([Prize::IMAGES[$prize->type], 't' => time()], 'https'),
+                        'prize_name' => Prize::TYPE_MAP[$prize->type] ?? null,
+//                        'prize_needInfo' => false,
+                    ];
+                }
             } else {
                 $status = [
                     'type' => $status,
