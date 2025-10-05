@@ -117,6 +117,14 @@ class Prize extends ActiveRecord implements YesOrNoInterface
     public const CERTIFICATE_PATH = '@app/html/prizes/';
     public const CERTIFICATE_URL_PATH = '/prizes/';
 
+    const FILE_GUIDE = '/docs/guide.pdf';
+
+    const IMAGES = [
+        Prize::TYPE_COUPON => '/images/coupon.png',
+        Prize::TYPE_DISH => '/images/dish.png',
+        Prize::TYPE_MAIN_300000 => '/images/main.png',
+    ];
+
     public $fingerprint;
     public $region_type;
     public $ip;

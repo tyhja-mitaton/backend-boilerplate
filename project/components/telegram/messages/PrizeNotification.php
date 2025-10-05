@@ -16,14 +16,6 @@ class PrizeNotification extends Command
 {
     const TYPE = 'my-prizes';
 
-    const FILE_GUIDE = '/docs/guide.pdf';
-
-    const IMAGES = [
-        Prize::TYPE_COUPON => '/images/coupon.png',
-        Prize::TYPE_DISH => '/images/dish.png',
-        Prize::TYPE_MAIN_300000 => '/images/main.png',
-    ];
-
     protected string $text = 'Для получения приза свяжитесь, пожалуйста, с Организатором Акции по акционной почте auchan@tma-draft.com';
 
     protected string $textGuide = 'Для начисления баллов на карту лояльности сети «АШАН» напишите, пожалуйста,  Организаторам Акции на акционную почту auchan@tma-draft.com. В письме укажите ваш ID Telegram и номер карты лояльности "АШАН". Баллы будут начислены автоматически до 06 декабря 2025 года без ответа на ваше письмо. В случае возникновения вопросов обращайтесь в техподдержку акции.
@@ -32,7 +24,6 @@ class PrizeNotification extends Command
 
     protected array $buttons = [
         [['text' => 'Вернуться в меню', 'callback_data' => 'main_menu']],
-        [['text' => 'Правила для получения специального приза', 'callback_data' => 'rules_for_special_prize']],
     ];
 
     public function execute(...$params)
@@ -53,16 +44,17 @@ class PrizeNotification extends Command
             return false;
         }
 
-        $prizeImage = self::IMAGES[$prize->type];
+        $prizeImage = Prize::IMAGES[$prize->type];
 
         if ($prize->type == Prize::TYPE_COUPON) {
             $this->text = "";
             $buttons = $this->buttons;
             $this->buttons = [];
             $this->sendPhoto(Url::to([$prizeImage, 't' => time()], 'https'));
-            $this->sendFile(Url::to([self::FILE_GUIDE, 't' => time()], 'https'));
+            $this->sendFile(Url::to([Prize::FILE_GUIDE, 't' => time()], 'https'));
             $this->text = $this->textGuide;
             $this->buttons = $buttons;
+            $this->buttons[] = [['text' => 'Правила для получения специального приза', 'callback_data' => 'rules_for_special_prize']];
             $telegramResponse = $this->sendMessage();
         } else {
             $telegramResponse = $this->sendPhoto(Url::to([$prizeImage, 't' => time()], 'https'));

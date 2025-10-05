@@ -3,6 +3,7 @@
 namespace app\modules\bots\controllers;
 
 use app\components\MainApiController;
+use app\components\telegram\messages\PrizeNotification;
 use app\modules\bots\models\api\Send;
 use app\modules\prizes\models\Prize;
 use app\modules\profiles\models\Profile;
@@ -10,6 +11,7 @@ use app\modules\receipts\models\Receipt;
 use Yii;
 use yii\data\ArrayDataProvider;
 use yii\filters\AccessControl;
+use yii\helpers\Url;
 use yii\rest\CreateAction;
 
 /**
@@ -77,9 +79,9 @@ class ApiController extends MainApiController
         foreach ($profile->prizes as $prize) {
             $prizes[] = [
                 'prize_id' => $prize->id,
-//                'prize_link' => ('https://' || NULL),
+                'prize_link' => $prize->type = Prize::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
 //                'prize_code' => ($prize->cert->code || NULL),
-//                'prize_img' => ('https://' || NULL),
+                'prize_img' => Url::to([Prize::IMAGES[$prize->type], 't' => time()], 'https'),
                 'prize_name' => $prize->data,
                 'prize_needInfo' => false,
                 'desc' => '',
@@ -143,10 +145,10 @@ class ApiController extends MainApiController
                 $status = [
                     'type' => 'win',
                     'text' => 'Выигравший',
-                    'prize_id' => $receipt->prizes[0]->id,
-//                    'prize_link' => ('https://' || NULL),
+                    'prize_id' => isset($receipt->prizes[0]) ? $receipt->prizes[0]->id : null,
+                    'prize_link' => isset($receipt->prizes[0]) && $receipt->prizes[0]->type = Prize::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
 //                    'prize_code' => ($receipt->prize->cert->code || NULL),
-//                    'prize_img'=> ('https://' || NULL),
+                    'prize_img'=> isset($receipt->prizes[0]) ? Url::to([Prize::IMAGES[$receipt->prizes[0]->type], 't' => time()], 'https') : null,
 //                    'prize_name' => $receipt->prize->name,
 //                    'prize_needInfo' => false,
                 ];
