@@ -85,7 +85,7 @@ class ApiController extends MainApiController
                 'prize_name' => $prize->data,
                 'prize_needInfo' => false,
                 'desc' => '',
-                'desc2' => $prize->category == Prize::CATEGORY_GUARANTEED ? 'Приз получен' : 'Приз ожидает выдачи',
+//                'desc2' => $prize->category == Prize::CATEGORY_GUARANTEED ? 'Приз получен' : 'Приз ожидает выдачи',
             ];
         }
         return [
