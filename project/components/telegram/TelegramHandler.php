@@ -4,6 +4,9 @@ namespace app\components\telegram;
 
 use app\components\DeveloperTG;
 use app\components\helpers\MyHelper;
+use app\components\telegram\messages\AddScreen;
+use app\components\telegram\messages\AddScreenSuccess;
+use app\components\telegram\messages\AddScreenUpload;
 use app\components\telegram\messages\AgreeRulesWelcome;
 use app\components\telegram\messages\EnterCity;
 use app\components\telegram\messages\EnterEmail;
@@ -36,9 +39,13 @@ use app\modules\params\models\Param;
 use app\modules\profiles\models\Profile;
 use app\modules\profiles\models\ProfileCreate;
 use app\modules\receipts\models\Receipt;
+use Longman\TelegramBot\Entities\File;
+use Longman\TelegramBot\Request;
+use Yii;
 use yii\base\Component;
 use yii\helpers\Inflector;
 use yii\helpers\Json;
+use yii\httpclient\Client;
 
 class TelegramHandler extends Component
 {
@@ -129,7 +136,7 @@ class TelegramHandler extends Component
             'profile_id' => $profile->id
         ]);
         $lastType = $this->telegram->getLastType();
-        if (!in_array($lastType, ['receipt_photo_welcome', 'receipt_photo_bad']) && ($messagePhoto || $messageDocument)) {
+        if (!in_array($lastType, ['receipt_photo_welcome', 'receipt_photo_bad', 'add_screen_upload']) && ($messagePhoto || $messageDocument)) {
             $lastType = 'receipt_photo_welcome';
         }
 
@@ -182,6 +189,23 @@ class TelegramHandler extends Component
                 return (new FAQQuestion($this->telegram))->execute($i);
             }
             $i++;
+        }
+
+        if ($messageText === 'add_screen') {
+            return (new AddScreen($this->telegram))->execute();
+        }
+
+        if ($messageText === 'add_screen_upload') {
+            return (new AddScreenUpload($this->telegram))->execute();
+        }
+
+        if (!$callback_query_text && $lastType == 'add_screen_upload') {
+            $fileName = $this->saveFile($messagePhoto, $messageChatId, $profile->id);
+            if ($fileName) {
+                $profile->updateAttributes(['avatar' => $fileName]);
+                return (new AddScreenSuccess($this->telegram))->execute();
+            }
+            return (new AddScreen($this->telegram))->execute();
         }
 
         if (!$callback_query_text && $lastType === 'enter_name') {
@@ -373,5 +397,37 @@ class TelegramHandler extends Component
                 'inline_keyboard' => []
             ]),
         ]);
+    }
+
+    private function saveFile($fileId, $messageChatId, $profileId = null)
+    {
+        $response = $this->telegram->request('getFile', [
+            'chat_id' => $messageChatId,
+            "file_id" => $fileId,
+        ]);
+
+        /** @var File $fileEntity */
+        if ($response->isOk() !== true || empty($fileEntity = $response->raw_data['result'])) {
+            return false;
+        }
+
+        $dir = Yii::getAlias('@app/html/uploads/user_screen');
+
+        $telegram = $this->telegram->telegram;
+        $telegram->setDownloadPath($dir);
+        $request = new Request();
+        $request::initialize($telegram);
+        $result = Request::downloadFile($fileEntity);
+
+        $ext = pathinfo($fileEntity->getFilePath(), PATHINFO_EXTENSION) ?: 'jpg';
+        if ($result) {
+            $fileName = ($profileId ?: uniqid()) . '.' . $ext;
+            $localName = $dir . DIRECTORY_SEPARATOR . $fileName;
+            if (rename($dir . DIRECTORY_SEPARATOR . $fileEntity->getFilePath(), $localName)) {
+                return '/uploads/user_screen/' . $fileName;
+            }
+        }
+
+        return false;
     }
 }

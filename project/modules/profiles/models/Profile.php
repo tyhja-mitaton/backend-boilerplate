@@ -308,6 +308,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             'ya_window_client_width' => 'Я:Ширина окна',
             'ya_window_client_height' => 'Я:Висота окна',
             'add_in_sending' => 'Добавить в рассылку',
+            'avatar' => 'Скрин'
         ];
     }
 
@@ -344,19 +345,9 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
                 "creatable" => false,
                 "updatable" => false
             ],
-            "is_test_passed" => [
-                "type" => "array",
-                "format" => "select",
-                "items" => [0 => YesOrNoInterface::YESORNO_MAP[YesOrNoInterface::YESORNO_NO],
-                    1 => YesOrNoInterface::YESORNO_MAP[YesOrNoInterface::YESORNO_YES]],
-                "customValue" => true,
-                "show" => function ($model, $export = false) {
-                    /* @var $model self */
-                    return YesOrNoInterface::YESORNO_MAP[$model->is_test_passed ? 'yes' : 'no'];
-                },
-                "import" => true,
-                "creatable" => false,
-                "updatable" => false
+            "avatar" => [
+                "type" => "string",
+                "format" => "image",
             ],
             "first_name" => [
                 "type" => "string",

@@ -183,7 +183,19 @@ class GridViewColumns
                             return '<div class="json-renderer json-rootCollapsableIfBig" data-big="' . ((int)(mb_strlen($fieldValue) >= 150)) . '">' . Html::encode($fieldValue) . '</div>';
                         },
                     ];
-                } //relations
+                } elseif ($fieldData['type'] == 'string' && $fieldData['format'] == 'image') {
+                    $columns[$i] = [
+                        'attribute' => $field,
+                        'format' => 'raw',
+                        'value' => function ($model) use ($items, $field) {
+                            return  Html::a('Посмотреть', Url::to([$model->$field]), [
+                                'class' => 'btn btn-sm btn-primary fancybox thumbnail',
+                                'rel' => $field . '-' . $model->id . '-img',
+                            ]);
+                        },
+                        'filter' => false,
+                    ];
+                }//relations
                 else {
                     $columns[$i] = [
                         'attribute' => $field,

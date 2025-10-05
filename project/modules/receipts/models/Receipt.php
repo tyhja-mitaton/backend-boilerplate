@@ -8,6 +8,7 @@ use app\components\graylog\GrayLogger;
 use app\components\helpers\MyHelper;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\components\interfaces\YesOrNoInterface;
+use app\components\telegram\messages\AddScreen;
 use app\components\telegram\messages\AgreeOtherWelcome;
 use app\components\telegram\messages\MaxReceiptsPerDay;
 use app\components\telegram\messages\PrizeNotification;
@@ -781,6 +782,9 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
 //            $this->sendReceiptStatusEmail($status);
         }
 
+        $telegram = new Telegram();
+        $telegram->profile = $this->profile;
+
         if ($this->status == self::STATUS_APPROVED && !Prize::find()->where(['receipt_id' => $this->id, 'status' => Prize::STATUS_APPROVED])->exists()) {
             if (Prize::find()->where(['profile_id' => $this->profile_id, 'category' => Prize::CATEGORY_GUARANTEED, 'status' => Prize::STATUS_APPROVED])->count() < 3) {
                 $prize = new Prize();
@@ -791,11 +795,16 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 $prize->status = Prize::STATUS_APPROVED;
                 $prize->data = Prize::TYPE_MAP[$prize->type];
                 if ($prize->save(false)) {
-                    $telegram = new Telegram();
-                    $telegram->profile = $this->profile;
                     (new PrizeNotification($telegram))->execute($prize->id);
                 }
             }
+        }
+
+        if ($this->status == self::STATUS_APPROVED
+            && Receipt::find()->where(['profile_id' => $this->profile_id, 'status' => self::STATUS_APPROVED])->count() == 1
+            && empty($this->profile->avatar)
+        ) {
+            (new AddScreen($telegram))->execute();
         }
     }
 

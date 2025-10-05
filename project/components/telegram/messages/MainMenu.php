@@ -6,6 +6,7 @@ use app\components\telegram\Command;
 use app\components\telegram\UtilsTrait;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\params\models\Param;
+use app\modules\receipts\models\Receipt;
 use Longman\TelegramBot\Entities\ServerResponse;
 use yii\helpers\Url;
 
@@ -52,6 +53,13 @@ class MainMenu extends Command
         }
         $body = $this->contentProcessing(['text' => $this->text, 'buttons' => $this->buttons]);
         $this->buttons = $body['buttons'];
+
+        if (Receipt::find()->where(['profile_id' => $this->telegram->profile->id, 'status' => Receipt::STATUS_APPROVED])->count() > 0
+            && empty($this->telegram->profile->avatar)
+        ) {
+            $this->buttons[] = [['text' => 'Стать претендентом на получение Специального Приза', 'callback_data' => 'add_screen']];
+        }
+
         $telegramResponse = $this->sendMessage();
         $this->telegram->saveRequest(self::TYPE, $body, $telegramResponse);
 
