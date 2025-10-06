@@ -120,7 +120,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
     const FILE_GUIDE = '/docs/guide.pdf';
 
     const IMAGES = [
-        Prize::TYPE_COUPON => '/images/coupon.png',
+        Prize::TYPE_COUPON => '/images/coupon.jpg',
         Prize::TYPE_DISH => '/images/dish.png',
         Prize::TYPE_MAIN_300000 => '/images/main.png',
     ];
