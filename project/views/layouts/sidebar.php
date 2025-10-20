@@ -45,7 +45,6 @@
                     ['label' => 'Участники', 'icon' => 'users', 'url' => ['/profiles/manage']],
                     ['label' => 'Чеки ', 'icon' => 'receipt', 'url' => ['/receipts/manage']],
                     ['label' => 'Призы', 'icon' => 'gift', 'url' => ['/prizes/manage']],
-                    ['label' => 'Заказы', 'icon' => 'receipt', 'url' => ['/purchase/manage']],
                     ['label' => 'Отчёты', 'icon' => 'table', 'url' => ['/reports/reports-template/index']],
                     ['label' => 'ОС', 'icon' => 'comments', 'url' => ['/feedbacks/manage']],
                     ['label' => 'Телеграм-рассылка', 'icon' => 'paper-plane', 'url' => ['/mails/telegram-sending/index']],
