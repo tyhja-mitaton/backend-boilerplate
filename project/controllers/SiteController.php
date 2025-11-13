@@ -269,7 +269,7 @@ class SiteController extends Controller
                 $result = Json::decode($request->content);
                 $jwt = new Jwt();
                 $jwt->signer = JwtSigner::RS256;
-                $jwt->signerKeyPassphrase = 'EFPUqdKjfSTooGOO9di-DJBN3ZH2iLepNrY1wux24qo';
+                $jwt->signerKeyPassphrase = getenv('JWT_KEY_PASSPHRASE');
                 /* @var $r Plain */
                 $r = $jwt->parse($result['access_token']);
                 $data = $r->claims()->all();

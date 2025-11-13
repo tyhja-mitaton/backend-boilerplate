@@ -2,6 +2,7 @@
 
 namespace app\modules\profiles\controllers;
 
+use app\components\DbTokenService;
 use app\components\helpers\MyHelper;
 use app\components\helpers\Password;
 use app\components\MainApiController;
@@ -15,14 +16,18 @@ use app\modules\profiles\models\api\RegisterByEmail;
 use app\modules\profiles\models\api\UpdateDelivery;
 use app\modules\profiles\models\api\UpdateProfile;
 use app\modules\profiles\models\Profile;
+use app\modules\profiles\models\ProfileRefreshToken;
+use app\modules\recipes\models\RecipeLikeService;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
 use Yii;
 use yii\db\ActiveRecord;
 use yii\filters\AccessControl;
 use yii\helpers\ArrayHelper;
+use yii\helpers\VarDumper;
 use yii\rest\CreateAction;
 use yii\web\NotFoundHttpException;
+use yii\web\UnauthorizedHttpException;
 
 /**
  * CRUD actions for Profile model.
@@ -36,7 +41,7 @@ class ApiController extends MainApiController
      */
     public function behaviors(): array
     {
-        $exceptActions = ['authorization', 'register-by-email', 'promo-dates', 'resend-password'];
+        $exceptActions = ['authorization', 'register-by-email', 'promo-dates', 'resend-password', 'refresh-token'];
         $behaviors = parent::behaviors();
         $behaviors['authenticator']['except'] = $exceptActions;
         $behaviors['authenticator']['optional'] = ['poster'];
@@ -93,11 +98,48 @@ class ApiController extends MainApiController
                     'email_confirm_at' => MyHelper::now()
                 ]);
             }
+
+            $tokenService = new DbTokenService();
+            $token = $tokenService->generateJwt($model->_profile);
+            $tokenService->generateRefreshToken($model->_profile);
+
             Profile::sendLog('User authorization.', $model->_profile, 'UserAuthorization');
-            return $model->_profile->auth_key;
+            return ['token' => $token->toString()];
         }
         $model->_profile = null;
         return $model;
+    }
+
+    /**
+     * @return array|string[]
+     * @throws NotFoundHttpException
+     * @throws \yii\web\ServerErrorHttpException
+     * @throws \yii\web\UnauthorizedHttpException
+     */
+    public function actionRefreshToken(): array
+    {
+        $refreshToken = Yii::$app->request->cookies->getValue('refresh-token');
+
+        if (!$refreshToken) {
+            throw new \yii\web\UnauthorizedHttpException('No refresh token found.');
+        }
+
+        $tokenService = new DbTokenService();
+        if (Yii::$app->request->getIsPost()) {
+            $profile = $tokenService->validateRefreshToken($refreshToken);
+            $token = $tokenService->generateJwt($profile);
+
+            return [
+                'status' => 'ok',
+                'token' => $token->toString(),
+            ];
+
+        } elseif (Yii::$app->request->getIsDelete()) {
+            $tokenService->revokeRefreshToken($refreshToken);
+            return ['status' => 'ok'];
+        } else {
+            throw new \yii\web\UnauthorizedHttpException('The user is inactive.');
+        }
     }
 
     /**
@@ -105,10 +147,17 @@ class ApiController extends MainApiController
      */
     public function actionLogout(): RegisterByEmail|bool
     {
-        /* @var $profile Profile */
         $profile = Yii::$app->user->identity;
-        $profile?->updateAttributes(['auth_key' => null]);
-        return true;
+        if (!$profile) {
+            throw new UnauthorizedHttpException('Пользователь не авторизован.');
+        }
+
+        ProfileRefreshToken::deleteAll(['profile_id' => $profile->id]);
+        $profile->updateAttributes(['token_hash' => null]);
+        return [
+            'status' => 'success',
+            'message' => 'Вы вышли из системы.',
+        ];
     }
 
     /**
@@ -127,8 +176,7 @@ class ApiController extends MainApiController
         $model = new RegisterByEmail();
         $model->load(Yii::$app->request->post(), '');
 
-        if ($model->validate()) {
-            $model->save();
+        if ($model->validate() && $model->save()) {
             Profile::sendLog('User registration by email.', $model, 'UserRegisterByEmail');
             return true;
         }
@@ -266,6 +314,8 @@ class ApiController extends MainApiController
         if ($model->validate()) {
             $profile = Profile::find()->where(['email' => $model->email])->one();
             if ($profile) {
+                $profile->generatedTempPassword();
+                $profile->sendTempPasswordEmail();
                 $profile->sendResendPasswordEmail(true);
                 return true;
             }
@@ -285,10 +335,14 @@ class ApiController extends MainApiController
         if ($model->validate()) {
             $profile = Yii::$app->user->identity;
             if ($profile) {
-                $profile->password_hash = Password::hash($model->new_password);
-                $profile->password_crypt = Password::encrypt($model->new_password);
-                $profile->save();
-                $profile->sendResendPasswordEmail();
+                $profile->setNewPassword($model->new_password);
+                if (!$profile->save(true, [
+                    'password_hash', 'password_crypt', 'temp_password_hash', 'temp_password_used', 'temp_password_expires_at'
+                ])) {
+                    Yii::error(VarDumper::dumpAsString($profile->errors));
+                    return false;
+                }
+                //$profile->sendResendPasswordEmail();
                 return true;
             }
         }

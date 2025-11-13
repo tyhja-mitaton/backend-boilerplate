@@ -39,6 +39,18 @@ class MainApiController extends Controller
         'getPrizes',
     ];
 
+    public function init()
+    {
+        parent::init();
+
+        Yii::$app->set('user', [
+            'class' => \yii\web\User::class,
+            'identityClass' => \app\modules\profiles\models\Profile::class,
+            'enableSession' => false,
+            'loginUrl' => null,
+        ]);
+    }
+
     /**
      * @throws BadRequestHttpException|Exception
      */
@@ -67,6 +79,9 @@ class MainApiController extends Controller
     public function afterAction($action, $result)
     {
         $res = parent::afterAction($action, $result);
+        if ($res instanceof \Throwable) {
+            return $res;
+        }
 
         $result = is_object($res) ? $res->toArray() : $res;
 
@@ -91,12 +106,11 @@ class MainApiController extends Controller
      */
     public function behaviors(): array
     {
-        Yii::$app->user->identityClass = Profile::class;
         $request = Yii::$app->getRequest();
         $request->parsers = [
             'application/json' => JsonParser::class,
         ];
-        $request->enableCookieValidation = false;
+        //$request->enableCookieValidation = false;
         $behaviors = parent::behaviors();
         unset($behaviors['authenticator']);
 
@@ -107,7 +121,15 @@ class MainApiController extends Controller
         $behaviors['authenticator'] = [
             'class' => CompositeAuth::class,
             'authMethods' => [
-                HttpBearerAuth::class,
+                [
+                    'class' => MyJwtHttpBearerAuth::class,
+                    'header' => 'X-Token-Api',
+                    'except' => [
+                        'login',
+                        'refresh-token',
+                        'options',
+                    ],
+                ],
                 [
                     'class' => \app\components\ApiAuth::class,
                     //  actions, для которых авторизация является обязательной

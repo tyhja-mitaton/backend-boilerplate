@@ -62,10 +62,7 @@ class AuthorizationForm extends Model
      */
     public function login(): bool
     {
-        if ($this->validate()) {
-            return $this->_profile->login();
-        }
-        return false;
+        return $this->validate();
     }
 
     /**

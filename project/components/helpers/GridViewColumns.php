@@ -63,7 +63,7 @@ class GridViewColumns
         if (is_array($ASearch) && count($ASearch)){
             foreach ($ASearch as $row){
                 if ($row['field'] === $field) {
-                    $words[] = $row['value'];
+                    $words[] = Html::encode($row['value']);
                 }
             }
         }
@@ -111,7 +111,8 @@ class GridViewColumns
                         'attribute' => $field,
                         'format' => 'raw',
                         'value' => static function ($model) use ($field, $format) {
-                            return $model->{$field} && !ArrayHelper::isIn($model->{$field}, ['0000-00-00 00:00:00', '0000-00-00']) ? date($format, strtotime($model->{$field})) : null;
+                            $value = $model->{$field} && !ArrayHelper::isIn($model->{$field}, ['0000-00-00 00:00:00', '0000-00-00']) ? date($format, strtotime($model->{$field})) : null;
+                            return $value !== null ? Html::encode($value) : null;
                         },
                         'filter' => DateRangePicker::widget([
                             'model' => $model,
@@ -238,7 +239,7 @@ class GridViewColumns
                                 $items = [];
                                 $content = $model->{$field};
                             }
-                            return Html::tag('span', self::lightWord($field, $fieldData, $className, $content), array_merge([
+                            return Html::tag('span', self::lightWord($field, $fieldData, $className, Html::encode($content)), array_merge([
                                 'class' => 'editable',
                                 'data-type' => $type,
                                 'data-url' => Url::to(['editable', 'field' => $field]),

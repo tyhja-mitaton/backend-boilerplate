@@ -15,7 +15,8 @@
     "minimum-stability": "stable",
     "require": {
         "php": "~8.2.0",
-        "yiisoft/yii2": "~2.0.49",
+        "yiisoft/yii2": "^2.0.52",
+        "symfony/process": "^7.1.7",
         "yiisoft/yii2-bootstrap5": "^2.0",
         "yiisoft/yii2-symfonymailer": "~2.0.3",
         "sizeg/yii2-jwt": "~4.0.x-dev",
@@ -30,14 +31,15 @@
         "yii2mod/yii2-ftp": "*",
         "kartik-v/yii2-widget-datepicker": "dev-master",
         "kartik-v/yii2-widget-datetimepicker": "dev-master",
+        "kartik-v/yii2-widget-select2": "^2.2",
         "yiisoft/yii2-authclient": "^2.2",
         "yiisoft/yii2-imagine": "^2.3",
         "hflabs/dadata": "^24.4",
         "ext-fileinfo": "*",
         "graylog2/gelf-php": "^2.0",
-        "yiisoft/yii2-redis": "~2.0.0",
         "unclead/yii2-multiple-input": "~2.0",
-        "kartik-v/yii2-widget-select2": "^2.2"
+        "ext-gd": "*",
+        "aws/aws-sdk-php": "^3.356"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

@@ -87,7 +87,7 @@ class Password
 
     public static function encrypt($str): string
     {
-        $secret = 'o482ryf9n34r2093';
+        $secret = getenv('PASSWORD_SECRET');
         $ivlen = openssl_cipher_iv_length($cipher = 'AES-128-CBC');
         $iv = openssl_random_pseudo_bytes($ivlen);
         $ciphertext_raw = openssl_encrypt($str, $cipher, $secret, $options = OPENSSL_RAW_DATA, $iv);
@@ -97,7 +97,7 @@ class Password
 
     public static function decrypt($str): bool|string
     {
-        $secret = 'o482ryf9n34r2093';
+        $secret = getenv('PASSWORD_SECRET');
         $c = base64_decode($str);
         $ivlen = openssl_cipher_iv_length($cipher = 'AES-128-CBC');
         $iv = substr($c, 0, $ivlen);

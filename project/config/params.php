@@ -10,12 +10,19 @@ return [
     'date-time-format-system' => 'Y-m-d H:i:s',
     'bsVersion' => '4.0',
     'imageQuality' => '95',
-    'jwtKey' => 'bcw8yr3982bdwie@ew3849rhew@!$@#fnskdjfns',
+    'jwtKey' => getenv('JWT_KEY'),
+    'jwt' => [
+        'issuer' => getenv('JWT_PARAMS_ISSUER'),  //name of your project (for information only)
+        'audience' => getenv('JWT_PARAMS_AUDIENCE'),  //description of the audience, eg. the website using the authentication (for info only)
+        'id' => getenv('JWT_PARAMS_ID'),  //a unique identifier for the JWT, typically a random string
+        'expire' => 60 * 15,  // second live jwt-token 1 hour
+        'ttl' => 60 * 60 * 24 * 30,   // second live refresh-token 30 days
+    ],
     'uniSender' => [
         'apiKeys' => [
-            'project' => '6cb4gqmk8y6ey551gig9yeg9sda7zkwp9pyqufue',
+            'project' => getenv('UNISENDER_PROJECT_API_KEY'),
             //AuthCode
-            'authCode' => '6fafz8ypmzumhwk1ayk83a4xuesjj1tc8qsqsbta',
+            'authCode' => getenv('UNISENDER_AUTH_CODE_API_KEY'),
         ],
         'templates' => [
             'authCode' => [
@@ -56,15 +63,15 @@ return [
     ],
     'receiptFakeIdStart' => '120000',
     'telegram' => [
-        'logBotToken' => env('TELEGRAM_LOG_BOT_TOKEN'),
-        'chatId' => env('TELEGRAM_LOG_CHAT_ID'),
-        'stickerReceiptApproved' => env('STICKER_RECEIPT_APPROVED'),
-        'stickerReceiptRejected' => env('STICKER_RECEIPT_REJECTED'),
-        'stickerPetcoinsCount' => env('STICKER_PETCOINS_COUNT'),
-        'stickerPrize' => env('STICKER_PRIZE'),
+        'logBotToken' => getenv('TELEGRAM_LOG_BOT_TOKEN'),
+        'chatId' => getenv('TELEGRAM_LOG_CHAT_ID'),
+        'stickerReceiptApproved' => getenv('STICKER_RECEIPT_APPROVED'),
+        'stickerReceiptRejected' => getenv('STICKER_RECEIPT_REJECTED'),
+        'stickerPetcoinsCount' => getenv('STICKER_PETCOINS_COUNT'),
+        'stickerPrize' => getenv('STICKER_PRIZE'),
     ],
     'graylog' => [
-        'host' => env('GRAYLOG_HOST'),
-        'port' => env('GRAYLOG_PORT')
+        'host' => getenv('GRAYLOG_HOST'),
+        'port' => getenv('GRAYLOG_PORT')
     ]
 ];

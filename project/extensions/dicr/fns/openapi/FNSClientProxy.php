@@ -173,7 +173,7 @@ class FNSClientProxy extends Component
         ], [
             CURLOPT_PROXY => '90.156.205.162',
             CURLOPT_PROXYPORT => '443',
-            CURLOPT_PROXYUSERPWD => 'root:98[LoR5z$%',
+            CURLOPT_PROXYUSERPWD => getenv('FNS_PROXY_USERPWD'),
             CURLOPT_PROXYTYPE => CURLPROXY_SOCKS5,
             CURLOPT_CONNECTTIMEOUT => 25,
             CURLOPT_TIMEOUT => 25,

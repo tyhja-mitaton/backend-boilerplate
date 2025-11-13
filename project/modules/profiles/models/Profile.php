@@ -2,6 +2,7 @@
 
 namespace app\modules\profiles\models;
 
+use app\components\ActiveQueryForTransaction;
 use app\components\ActiveRecord;
 use app\components\graylog\GrayLogger;
 use app\components\helpers\Password;
@@ -12,9 +13,20 @@ use app\components\interfaces\YesOrNoInterface;
 use app\components\traits\FirstOrCreate;
 use app\components\UniSender;
 use app\modules\bots\models\bot\Telegram;
+use app\modules\bots\models\BotTelegram;
+use app\modules\feedbacks\models\Feedback;
+use app\modules\game\models\Game;
+use app\modules\logs\models\Log;
+use app\modules\mails\models\Mail;
 use app\modules\mails\models\TelegramSending\TelegramSending;
+use app\modules\orders\models\Order;
+use app\modules\orders\models\OrderHistory;
 use app\modules\prizes\models\Prize;
+use app\modules\profiles\jobs\RegisterEmailJob;
+use app\modules\profiles\jobs\ResendPasswordEmailJob;
 use app\modules\receipts\models\Receipt;
+use app\modules\receipts\models\ReceiptHistory;
+use app\modules\receipts\models\ReceiptProduct;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
@@ -45,6 +57,7 @@ use yii\web\IdentityInterface;
  * @property string $patronymic [varchar(255)]
  * @property string $password_crypt [varchar(255)]
  * @property-read bool|string $_password
+ * @property-read bool|string $_tempPassword
  * @property string $password_hash
  * @property string $gender [varchar(7)]
  * @property string $birthday [date]
@@ -117,6 +130,10 @@ use yii\web\IdentityInterface;
  * @property int $correct_answers_count
  * @property bool $is_test_passed
  * @property int $suspended_count
+ * @property string $temp_password_hash [varchar(255)]
+ * @property string $temp_password_crypt [varchar(255)]
+ * @property string $temp_password_expires_at [datetime]
+ * @property bool $temp_password_used
  *
  * @property-read int $age
  *
@@ -127,6 +144,9 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
 
     //Время жизни токена 7 дней,
     public const AUTH_TOKEN_EXPIRE_TIME = 60 * 60 * 24 * 7;
+
+    //Время жизни временного пароля 1 день
+    public const TEMP_PASSWORD_EXPIRE_TIME = 60 * 60 * 24;
 
     public const STATUS_ACTIVE = 'active';
     public const STATUS_NOACTIVE = 'noactive';
@@ -157,6 +177,21 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             $this->phone = preg_replace('/\D/', '', $this->phone);
         }
         return $load;
+    }
+
+    public function isStatusActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function isStatusNoActive(): bool
+    {
+        return $this->status === self::STATUS_NOACTIVE;
+    }
+
+    public function isStatusBan(): bool
+    {
+        return $this->status === self::STATUS_BAN;
     }
 
     /**
@@ -197,12 +232,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
      */
     public function sendRegisterEmailConfirm(): bool
     {
-        UniSender::sendMail($this->email, 'registerEmailConfirm', [
-            'Name' => $this->first_name,
-            'Email' => $this->email. ' '. $this->auth_code,
-            'Password' => $this->_password,
-            'ActivationLink' => Url::home(true) . 'site/activate?hash=' . $this->hash
-        ]);
+        Yii::$app->queue->push(new RegisterEmailJob(['profileId' => $this->id]));
         return true;
     }
 
@@ -217,6 +247,40 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
                 . ($recovery ? '&recovery=1' : ''),
         ]);
         return true;
+    }
+
+    /**
+     * @throws GuzzleException
+     */
+    public function sendTempPasswordEmail(): bool
+    {
+        $tempPassword = $this->_tempPassword;
+        if (
+            !empty($tempPassword)
+            && !$this->temp_password_used
+            && $this->temp_password_expires_at !== null
+            && strtotime($this->temp_password_expires_at) >= time()
+        ) {
+            Yii::$app->queue->push(new ResendPasswordEmailJob(['profileId' => $this->id]));
+            return true;
+        }
+        return false;
+    }
+
+    public function generatedTempPassword(): void
+    {
+        $password = Yii::$app->security->generateRandomString(10);
+        if (!empty($password)) {
+            $this->temp_password_hash = Password::hash($password);
+            $this->temp_password_crypt = Password::encrypt($password);
+            $this->temp_password_used = 0;
+            $this->temp_password_expires_at = date('Y-m-d H:i:s', time() + self::TEMP_PASSWORD_EXPIRE_TIME);
+            $this->updateAttributes([
+                'temp_password_used',
+                'temp_password_hash',
+                'temp_password_crypt',
+                'temp_password_expires_at']);
+        }
     }
 
     /**
@@ -238,6 +302,11 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
         return Password::decrypt($this->password_crypt);
     }
 
+    public function get_tempPassword(): bool|string
+    {
+        return Password::decrypt($this->temp_password_crypt);
+    }
+
     /**
      * @return ActiveQuery|Prize[]
      */
@@ -252,6 +321,11 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     public function getReceipts(): ActiveQuery|array
     {
         return $this->hasMany(Receipt::class, ['profile_id' => 'id']);
+    }
+
+    public static function find(): ActiveQueryForTransaction
+    {
+        return Yii::createObject(ActiveQueryForTransaction::class, [get_called_class()]);
     }
 
     /**
@@ -513,19 +587,38 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     public function beforeSave($insert): bool
     {
         if ($this->isNewRecord) {
-            //generate promocode
-            $checkPromoUsed = true;
-            $promocode = false;
-            while ($checkPromoUsed) {
-                $promocode = strtoupper(Yii::$app->security->generateRandomString(8));
-                $checkPromoUsed = self::findOne([
-                    'promocode' => $promocode,
-                ]);
-            }
             $this->hash = md5($this->email . $this->_password . microtime() . uniqid('', true));
-            $this->promocode = $promocode;
+            $this->generatePromocode();
+            $this->generateAuthKey();
         }
         return parent::beforeSave($insert);
+    }
+
+    private function generatePromocode(): void
+    {
+        do {
+            $promocode = strtoupper(Yii::$app->security->generateRandomString(8));
+            $exists = self::find()->where(['promocode' => $promocode])->exists();
+        } while ($exists);
+
+        $this->promocode = $promocode;
+    }
+
+    public function generateAuthKey(): void
+    {
+        /** @var $jwt Jwt */
+        $jwt = Yii::$app->jwt;
+        $signer = $jwt->getSigner();
+        $key = $jwt->getSignerKey();
+        $issueAt = new DateTimeImmutable();
+        $expiresAt = new DateTimeImmutable(date('Y-m-d H:i:s', time() + static::AUTH_TOKEN_EXPIRE_TIME));
+        $access_token = $jwt->getBuilder()
+            ->issuedAt($issueAt)
+            ->expiresAt($expiresAt)
+            ->withClaim('id', $this->id)
+            ->getToken($signer, $key)
+            ->toString();
+        $this->auth_key = $access_token;
     }
 
     /**
@@ -551,25 +644,40 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
      */
     public static function findIdentityByAccessToken($token, $type = null): ?IdentityInterface
     {
+        /** @var Jwt $jwt */
+        $jwt = \Yii::$app->jwt;
+
         try {
-            $token = Yii::$app->jwt->getParser()->parse($token);
-
-            if ($token->isExpired(new DateTimeImmutable())) {
-                return null;
+            if (is_string($token)) {
+                $token = $jwt->getParser()->parse($token);
             }
-            $profile = self::find()
-                ->where(['auth_key' => $token->toString()])
-                ->one();
 
-            if ($profile instanceof self) {
+            $userId = $token->claims()->get('uid');
+            $thash = $token->claims()->get('thash');
+
+            $profile = self::find()
+                ->where(['id' => (string)$userId])
+                ->andWhere(['status' => self::STATUS_ACTIVE])
+                ->one();
+            if (
+                $profile &&
+                $thash &&
+                $profile->token_hash &&
+                hash_equals($profile->token_hash, hash('sha256', $thash))
+            ) {
                 return $profile;
             }
-        } catch (Exception $e) {
-            Yii::error([$e->getMessage(), $e->getFile(), $e->getCode(), $e->getTraceAsString()]);
+
+            return null;
+        } catch (\Throwable $e) {
+            \Yii::error([
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             return null;
         }
-
-        return null;
     }
 
 
@@ -614,7 +722,8 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
     {
         try {
             return (bool)Yii::$app->jwt->getParser()->parse($authKey);
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
+            Yii::error($e);
             return false;
         }
     }
@@ -625,8 +734,44 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
      */
     public function validatePassword(string $password): bool
     {
-        //return Yii::$app->security->validatePassword($password, $this->password_hash);
-        return Password::equals($this->password_hash, $password);
+        if (Password::equals($this->password_hash, $password)) {
+            return true;
+        }
+
+        if (
+            $this->temp_password_hash
+            && !$this->temp_password_used
+            && $this->temp_password_expires_at !== null
+            && strtotime($this->temp_password_expires_at) >= time()
+            && Password::equals($this->temp_password_hash, $password)
+        ) {
+            $this->updateAttributes(['temp_password_used' => true]);
+            return true;
+        }
+
+        return false;
+    }
+
+    /** Проверяет даже одноразовый использованный пароль для смены пароля
+     * @param string $password
+     * @return bool
+     */
+    public function validatePasswordForChange(string $password): bool
+    {
+        if (Password::equals($this->password_hash, $password)) {
+            return true;
+        }
+
+        if (
+            $this->temp_password_hash
+            && $this->temp_password_expires_at !== null
+            && strtotime($this->temp_password_expires_at) >= time()
+            && Password::equals($this->temp_password_hash, $password)
+        ) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -640,20 +785,7 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
                 return true;
             }
         }
-        /** @var $jwt Jwt */
-        $jwt = Yii::$app->jwt;
-        $signer = $jwt->getSigner();
-        $key = $jwt->getSignerKey();
-        $issueAt = new DateTimeImmutable();
-        $expiresAt = new DateTimeImmutable(date('Y-m-d H:i:s', time() + static::AUTH_TOKEN_EXPIRE_TIME));
-        $access_token = $jwt->getBuilder()
-            ->issuedAt($issueAt)
-            ->expiresAt($expiresAt)
-            ->withClaim('id', $this->id)
-            ->getToken($signer, $key);
-        $this->updateAttributes([
-            'auth_key' => $access_token->toString()
-        ]);
+        $this->generateAuthKey();
         return true;
     }
 
@@ -737,5 +869,49 @@ class Profile extends ActiveRecord implements IdentityInterface, GenderInterface
             ArrayHelper::merge(['profile' => $profile->id], $params),
             $category
         );
+    }
+
+    /** Получить id не активных и забаненных профилей
+     * @return array
+     */
+    public static function getProfileIdBanOrNotActive(): array
+    {
+        return self::getProfileIdBanOrNotActiveQuery()->column();
+    }
+
+    public static function getProfileIdBanOrNotActiveQuery(): ActiveQuery
+    {
+        return Profile::find()->select(['profile.id'])
+            ->where(['profile.status' => [Profile::STATUS_NOACTIVE, Profile::STATUS_BAN]]);
+    }
+
+    public function rebind(Profile $profile): bool
+    {
+        if (!empty($this->telegram_id) || empty($profile->telegram_id)) {
+            return false;
+        }
+        BotTelegram::updateAll(['profile_id' => $this->id], ['profile_id' => $profile->id]);
+        Receipt::updateAll(['profile_id' => $this->id], ['profile_id' => $profile->id]);
+        Feedback::updateAll(['profile_id' => $this->id], ['profile_id' => $profile->id]);
+        Log::updateAll(['profile_id' => $this->id], ['profile_id' => $profile->id]);
+        Mail::updateAll(['profile_id' => $this->id], ['profile_id' => $profile->id]);
+        Prize::updateAll(['profile_id' => $this->id], ['profile_id' => $profile->id]);
+        ReceiptHistory::updateAll(['profile_id' => $this->id], ['profile_id' => $profile->id]);
+        ReceiptProduct::updateAll(['profile_id' => $this->id], ['profile_id' => $profile->id]);
+
+        $telegramId = $profile->telegram_id;
+        $profile->delete();
+        $this->updateAttributes(['telegram_id' => $telegramId]);
+
+        return true;
+    }
+
+    public function afterSave($insert, $changedAttributes)
+    {
+        if (array_key_exists('password_hash', $changedAttributes)) {
+            ProfileRefreshToken::deleteAll(['profile_id' => $this->id]);
+        }
+
+        parent::afterSave($insert, $changedAttributes);
     }
 }

@@ -363,4 +363,13 @@ class User extends ActiveRecord implements IdentityInterface
         return Password::equals($this->password_hash, $password);
     }
 
+    public function setNewPassword($new_password)
+    {
+        $this->password_hash = Password::hash($new_password);
+        $this->password_crypt = Password::encrypt($new_password);
+        $this->temp_password_hash = null;
+        $this->temp_password_used = false;
+        $this->temp_password_expires_at = null;
+    }
+
 }

@@ -68,7 +68,16 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                        "token": {
+                                            "type": "string",
+                                            "description": "JWT access токен"
+                                        }
+                                    },
+                                    "example": {
+                                        "token": "eyJ0eXAiOiJKV1QiLCJh..."
+                                    }
                                 }
                             }
                         }
@@ -84,6 +93,131 @@
                 }
             }
         },
+        "/profiles/api/refresh-token": {
+            "post": {
+                "tags": ["Profiles"],
+                "summary": "Обновление access токена по refresh токену",
+                "operationId": "refreshToken",
+                "description": "Принимает refresh-token из cookie и возвращает новый JWT access-токен. В случае ошибок — возвращает одно из стандартных API-исключений.",
+                "responses": {
+                    "200": {
+                        "description": "Новый access-токен успешно выдан",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": { "type": "string", "example": "ok" },
+                                        "token": { "type": "string", "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..." }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Ошибка авторизации: Нет refresh-token в cookie, refresh-token не найден, просрочен или пользователь неактивен",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": { "type": "string", "example": "Unauthorized" },
+                                        "message": { "type": "string", "example": "No refresh token found." },
+                                        "code": { "type": "integer", "example": 0 },
+                                        "status": { "type": "integer", "example": 401 }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ресурс не найден (NotFoundHttpException)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": { "type": "string", "example": "Not Found" },
+                                        "message": { "type": "string", "example": "Page not found." },
+                                        "code": { "type": "integer", "example": 0 },
+                                        "status": { "type": "integer", "example": 404 }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера (ServerErrorHttpException)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": { "type": "string", "example": "Internal Server Error" },
+                                        "message": { "type": "string", "example": "Failed to delete the refresh token." },
+                                        "code": { "type": "integer", "example": 0 },
+                                        "status": { "type": "integer", "example": 500 }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["Profiles"],
+                "summary": "Logout — удаление refresh токена",
+                "operationId": "revokeRefreshToken",
+                "description": "Удаляет refresh-token из базы. Используется при logout. Тоже берёт refresh-token из cookie.",
+                "responses": {
+                    "200": {
+                        "description": "Refresh-token успешно удалён",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": { "type": "string", "example": "ok" }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Нет refresh токена в cookie или токен не найден",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": { "type": "string", "example": "Unauthorized" },
+                                        "message": { "type": "string", "example": "No refresh token found." },
+                                        "code": { "type": "integer", "example": 0 },
+                                        "status": { "type": "integer", "example": 401 }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Ошибка удаления refresh токена",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": { "type": "string", "example": "Internal Server Error" },
+                                        "message": { "type": "string", "example": "Failed to delete the refresh token." },
+                                        "code": { "type": "integer", "example": 0 },
+                                        "status": { "type": "integer", "example": 500 }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/profiles/api/logout": {
             "post": {
                 "security": [
@@ -94,7 +228,7 @@
                 "tags": [
                     "Profiles"
                 ],
-                "summary": "Выход из системы",
+                "summary": "Выход из системы и удаление всех refresh токенов",
                 "operationId": "logoutProfile",
                 "responses": {
                     "default": {
@@ -141,95 +275,35 @@
                                             "type": "string",
                                             "example": "79995554455"
                                         },
-                                        "first_name": {
-                                            "title": "Имя",
-                                            "type": "string",
-                                            "example": "Иван"
-                                        },
-                                        "last_name": {
-                                            "title": "Фамилия",
-                                            "type": "string",
-                                            "example": "Иванов"
-                                        },
-                                        "patronymic": {
-                                            "title": "Отчество",
-                                            "type": "string",
-                                            "example": "Иванович"
-                                        },
-                                        "birthday": {
-                                            "title": "Дата рождения",
-                                            "type": "string",
-                                            "format": "date",
-                                            "example": "2000-12-31"
-                                        },
                                         "city": {
                                             "title": "Город",
                                             "type": "string",
                                             "example": "Москва"
                                         },
-                                        "region": {
-                                            "title": "Регион",
+                                        "first_name": {
+                                            "title": "Имя",
                                             "type": "string",
-                                            "example": "Московская область"
-                                        },
-                                        "agree_rules": {
-                                            "title": "Согласие с правилами",
-                                            "type": "string",
-                                            "example": "yes"
-                                        },
-                                        "agree_pd": {
-                                            "title": "Согласие на обработку персональных данных",
-                                            "type": "string",
-                                            "example": "yes"
-                                        },
-                                        "agree_other": {
-                                            "title": "Подтверждение, что есть 18 лет",
-                                            "type": "string",
-                                            "example": "yes"
-                                        },
-                                        "agree_subscribe": {
-                                            "title": "Согласие на получение рассылки рекламного характера",
-                                            "type": "string",
-                                            "example": "yes"
-                                        },
-                                        "email_confirm": {
-                                            "title": "Email подтвержден",
-                                            "type": "string",
-                                            "example": "yes"
-                                        },
-                                        "status": {
-                                            "title": "Статус",
-                                            "type": "string",
-                                            "example": "active"
+                                            "example": "Иван"
                                         },
                                         "promocode": {
+                                            "deprecated": true,
                                             "title": "Промокод",
                                             "type": "string",
                                             "example": "DUB-JXES"
                                         },
                                         "receipts_count": {
+                                            "deprecated": true,
                                             "title": "Количество чеков",
                                             "type": "number",
                                             "format": "int32",
                                             "example": 0
                                         },
                                         "receipts_approved_count": {
+                                            "deprecated": true,
                                             "title": "Количество подтвержденных чеков",
                                             "type": "number",
                                             "format": "int32",
                                             "example": 0
-                                        },
-                                        "last_question_number": {
-                                            "title": "Номер последнего вопроса, на который отвечал пользователь",
-                                            "type": "number",
-                                            "format": "int32",
-                                            "example": 3
-                                        },
-                                        "current_question_number": {
-                                            "title": "Номер текущего вопроса",
-                                            "type": "number",
-                                            "format": "int32",
-                                            "example": 1
                                         },
                                         "prizes": {
                                             "title": "Призы",

@@ -143,8 +143,8 @@ class FnsController extends Controller
         $files = scandir($dir);
         $ftp_dir = '/backend_receipts/jaguar2/';
         $ftp = new FtpClient();
-        $ftp->connect('ftp.selcdn.ru', false);
-        $ftp->login('84316', 'f7z3Oh^X@C');
+        $ftp->connect('ftp.ru-1.storage.selcloud.ru', false);
+        $ftp->login(getenv('FTP_CDN_LOGIN'), getenv('FTP_CDN_PASSWORD'));
         $ftp->pasv(true);
         //сохраянем на FTP
         $this->sendCdn($files, $ftp, $ftp_dir, $dir);

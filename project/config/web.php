@@ -41,7 +41,7 @@ $config = [
     'components' => array_merge([
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-            'cookieValidationKey' => '8deWEt_bpHthxm6vYN275VET5xJlv_Xk',
+            'cookieValidationKey' => getenv('COOKIE_VALIDATION'),
         ],
         'cache' => [
             'class' => DbCache::class,
@@ -131,24 +131,24 @@ $config = [
             'clients' => [
                 'google' => [
                     'class' => Google::class,
-                    'clientId' => '204416474276-tllr51u559dndf013iq6jnvdt1nu9p44.apps.googleusercontent.com',
-                    'clientSecret' => 'Gb9O5-RBGqCvPXlOJdoTpCxE',
+                    'clientId' => getenv('GOOGLE_CLIENT_ID'),
+                    'clientSecret' => getenv('GOOGLE_SECRET'),
                 ],
                 'yandex' => [
                     'class' => Yandex::class,
-                    'clientId' => 'ad067078eb244c0da8f83d532dfdf14b',
-                    'clientSecret' => 'f5a43e6776c64d60962e8ea2b1a00dae',
+                    'clientId' => getenv('YANDEX_CLIENT_ID'),
+                    'clientSecret' => getenv('YANDEX_SECRET'),
                 ],
                 'mailru' => [
                     //https://o2.mail.ru/app/
                     'class' => MailRu::class,
-                    'clientId' => 'f3927c2042a54e0380889313a5de8b4c',
-                    'clientSecret' => '378928f57dee42b3806ed79fd16e57c2',
+                    'clientId' => getenv('MAILRU_CLIENT_ID'),
+                    'clientSecret' => getenv('MAILRU_SECRET'),
                 ],
                 'vk' => [
                     'class' => VK::class,
-                    'clientId' => '7816852',
-                    'clientSecret' => '2DRySqndL1nErWuWSCkE',
+                    'clientId' => getenv('VK_CLIENT_ID'),
+                    'clientSecret' => getenv('VK_SECRET'),
                     'scope' => 'email',
                 ]
             ],

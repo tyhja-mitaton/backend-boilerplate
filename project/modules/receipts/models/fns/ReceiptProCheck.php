@@ -45,7 +45,7 @@ class ReceiptProCheck extends ReceiptMain
                 'Content-Type' => 'application/json',
             ];
             $body = Json::encode([
-                'token' => "17050.xPvdiSGAcE1bfwVfH",
+                'token' => getenv('PROCHECK_TOKEN'),
                 "qrraw" => $this->qr
             ]);
             $request = new Request('POST', 'https://proverkacheka.com/api/v1/check/get', $headers, $body);

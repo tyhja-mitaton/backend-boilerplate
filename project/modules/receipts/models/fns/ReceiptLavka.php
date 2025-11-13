@@ -56,7 +56,8 @@ class ReceiptLavka extends ReceiptMain
             }
             $lavkaParametr->value = $lavkaParametrCount + 1;
             $lavkaParametr->save();
-            $url = "не использовать данный сервис";//"https://fmi.lavkatech.ru:8443/API_FNS/API_get?time={$parseQR['dateQr']}&sum={$parseQR['sumQr']}&fn={$parseQR['fn']}&fd={$parseQR['fiscalDocumentId']}&fp={$parseQR['fiscalSign']}&ot={$parseQR['typeOperation']}&ph=&tokenLavTech=fptyuZZppemkL98rppp345sd";
+            $token = getenv('LAVKATECH_RECEIPT_TOKEN');
+            $url = "не использовать данный сервис";//"https://fmi.lavkatech.ru:8443/API_FNS/API_get?time={$parseQR['dateQr']}&sum={$parseQR['sumQr']}&fn={$parseQR['fn']}&fd={$parseQR['fiscalDocumentId']}&fp={$parseQR['fiscalSign']}&ot={$parseQR['typeOperation']}&ph=&tokenLavTech=" . $token;
             $arrContextOptions = array(
                 "ssl" => array(
                     "verify_peer" => false,

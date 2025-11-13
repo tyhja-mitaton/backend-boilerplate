@@ -6,27 +6,37 @@ return [
     ],
     'fnsClient' => [
         'class' => app\extensions\dicr\fns\openapi\FNSClientProxy::class,
-        'masterToken' => '1oBiZNM64Tf8GtgOKTdsGl1gQDVSr20YwutpfUyIbk04jBWO88ip9ZmpwIbL4SO4Y0QjmNVW5a4s7b5MlNHfmbKQHNzyfhI8FztqDSPpdiouIR4OwympQrzydwlQjSUA',
+        'masterToken' => getenv('FNS_MASTER_TOKEN')
     ],
     'jwt' => [
         'class' => sizeg\jwt\Jwt::class,
         'signer' => sizeg\jwt\JwtSigner::HS256,
         'signerKey' => sizeg\jwt\JwtKey::PLAIN_TEXT,
-        'signerKeyContents' => random_bytes(32),
-        'signerKeyPassphrase' => 'secret',
+        'signerKeyContents' => getenv('JWT_KEY_CONTENTS'),
+        'signerKeyPassphrase' => getenv('JWT_KEY_PASSPHRASE'),
         'constraints' => [
             function () {
-                // Verifies the claims iat, nbf, and exp, when present (supports leeway configuration)
-                return new Lcobucci\JWT\Validation\Constraint\LooseValidAt(
-                    Lcobucci\Clock\SystemClock::fromSystemTimezone()
+                return new \Lcobucci\JWT\Validation\Constraint\LooseValidAt(
+                    \Lcobucci\Clock\SystemClock::fromSystemTimezone()
                 );
             },
             function () {
-                // Verifies if the token was signed with the expected signer and key
-                return new Lcobucci\JWT\Validation\Constraint\SignedWith(
+                return new \Lcobucci\JWT\Validation\Constraint\SignedWith(
                     Yii::$app->jwt->getSigner(),
                     Yii::$app->jwt->getSignerKey()
                 );
+            },
+            function () {
+                $jwtParams = Yii::$app->params['jwt'];
+                return new \Lcobucci\JWT\Validation\Constraint\IssuedBy($jwtParams['issuer']);
+            },
+            function () {
+                $jwtParams = Yii::$app->params['jwt'];
+                return new \Lcobucci\JWT\Validation\Constraint\PermittedFor($jwtParams['audience']);
+            },
+            function () {
+                $jwtParams = Yii::$app->params['jwt'];
+                return new \Lcobucci\JWT\Validation\Constraint\IdentifiedBy($jwtParams['id']);
             },
         ],
     ],
@@ -51,4 +61,12 @@ return [
         'class' => app\components\Dadata::class,
         'token' => getenv('DADATA_TOKEN'),
     ],
+    's3' => [
+        'class' => 'app\components\S3Storage',
+        'bucket' => getenv('S3_BUCKET'),
+        'endpoint' => getenv('S3_ENDPOINT'),
+        'key' => getenv('S3_KEY'),
+        'secret' => getenv('S3_SECRET'),
+        'folder' => getenv('S3_FOLDER'),
+    ]
 ];
