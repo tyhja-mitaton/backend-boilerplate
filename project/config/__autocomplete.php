@@ -23,6 +23,7 @@ class Yii {
  * @property yii\web\User|__WebUser $user
  * @property sizeg\jwt\Jwt $jwt
  * @property yii\queue\db\Queue $queue
+ * @property yii\queue\db\Queue $logQueue
  * @property app\components\Dadata $dadata
  * @property app\components\telegram\TelegramHandler $telegramHandler
  * @property app\components\S3Storage $s3

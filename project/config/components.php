@@ -45,6 +45,17 @@ return [
         'mutex' => yii\mutex\MysqlMutex::class,
         'as log' => yii\queue\LogBehavior::class,
         'channel' => 'common',
+        'ttr' => 1800,
+        'attempts' => 3,
+        'as error' => [
+            'class' => app\components\queue\ErrorBehavior::class,
+        ],
+    ],
+    'logQueue' => [
+        'class' => yii\queue\db\Queue::class,
+        'mutex' => yii\mutex\MysqlMutex::class,
+        'as log' => yii\queue\LogBehavior::class,
+        'channel' => 'graylog',
         'ttr' => 120,
         'attempts' => 3,
         'as error' => [
