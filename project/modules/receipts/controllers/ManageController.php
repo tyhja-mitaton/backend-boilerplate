@@ -32,6 +32,7 @@ class ManageController extends CRUDController
     public array $topButtons = [
         'ИНН' => '/receipts/tin',
         'Паттерны' => '/receipts/pattern',
+        'GTIN' => '/receipts/gtin',
         'Продукты' => '/receipts/product',
         'История' => '/receipts/history',
         'Проверить чеки "На проверке"' => '/receipts/manage/fns-check-receipts',

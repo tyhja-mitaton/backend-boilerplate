@@ -4,6 +4,7 @@ namespace app\modules\receipts\models\fns;
 
 use app\modules\params\models\Param;
 use app\modules\receipts\models\Receipt;
+use app\modules\receipts\models\ReceiptGTin;
 use app\modules\receipts\models\ReceiptPattern;
 use app\modules\receipts\models\ReceiptProduct;
 use app\modules\receipts\models\ReceiptTin;
@@ -221,8 +222,13 @@ abstract class ReceiptMain extends Receipt
         $receiptTinExists = ReceiptTin::find()->andWhere(['tin' => $this->tin])->one();
         //Если ИНН не найден в списке, то отклоняем если конечно такая настройка поставлена
         if ($this->checkRules['rejectOnReceiptTinNotExists'] && !$receiptTinExists) {
-            $this->changeStatus(self::STATUS_REJECTED, 'Магазин не участвует в акции');
-            return false;
+            if (!empty(Param::getParam(Param::PARAM_ADDED_ALL_PATTERNS)->value)) {
+                $this->changeStatus(self::STATUS_REJECTED, 'Магазин не участвует в акции');
+            } else {
+                $this->changeStatus(self::STATUS_CHEKING, null);
+                $this->checking_reason = 'Магазин не участвует в акции';
+                $this->save();
+            }
         }
         /*Проверка на наличие ИНН чека в чёрном списке*/
         if ($receiptTinExists && $receiptTinExists->status == ReceiptTin::STATUS_BLACK) {
@@ -231,7 +237,40 @@ abstract class ReceiptMain extends Receipt
                 'frod_desc' => 'ИНН из списка запрещенных'
             ]);
         }
-        /*Проверка на товары из запрещенного списка в чеке*/
+
+        /* Проверка на товары из запрещенного списка в чеке по gtin */
+        $receiptGtins = ReceiptGTin::find()->where(['status' => ReceiptGTin::STATUS_BLACK])->all();
+        $gtinBlack = false;
+        /* @var $rProduct ReceiptProduct */
+        foreach ($this->products as $rProduct) {
+            foreach ($receiptGtins as $receiptGtin) {
+                $pos = $rProduct->gtinCheck($receiptGtin, 'black');
+                if ($pos !== false) {
+                    if ($this->checkRules['autoActionOnBlackProduct'] == 'frod') {
+                        $this->updateAttributes([
+                            'frod' => 'yes',
+                            'frod_desc' => 'В чеке есть товар из списка запрещенных'
+                        ]);
+                        $gtinBlack = true;
+                        break;
+                    }
+
+                    if ($this->checkRules['autoActionOnBlackProduct'] == 'reject') {
+                        $this->changeStatus(self::STATUS_REJECTED, 'Обратитесь в техническую поддержку', [
+                            'frod' => 'yes',
+                            'frod_desc' => 'В чеке есть товар из списка запрещенных'
+                        ]);
+                        $gtinBlack = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if ($gtinBlack && ($this->checkRules['autoActionOnBlackProduct'] == 'frod' || $this->checkRules['autoActionOnBlackProduct'] == 'reject')) {
+            return false;
+        }
+
+        /* Проверка на товары из запрещенного списка в чеке */
         $receiptPatterns = ReceiptPattern::find()->where(['status' => ReceiptPattern::STATUS_BLACK])->all();
         $black = false;
         foreach ($this->products as $rProduct) {
@@ -263,22 +302,17 @@ abstract class ReceiptMain extends Receipt
             return false;
         }
 
-        /*Проверка на наличие товаров из разрешенного списка в чеке*/
-        $receiptPatterns = ReceiptPattern::find()->where(['status' => ReceiptPattern::STATUS_WHITE])->all();
+        /* Проверка на наличие товаров из разрешенного списка в чеке по gtin */
+        $receiptGtins = ReceiptGtin::find()->where(['status' => ReceiptGtin::STATUS_WHITE])->all();
 
         $promotionalProductCount = 0;
         $promotionalProductSum = 0;
         $promotionalProductExists = false;
-        $delivery = 'no';
         foreach ($this->products as $rProduct) {
-            $check = strripos(mb_strtolower(@trim($rProduct->name)), mb_strtolower(@trim('доставка')));
-            if ($check !== false && ArrayHelper::isIn($this->tin, ['7825706086', '9722010808'])) {
-                $delivery = 'yes';
-            }
             /* @var $rProduct ReceiptProduct */
-            foreach ($receiptPatterns as $receiptPattern) {
-                $pos = $rProduct->patternCheck($receiptPattern);
-                if ($pos !== false && ($rProduct->payment_type == 4 || $this->tin == 9705118142)) {
+            foreach ($receiptGtins as $receiptGtin) {
+                $pos = $rProduct->gtinCheck($receiptGtin);
+                if ($pos !== false && $rProduct->payment_type == 4) {
                     $promotionalProductSum += $rProduct->sum;
                     //если количество позиции более 1, то плюсуем их
                     if ((int)$rProduct->quantity > 1) {
@@ -291,10 +325,40 @@ abstract class ReceiptMain extends Receipt
                 }
             }
         }
-        $this->updateAttributes([
-            'delivery' => $delivery,
-        ]);
+
+        if (!$promotionalProductExists) {
+            /* Проверка на наличие товаров из разрешенного списка в чеке */
+            $receiptPatterns = ReceiptPattern::find()->where(['status' => ReceiptPattern::STATUS_WHITE])->all();
+
+            $delivery = 'no';
+            foreach ($this->products as $rProduct) {
+                $check = strripos(mb_strtolower(@trim($rProduct->name)), mb_strtolower(@trim('доставка')));
+                if ($check !== false && ArrayHelper::isIn($this->tin, ['7825706086', '9722010808'])) {
+                    $delivery = 'yes';
+                }
+                /* @var $rProduct ReceiptProduct */
+                foreach ($receiptPatterns as $receiptPattern) {
+                    $pos = $rProduct->patternCheck($receiptPattern);
+                    if ($pos !== false && $rProduct->payment_type == 4) {
+                        $promotionalProductSum += $rProduct->sum;
+                        //если количество позиции более 1, то плюсуем их
+                        if ((int)$rProduct->quantity > 1) {
+                            $promotionalProductCount += (int)$rProduct->quantity;
+                        } else {
+                            $promotionalProductCount++;
+                        }
+                        $promotionalProductExists = true;
+                        break;
+                    }
+                }
+            }
+            $this->updateAttributes([
+                'delivery' => $delivery,
+            ]);
+        }
+
         $this->updatePromotionalData();
+
         //Проверка по магазину и региону
         if ($this->checkRules['rejectOnRegionNotExists'] && !$receiptTinExists && !ArrayHelper::keyExists($this->region, self::REGION_MAP)) {
             $this->changeStatus(self::STATUS_REJECTED, 'Регион и ИНН вне списка');

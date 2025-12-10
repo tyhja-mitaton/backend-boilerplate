@@ -467,8 +467,14 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                     foreach ($model->products as $product) {
                         /* @var $product ReceiptProduct */
                         $isPattern = (bool)$product->pattern;
-                        $patternLink = $isPattern ? '<br>Птн:' . Html::a('(' . $product->pattern->id . ' ' . $product->pattern->groupName . ') ' . $product->pattern->name, Url::toRoute(['/receipts/pattern/view', 'id' => $product->pattern->id]), ['data-pjax' => 0]) : (!$export ? ' <span class="small_btn cr_up_iframe_show btn btn-default btn-sm" data-url="' . Url::to(['//receipts/pattern/create', 'iframe' => 'yes', 'name' => $product->name, 'p_like' => $product->name]) . '">Добавить паттерн</span>' : '');
-                        $result .= Html::tag('small', $product->name . ' ' . (string)$product->gtin . ' | к:' . $product->quantity . 'шт. ц:' . round(($product->price) / 100, 2) . '₽ с:' . round(($product->sum) / 100, 2) . '₽' . $patternLink, ['style' => 'white-space: nowrap;' . ($isPattern ? 'color:' . ($product->black == 'yes' ? 'red' : 'green') : '')]) . Html::tag('br');
+                        $isGtin = (bool)$product->gtinModel;
+                        $patternLink = $isPattern
+                            ? '<br>Птн:' . Html::a('(' . $product->pattern->id . ' ' . $product->pattern->groupName . ') ' . $product->pattern->name, Url::toRoute(['/receipts/pattern/view', 'id' => $product->pattern->id]), ['data-pjax' => 0])
+                            : (!$export
+                                ? ' <span class="small_btn cr_up_iframe_show btn btn-default btn-sm" data-url="' . Url::to(['//receipts/pattern/create', 'iframe' => 'yes', 'name' => $product->name, 'p_like' => $product->name]) . '">Добавить паттерн</span>'
+                                : '');
+                        $gtin = $isGtin ? '<a href="' . Url::toRoute(['/receipts/gtin/view', 'id' => $product->gtinModel->id]) . '">' . $product->gtin . '</a>' : $product->gtin;
+                        $result .= Html::tag('small', $product->name . ' ' . $gtin . ' | к:' . $product->quantity . 'шт. ц:' . round(($product->price) / 100, 2) . '₽ с:' . round(($product->sum) / 100, 2) . '₽' . $patternLink, ['style' => 'white-space: nowrap;' . ($isPattern || $isGtin ? 'color:' . ($product->black == 'yes' ? 'red' : 'green') : '')]) . Html::tag('br');
                     }
                     return Html::tag('div', $result, ['style' => 'max-height: 100px;overflow-y: scroll;padding: 0px;']);
                 }

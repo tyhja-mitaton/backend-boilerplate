@@ -18,10 +18,6 @@ return [
         'class' => app\modules\feedbacks\Module::class,
         'console' => true
     ],
-    'congratulations' => [
-        'class' => app\modules\congratulations\Module::class,
-        'console' => true
-    ],
     'bots' => [
         'class' => app\modules\bots\Module::class,
         'console' => true

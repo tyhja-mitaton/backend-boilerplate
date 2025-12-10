@@ -4,10 +4,11 @@ namespace app\actions;
 
 use app\components\helpers\MyHelper;
 use app\components\UniSender;
-use app\modules\congratulations\models\Congratulation;
 use app\modules\feedbacks\models\Feedback;
+use GuzzleHttp\Exception\GuzzleException;
 use Yii;
 use yii\base\Action;
+use yii\db\Exception;
 use yii\helpers\Inflector;
 
 class AnswerAction extends Action
@@ -19,13 +20,14 @@ class AnswerAction extends Action
     public $notificationEnabled = true;
 
     /**
-     * @throws Exception
+     * @param $id
+     * @return mixed
      * @throws GuzzleException
-     * @throws NotFoundHttpException
+     * @throws Exception
      */
     public function run($id)
     {
-        /* @var $model Feedback|Congratulation|Bot */
+        /* @var $model Feedback */
          $model = $this->controller->findModel($id, $this->answerFormClass);
         if ($model->answer_at) {
             return $this->controller->redirect(['manage/index']);

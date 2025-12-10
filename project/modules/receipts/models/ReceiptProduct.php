@@ -36,6 +36,7 @@ use yii\helpers\Url;
  * @property int $pattern_id [int(11)]
  * @property string $black [varchar(3)]
  * @property-read ActiveQuery|ReceiptPattern $pattern
+ * @property-read null|ReceiptGtin $gtinModel
  * @property string $gtin [varchar(255)]
  */
 class ReceiptProduct extends ActiveRecord implements YesOrNoInterface
@@ -98,6 +99,16 @@ class ReceiptProduct extends ActiveRecord implements YesOrNoInterface
         ]);
     }
 
+    public function getGtinModel(): ReceiptGTin|null
+    {
+        if (empty($this->gtin)) {
+            return null;
+        }
+        $model = ReceiptGTin::find()->where(['like', 'gtin', $this->gtin])->one();
+        /** @var ReceiptGTin $model */
+        return $model;
+    }
+
     public function getReceipt(): ActiveQuery|Receipt
     {
         return $this->hasOne(Receipt::class, [
@@ -155,6 +166,31 @@ class ReceiptProduct extends ActiveRecord implements YesOrNoInterface
             $this->updateAttributes([
                 $type => 'no',
                 'pattern_id' => null
+            ]);
+            $change = true;
+        }
+        if ($change){
+            $this->receipt->updatePromotionalData();
+        }
+        return $check;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function gtinCheck(ReceiptGTin $gtin, $type = 'promotional')
+    {
+        $check = true;
+        if ($gtin->gtin){
+            $checkWord = strripos(mb_strtolower(@trim($this->gtin)), mb_strtolower(@trim($gtin->gtin)));
+            if ($checkWord === false){
+                $check = false;
+            }
+        }
+        $change = false;
+        if ($check !== false) {
+            $this->updateAttributes([
+                $type => 'yes',
             ]);
             $change = true;
         }
