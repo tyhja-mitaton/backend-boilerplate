@@ -701,11 +701,12 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 'https://image-charts.com/chart?chs=200x200&cht=qr&chl=' . $chl . '&choe=UTF-8'
             ];
         }
+        Yii::$app->s3;
         if ($this->photos) {
             $ps = Json::decode($this->photos);
             if ($ps) {
                 foreach ($ps as $p) {
-                    $photos[] = 'https://291030.selcdn.ru/backend_receipts/jaguar2/' . $p;
+                    $photos[] = Yii::$app->s3->getUrl($p);
                 }
             }
         }

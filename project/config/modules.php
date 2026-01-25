@@ -9,6 +9,7 @@ return [
     ],
     'receipts' => [
         'class' => app\modules\receipts\Module::class,
+        'console' => true
     ],
     'prizes' => [
         'class' => app\modules\prizes\Module::class,

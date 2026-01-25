@@ -27,6 +27,7 @@ class Yii {
  * @property app\components\Dadata $dadata
  * @property app\components\telegram\TelegramHandler $telegramHandler
  * @property app\components\S3Storage $s3
+ * @property yii\mutex\MysqlMutex $mutex
  */
 class __Application {
 }

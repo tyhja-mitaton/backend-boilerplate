@@ -79,5 +79,8 @@ return [
         'key' => getenv('S3_KEY'),
         'secret' => getenv('S3_SECRET'),
         'folder' => getenv('S3_FOLDER'),
-    ]
+    ],
+    'mutex' => [
+        'class' => 'yii\mutex\MysqlMutex',
+    ],
 ];

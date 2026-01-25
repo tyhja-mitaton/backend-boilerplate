@@ -3,6 +3,7 @@
 namespace app\modules\receipts;
 
 use app\modules\receipts\models\Receipt;
+use yii\base\BootstrapInterface;
 
 /**
  * receipts module definition class
@@ -10,12 +11,15 @@ use app\modules\receipts\models\Receipt;
  * @property-read array|string[] $models
  * @property-read string $api
  */
-class Module extends \app\components\Module
+class Module extends \app\components\Module  implements BootstrapInterface
 {
     /**
      * {@inheritdoc}
      */
     public $controllerNamespace = 'app\modules\receipts\controllers';
+
+    public $consoleControllerNamespace = 'app\modules\receipts\commands';
+    public $console = true;
 
     /**
      * {}
