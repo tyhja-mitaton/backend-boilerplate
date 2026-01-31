@@ -5,7 +5,8 @@ namespace app\components;
 use app\components\interfaces\ReceiptRegionInterface;
 use app\models\SystemParametr;
 use app\modules\prizes\models\Prize;
-use app\modules\prizes\models\PrizeDistribution;
+use app\modules\prizes\models\PrizeSpec;
+use app\modules\prizes\models\PrizeStrategy;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use app\modules\receipts\models\ReceiptPattern;
@@ -53,7 +54,7 @@ class Report extends Component
                     ->where('receipt.id IS NOT NULL')
                     ->andWhere(['between', 'profile.created_at', $start, $finish])
                     ->andWhere(['receipt.status' => Receipt::STATUS_APPROVED])
-                    ->andWhere(['<=', 'profile.created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->andWhere(['<=', 'profile.created_at', PrizeStrategy::limitDateCreateProfile()])
                     ->groupBy('profile.id')
                     ->count();
             }), ';');
@@ -61,7 +62,7 @@ class Report extends Component
                 return Profile::find()
                     ->select('id')
                     ->where(['between', 'created_at', $start, $finish])
-                    ->andWhere(['<=', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->andWhere(['<=', 'created_at', PrizeStrategy::limitDateCreateProfile()])
                     ->groupBy('id')
                     ->count();
             }), ';');
@@ -70,7 +71,7 @@ class Report extends Component
                     ->select('id')
                     ->andWhere(['between', 'created_at', $start, $finish])
                     ->andWhere(['reg_bot' => 'no'])
-                    ->andWhere(['<=', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->andWhere(['<=', 'created_at', PrizeStrategy::limitDateCreateProfile()])
                     ->groupBy('id')
                     ->count();
             }), ';');
@@ -79,7 +80,7 @@ class Report extends Component
                     ->select('id')
                     ->andWhere(['between', 'created_at', $start, $finish])
                     ->andWhere(['reg_bot' => 'yes'])
-                    ->andWhere(['<=', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->andWhere(['<=', 'created_at', PrizeStrategy::limitDateCreateProfile()])
                     ->groupBy('id')
                     ->count();
             }), ';');
@@ -148,7 +149,7 @@ class Report extends Component
             }
 
             fputcsv($fp, $this->row('РАЗЫГРАНО ПРИЗОВ'));
-            $prizeMap = Prize::TYPE_MAP;
+            $prizeMap = PrizeSpec::TYPE_MAP;
             foreach ($prizeMap as $type => $typeName) {
                 fputcsv($fp, $this->row($typeName, static function ($start, $finish) use ($type) {
                     return Prize::find()
@@ -284,7 +285,7 @@ class Report extends Component
             fputcsv($fp, $this->row($name, static function ($start, $finish) use ($ids) {
                 return Profile::find()
                     ->andWhere(['between', 'created_at', $start, $finish])
-                    ->andWhere(['<=', 'created_at', PrizeDistribution::LIMIT_DATE_CREATE_PROFILE])
+                    ->andWhere(['<=', 'created_at', PrizeStrategy::limitDateCreateProfile()])
                     ->andWhere(['in', 'receipt_region', $ids])
                     ->count();
             }), ';');
@@ -378,7 +379,7 @@ class Report extends Component
         $query->andWhere([
             '>',
             !empty ($alias) ? $alias . '.created_at' : 'created_at',
-            PrizeDistribution::LIMIT_DATE_CREATE_PROFILE]);
+            PrizeStrategy::limitDateCreateProfile()]);
 
         return $query;
     }

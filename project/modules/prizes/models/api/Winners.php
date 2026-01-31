@@ -3,8 +3,8 @@
 namespace app\modules\prizes\models\api;
 
 use app\extensions\dicr\helper\ArrayHelper;
-use app\modules\prizes\models\Prize;
 use app\modules\prizes\models\PrizeIndex;
+use app\modules\prizes\models\PrizeSpec;
 
 /**
  */
@@ -30,11 +30,11 @@ class Winners extends PrizeIndex
         };
         $fields['type'] = 'type';
         $fields['type_name'] = function () {
-            return ArrayHelper::keyExists($this->type, Prize::TYPE_MAP) ? Prize::TYPE_MAP[$this->type] : '';
+            return ArrayHelper::keyExists($this->type, PrizeSpec::TYPE_MAP) ? PrizeSpec::TYPE_MAP[$this->type] : '';
         };
         $fields['category'] = 'category';
         $fields['category_name'] = function () {
-            return ArrayHelper::keyExists($this->category, Prize::CATEGORY_MAP) ? Prize::CATEGORY_MAP[$this->category] : '';
+            return ArrayHelper::keyExists($this->category, PrizeSpec::CATEGORY_MAP) ? PrizeSpec::CATEGORY_MAP[$this->category] : '';
         };
         $fields['user_email'] = function () {
             return $this->profile->secretEmail;

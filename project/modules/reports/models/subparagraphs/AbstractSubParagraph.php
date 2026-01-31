@@ -3,7 +3,7 @@
 namespace app\modules\reports\models\subparagraphs;
 
 use app\components\interfaces\ReceiptRegionInterface;
-use app\modules\prizes\models\PrizeDistribution;
+use app\modules\prizes\models\PrizeStrategy;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use app\modules\reports\models\ReportContent;
@@ -211,7 +211,7 @@ abstract class AbstractSubParagraph
         $query->andWhere([
             '>',
             !empty ($alias) ? $alias . '.created_at' : 'created_at',
-            PrizeDistribution::LIMIT_DATE_CREATE_PROFILE]);
+            PrizeStrategy::limitDateCreateProfile()]);
 
         return $query;
     }
@@ -318,7 +318,7 @@ abstract class AbstractSubParagraph
      */
     protected function isNeedAddLimitCreateProfile(): bool
     {
-        return !empty(PrizeDistribution::LIMIT_DATE_CREATE_PROFILE);
+        return !empty(PrizeStrategy::limitDateCreateProfile());
     }
 
 }

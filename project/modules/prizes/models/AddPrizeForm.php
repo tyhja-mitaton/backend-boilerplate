@@ -34,9 +34,9 @@ class AddPrizeForm extends Model
         foreach ($receipts as $receipt) {
             if (($receipt->status == Receipt::STATUS_APPROVED)) {
                 $category = match ((int)$this->prize) {
-                    Prize::TYPE_COUPON => Prize::CATEGORY_GUARANTEED,
-                    Prize::TYPE_DISH => Prize::CATEGORY_SPEC,
-                    Prize::TYPE_MAIN_300000 => Prize::CATEGORY_MAIN,
+                    PrizeSpec::TYPE_COUPON => Prize::CATEGORY_GUARANTEED,
+                    PrizeSpec::TYPE_DISH => Prize::CATEGORY_SPEC,
+                    PrizeSpec::TYPE_MAIN_300000 => Prize::CATEGORY_MAIN,
                 };
 
                 $prize = new Prize();
@@ -47,7 +47,7 @@ class AddPrizeForm extends Model
                 $prize->type = $this->prize;
                 $prize->category = $category;
                 $prize->status = Prize::STATUS_APPROVED;
-                $prize->data = Prize::TYPE_MAP[$this->prize];
+                $prize->data = PrizeSpec::TYPE_MAP[$this->prize];
                 $prize->save(false);
 
                 if ($prize && $receipt?->profile?->telegram_id) {

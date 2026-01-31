@@ -4,6 +4,7 @@ namespace app\modules\raffles\commands;
 
 use app\components\helpers\MyHelper;
 use app\modules\prizes\models\Prize;
+use app\modules\prizes\models\PrizeSpec;
 use app\modules\profiles\models\Profile;
 use app\modules\raffles\models\RaffleApplicant;
 use app\modules\raffles\models\Raffle;
@@ -22,7 +23,7 @@ class RaffleController extends Controller
         $raffles = Raffle::find()->where('raffle_date < NOW()')->all();
         foreach ($raffles as $raffle) {
             if ($raffle) {
-                $prizeCount = count(Prize::TYPE_MAP);
+                $prizeCount = count(PrizeSpec::TYPE_MAP);
                 for ($prizeNumber = 1; $prizeNumber <= $prizeCount; $prizeNumber++) {
                     $prizeField = 'prize' . $prizeNumber;
                     if ($raffle->{$prizeField} > 0) {

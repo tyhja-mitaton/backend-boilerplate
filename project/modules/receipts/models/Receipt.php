@@ -23,7 +23,7 @@ use app\models\SystemParametr;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\params\models\Param;
 use app\modules\prizes\models\Prize;
-use app\modules\prizes\models\PrizeDistribution;
+use app\modules\prizes\models\PrizeSpec;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\api\WidgetReceipt;
 use app\modules\receipts\models\fns\ReceiptFns;
@@ -797,10 +797,10 @@ class Receipt extends ActiveRecord implements YesOrNoInterface, ReceiptRegionInt
                 $prize = new Prize();
                 $prize->profile_id = $this->profile_id;
                 $prize->receipt_id = $this->id;
-                $prize->type = Prize::TYPE_COUPON;
+                $prize->type = PrizeSpec::TYPE_COUPON;
                 $prize->category = Prize::CATEGORY_GUARANTEED;
                 $prize->status = Prize::STATUS_APPROVED;
-                $prize->data = Prize::TYPE_MAP[$prize->type];
+                $prize->data = PrizeSpec::TYPE_MAP[$prize->type];
                 if ($prize->save(false)) {
                     (new PrizeNotification($telegram))->execute($prize->id);
                 }

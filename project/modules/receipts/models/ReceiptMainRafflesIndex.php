@@ -3,7 +3,7 @@
 namespace app\modules\receipts\models;
 
 use app\components\traits\Search;
-use app\modules\prizes\models\PrizeDistribution;
+use app\modules\prizes\models\CurrentActionPrizeStrategy;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use yii\db\Command;
@@ -54,6 +54,6 @@ class ReceiptMainRafflesIndex extends Receipt
 
     public static function find()
     {
-        return PrizeDistribution::getReceiptForMainRaffleQuery();
+        return CurrentActionPrizeStrategy::getReceiptForMainRaffleQuery();
     }
 }

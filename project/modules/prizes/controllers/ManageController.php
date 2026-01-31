@@ -6,8 +6,10 @@ use app\components\CRUDController;
 use app\modules\prizes\models\AddPrizeForm;
 use app\modules\prizes\models\Prize;
 use app\modules\prizes\models\PrizeCreate;
-use app\modules\prizes\models\PrizeDistribution;
+//use app\modules\prizes\models\PrizeDistribution;
+use app\modules\prizes\models\PrizeDistributionFactory;
 use app\modules\prizes\models\PrizeIndex;
+use app\modules\prizes\models\PrizeSpec;
 use app\modules\prizes\models\PrizeUpdate;
 use app\modules\receipts\models\Receipt;
 use yii\helpers\ArrayHelper;
@@ -52,7 +54,9 @@ class ManageController extends CRUDController
 
     public function actionPeriodicalDistribution()
     {
-        if (empty(PrizeDistribution::periodicalDistribution())) {
+        //универсальный вызов розыгрыша
+        $strategy = PrizeDistributionFactory::create('campaignConfig.php');
+        if (empty($strategy->distributePrizes())) {
             \Yii::$app->session->setFlash('error', 'Произошла ошибка, либо дата распределения призов еще не наступила.');
         }
         return $this->redirect(\Yii::$app->request->referrer);
@@ -69,7 +73,7 @@ class ManageController extends CRUDController
 
         return $this->render('add', [
             'addPrizeForm' => $addPrizeForm,
-            'prizeList' => Prize::TYPE_MAP
+            'prizeList' => PrizeSpec::TYPE_MAP
         ]);
     }
 }

@@ -162,7 +162,7 @@ class Raffle extends ActiveRecord implements YesOrNoInterface
             'category' => [
                 "type" => "array",
                 "format" => "select",
-                "items" => self::CATEGOTY_MAP
+                "items" => self::CATEGORY_MAP
             ],
             'code' => [
                 "type" => "string",
@@ -207,7 +207,7 @@ class Raffle extends ActiveRecord implements YesOrNoInterface
             'status' => [
                 "type" => "array",
                 "format" => "select",
-                "items" => self::STATUS_MAP
+                "items" => Prize::STATUS_MAP
             ],
             'status_at' => [
                 "type" => "string",

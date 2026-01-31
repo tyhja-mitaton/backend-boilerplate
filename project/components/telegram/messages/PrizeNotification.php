@@ -6,7 +6,7 @@ use app\components\telegram\Command;
 use app\modules\bots\models\bot\Telegram;
 use app\modules\params\models\Param;
 use app\modules\prizes\models\Prize;
-use app\modules\prizes\models\PrizeAuchan;
+use app\modules\prizes\models\PrizeSpec;
 use app\modules\receipts\models\Receipt;
 use Longman\TelegramBot\Entities\ServerResponse;
 use yii\db\Exception;
@@ -44,9 +44,9 @@ class PrizeNotification extends Command
             return false;
         }
 
-        $prizeImage = Prize::IMAGES[$prize->type];
+        $prizeImage = PrizeSpec::IMAGES[$prize->type];
 
-        if ($prize->type == Prize::TYPE_COUPON) {
+        if ($prize->type == PrizeSpec::TYPE_COUPON) {
             $this->text = "";
             $buttons = $this->buttons;
             $this->buttons = [];

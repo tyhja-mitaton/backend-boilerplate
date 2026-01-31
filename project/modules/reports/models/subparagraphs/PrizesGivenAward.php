@@ -3,6 +3,7 @@
 namespace app\modules\reports\models\subparagraphs;
 
 use app\modules\prizes\models\Prize;
+use app\modules\prizes\models\PrizeSpec;
 use app\modules\reports\models\ReportForm;
 use yii\widgets\ActiveForm;
 
@@ -22,7 +23,7 @@ class PrizesGivenAward extends AbstractSubParagraph
      */
     public function getLabelSubAttribute(string $subAttribute): string|null
     {
-        return Prize::TYPE_MAP[$subAttribute] ?? 'Не определенный приз';
+        return PrizeSpec::TYPE_MAP[$subAttribute] ?? 'Не определенный приз';
     }
 
     /**
@@ -74,7 +75,7 @@ class PrizesGivenAward extends AbstractSubParagraph
     public static function getFieldForm(ActiveForm $form, ReportForm $report): mixed
     {
         return $form->field($report, self::getAttribute())
-            ->checkboxList(Prize::TYPE_MAP, ['multiple' => true]);
+            ->checkboxList(PrizeSpec::TYPE_MAP, ['multiple' => true]);
     }
 
     /**
@@ -83,7 +84,7 @@ class PrizesGivenAward extends AbstractSubParagraph
     public static function getValidationRules(): array
     {
         return [
-            [self::getAttribute(), 'each', 'rule' => ['in', 'range' => array_keys(Prize::TYPE_MAP)]],
+            [self::getAttribute(), 'each', 'rule' => ['in', 'range' => array_keys(PrizeSpec::TYPE_MAP)]],
         ];
     }
 }

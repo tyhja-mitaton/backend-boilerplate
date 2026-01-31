@@ -49,10 +49,6 @@ class Prize extends ActiveRecord implements YesOrNoInterface
 {
     use FirstOrCreate;
 
-    const TYPE_COUPON = 1;
-    const TYPE_DISH = 2;
-    const TYPE_MAIN_300000 = 3;
-
     public const STATUS_NONE = 'none';
     public const STATUS_CHECKING = 'checking';
     public const STATUS_APPROVED = 'approved';
@@ -75,55 +71,37 @@ class Prize extends ActiveRecord implements YesOrNoInterface
 
     public const CATEGORY_MAP = [
         self::CATEGORY_GUARANTEED => 'Гарантированный',
-        //self::CATEGORY_DAY => 'Ежедневный',
+        self::CATEGORY_DAY => 'Ежедневный',
         self::CATEGORY_WEEK => 'Еженедельный',
-//        self::CATEGORY_SPEC => 'Специальный',
-//        self::CATEGORY_GAME => 'Игровой',
+        self::CATEGORY_SPEC => 'Специальный',
+        self::CATEGORY_GAME => 'Игровой',
         self::CATEGORY_MAIN => 'Главный',
-//        self::CATEGORY_MONTH => 'Ежемесячный',
+        self::CATEGORY_MONTH => 'Ежемесячный',
     ];
 
     public const CATEGORY_MAP_TELEGRAM_BOT = [
         self::CATEGORY_GUARANTEED => 'Гарантированный',
-        //self::CATEGORY_DAY => 'Ежедневный',
+        self::CATEGORY_DAY => 'Ежедневный',
         self::CATEGORY_WEEK => 'Еженедельного',
-//        self::CATEGORY_SPEC => 'Специального',
-//        self::CATEGORY_GAME => 'Специального',
+        self::CATEGORY_SPEC => 'Специального',
+        self::CATEGORY_GAME => 'Специального',
         self::CATEGORY_MAIN => 'Главного',
-//        self::CATEGORY_MONTH => 'Ежемесячного',
+        self::CATEGORY_MONTH => 'Ежемесячного',
     ];
 
     public const CATEGORY_TYPES = [
         self::CATEGORY_GUARANTEED,
         self::CATEGORY_MAIN,
         self::CATEGORY_WEEK,
-//        self::CATEGORY_SPEC,
-//        self::CATEGORY_MONTH,
-//        self::CATEGORY_GAME,
-    ];
-
-    public const TYPE_MAP = [
-        self::TYPE_COUPON => 'Гид с изысканными рецептами и купон на 50 руб.',
-        self::TYPE_DISH => 'Миска для вступивших в ЗООКЛУБ',
-        self::TYPE_MAIN_300000 => 'Главный приз - 300000 руб.',
-    ];
-
-    public const TYPE_MAP_TELEGRAM_BOT = [
-        self::TYPE_COUPON => 'Гид с изысканными рецептами и купон на 50 руб.',
-        self::TYPE_DISH => 'Миска для вступивших в ЗООКЛУБ',
-        self::TYPE_MAIN_300000 => 'Главный приз - 300000 руб.',
+        self::CATEGORY_SPEC,
+        self::CATEGORY_MONTH,
+        self::CATEGORY_GAME,
     ];
 
     public const CERTIFICATE_PATH = '@app/html/prizes/';
     public const CERTIFICATE_URL_PATH = '/prizes/';
 
     const FILE_GUIDE = '/docs/guide.pdf';
-
-    const IMAGES = [
-        Prize::TYPE_COUPON => '/images/coupon.jpg',
-        Prize::TYPE_DISH => '/images/dish.png',
-        Prize::TYPE_MAIN_300000 => '/images/main.png',
-    ];
 
     public $fingerprint;
     public $region_type;
@@ -367,7 +345,7 @@ class Prize extends ActiveRecord implements YesOrNoInterface
             'type' => [
                 "type" => "array",
                 "format" => "select",
-                "items" => self::TYPE_MAP
+                "items" => PrizeSpec::TYPE_MAP
             ],
             'code' => [
                 "type" => "string",

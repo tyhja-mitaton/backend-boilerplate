@@ -6,6 +6,7 @@ use app\components\MainApiController;
 use app\components\telegram\messages\PrizeNotification;
 use app\modules\bots\models\api\Send;
 use app\modules\prizes\models\Prize;
+use app\modules\prizes\models\PrizeSpec;
 use app\modules\profiles\models\Profile;
 use app\modules\receipts\models\Receipt;
 use Yii;
@@ -79,9 +80,9 @@ class ApiController extends MainApiController
         foreach ($profile->prizes as $prize) {
             $prizes[] = [
                 'prize_id' => $prize->id,
-                'prize_link' => $prize->type == Prize::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
+                'prize_link' => $prize->type == PrizeSpec::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
 //                'prize_code' => ($prize->cert->code || NULL),
-                'prize_img' => Url::to([Prize::IMAGES[$prize->type], 't' => time()], 'https'),
+                'prize_img' => Url::to([PrizeSpec::IMAGES[$prize->type], 't' => time()], 'https'),
                 'prize_name' => $prize->data,
                 'prize_needInfo' => false,
                 'desc' => '',
@@ -153,10 +154,10 @@ class ApiController extends MainApiController
                         'type' => 'win',
                         'text' => 'Выигравший',
                         'prize_id' => $prize->id,
-                        'prize_link' => $prize->type == Prize::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
+                        'prize_link' => $prize->type == PrizeSpec::TYPE_COUPON ? Url::to([Prize::FILE_GUIDE, 't' => time()], 'https') : null,
 //                        'prize_code' => ($receipt->prize->cert->code || NULL),
-                        'prize_img'=> Url::to([Prize::IMAGES[$prize->type], 't' => time()], 'https'),
-                        'prize_name' => Prize::TYPE_MAP[$prize->type] ?? null,
+                        'prize_img'=> Url::to([PrizeSpec::IMAGES[$prize->type], 't' => time()], 'https'),
+                        'prize_name' => PrizeSpec::TYPE_MAP[$prize->type] ?? null,
 //                        'prize_needInfo' => false,
                     ];
                 }

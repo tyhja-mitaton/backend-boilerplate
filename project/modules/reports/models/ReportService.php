@@ -3,7 +3,6 @@
 namespace app\modules\reports\models;
 
 use app\modules\params\models\Param;
-use app\modules\prizes\models\PrizeDistribution;
 use app\modules\reports\jobs\FileJob;
 use app\modules\reports\jobs\ReportJob;
 use app\modules\reports\models\subparagraphs\AbstractSubParagraph;
